@@ -68,6 +68,43 @@
             CancellationToken token = default);
 
         /// <summary>
+        /// Read graphs.
+        /// The default implementation supports only a null or whitespace dataQuery; implementations override it.
+        /// </summary>
+        /// <param name="tenantGuid">Tenant GUID.</param>
+        /// <param name="name">Name on which to search.</param>
+        /// <param name="labels">Labels.</param>
+        /// <param name="tags">Tags on which to match.</param>
+        /// <param name="graphFilter">
+        /// Graph filter expression for Data JSON body.
+        /// Expression left terms use LiteGraph JSON data paths relative to the Data object.
+        /// For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+        /// <param name="dataQuery">
+        /// Full-text query over the string values in Data, or null for no text filter (see <see cref="LiteGraph.DataQuery"/> for syntax).
+        /// Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+        /// <param name="order">Enumeration order.</param>
+        /// <param name="skip">The number of records to skip.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Graphs.</returns>
+        /// <exception cref="ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+        /// <exception cref="NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        IAsyncEnumerable<Graph> ReadMany(
+            Guid tenantGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr graphFilter,
+            string dataQuery,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            int skip = 0,
+            CancellationToken token = default)
+        {
+            if (!String.IsNullOrWhiteSpace(dataQuery))
+                throw new NotSupportedException("This implementation of ReadMany does not support DataQuery.");
+            return ReadMany(tenantGuid, name, labels, tags, graphFilter, order, skip, token);
+        }
+
+        /// <summary>
         /// Read first.
         /// </summary>
         /// <param name="tenantGuid">Tenant GUID.</param>
@@ -89,6 +126,41 @@
             Expr graphFilter = null,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
             CancellationToken token = default);
+
+        /// <summary>
+        /// Read first.
+        /// The default implementation supports only a null or whitespace dataQuery; implementations override it.
+        /// </summary>
+        /// <param name="tenantGuid">Tenant GUID.</param>
+        /// <param name="name">Name on which to search.</param>
+        /// <param name="labels">Labels.</param>
+        /// <param name="tags">Tags on which to match.</param>
+        /// <param name="graphFilter">
+        /// Graph filter expression for Data JSON body.
+        /// Expression left terms use LiteGraph JSON data paths relative to the Data object.
+        /// For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+        /// <param name="dataQuery">
+        /// Full-text query over the string values in Data, or null for no text filter (see <see cref="LiteGraph.DataQuery"/> for syntax).
+        /// Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+        /// <param name="order">Enumeration order.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Graph.</returns>
+        /// <exception cref="ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+        /// <exception cref="NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        Task<Graph> ReadFirst(
+            Guid tenantGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr graphFilter,
+            string dataQuery,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            CancellationToken token = default)
+        {
+            if (!String.IsNullOrWhiteSpace(dataQuery))
+                throw new NotSupportedException("This implementation of ReadFirst does not support DataQuery.");
+            return ReadFirst(tenantGuid, name, labels, tags, graphFilter, order, token);
+        }
 
         /// <summary>
         /// Read a graph by GUID.
@@ -115,6 +187,54 @@
         /// <param name="token">Cancellation token.</param>
         /// <returns>Enumeration result containing a page of objects.</returns>
         Task<EnumerationResult<Graph>> Enumerate(EnumerationRequest query, CancellationToken token = default);
+
+        /// <summary>
+        /// Count the graphs in the tenant that match a data text query on its own (no other filters).  Used for the
+        /// document frequencies of TF-IDF relevance ranking.  The default implementation uses <see cref="Enumerate"/>.
+        /// </summary>
+        /// <param name="tenantGuid">Tenant GUID.</param>
+        /// <param name="dataQuery">Data text query; required.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Number of matching graphs.</returns>
+        /// <exception cref="ArgumentException">Thrown when dataQuery is empty or invalid.</exception>
+        async Task<long> CountDataTextMatches(
+            Guid tenantGuid,
+            string dataQuery,
+            CancellationToken token = default)
+        {
+            if (String.IsNullOrWhiteSpace(dataQuery)) throw new ArgumentException("A DataQuery is required.", nameof(dataQuery));
+            EnumerationResult<Graph> result = await Enumerate(new EnumerationRequest { TenantGUID = tenantGuid, DataQuery = dataQuery, MaxResults = 1 }, token).ConfigureAwait(false);
+            return result.TotalRecords;
+        }
+
+        /// <summary>
+        /// Read every graph that matches a data text query and the other filters in one pass, in GUID order, for TF-IDF
+        /// relevance ranking.  Returns at most maxResults objects; callers ask for one more than they accept to detect overflow.
+        /// The default implementation uses ReadMany and ignores maxResults.
+        /// </summary>
+        /// <param name="tenantGuid">Tenant GUID.</param>
+        /// <param name="name">Name filter, or null.</param>
+        /// <param name="labels">Labels, or null.</param>
+        /// <param name="tags">Tags, or null.</param>
+        /// <param name="graphFilter">Expression filter on Data, or null.</param>
+        /// <param name="dataQuery">Data text query; required.</param>
+        /// <param name="maxResults">Maximum number of objects to return.  Minimum: 1.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Matching graphs.</returns>
+        /// <exception cref="ArgumentException">Thrown when dataQuery is empty or invalid.</exception>
+        IAsyncEnumerable<Graph> ReadDataTextMatches(
+            Guid tenantGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr graphFilter,
+            string dataQuery,
+            int maxResults,
+            CancellationToken token = default)
+        {
+            if (String.IsNullOrWhiteSpace(dataQuery)) throw new ArgumentException("A DataQuery is required.", nameof(dataQuery));
+            return ReadMany(tenantGuid, name, labels, tags, graphFilter, dataQuery, EnumerationOrderEnum.GuidAscending, 0, token);
+        }
 
         /// <summary>
         /// Get the record count.  Optionally supply a marker object GUID to indicate that only records from that marker record should be counted.

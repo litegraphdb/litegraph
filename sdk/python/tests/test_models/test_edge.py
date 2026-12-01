@@ -209,3 +209,19 @@ def test_model_config():
     assert "GUID" in exported
     assert "GraphGUID" in exported
     assert "Name" in exported
+
+
+def test_text_score_defaults_to_none():
+    """Test that TextScore is None when the server does not send it"""
+    model = EdgeModel()
+    assert model.text_score is None
+
+
+def test_text_score_parses_from_json():
+    """Test that TextScore from a Relevance-ordered response parses onto the model"""
+    model = EdgeModel.model_validate_json(
+        '{"GUID": "00000000-0000-0000-0000-000000000001", "TextScore": 1.234}'
+    )
+    assert model.text_score == 1.234
+    assert model.model_dump(by_alias=True)["TextScore"] == 1.234
+    assert EdgeModel(text_score=0.5).text_score == 0.5

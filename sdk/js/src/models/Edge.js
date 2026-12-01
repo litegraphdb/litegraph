@@ -18,6 +18,7 @@ export default class Edge {
    * @param {Array} [edge.Labels] - Array of labels associated with the edge.
    * @param {Object} [edge.Tags] - Key-value pairs of tags associated with the edge.
    * @param {Array} [edge.Vectors] - Array of vector embeddings associated with the edge.
+   * @param {number|null} [edge.TextScore] - TextScore - DataQuery TF-IDF relevance score; set only on results of a request with Ordering 'Relevance' (default is null).
    */
   constructor(edge = {}) {
     const {
@@ -33,6 +34,7 @@ export default class Edge {
       Labels = [],
       Tags = {},
       Vectors = [],
+      TextScore = null,
     } = edge;
 
     this.GUID = GUID; // Unique identifier for the edge
@@ -47,5 +49,6 @@ export default class Edge {
     this.labels = Labels; // Array of labels
     this.tags = Tags; // Key-value pairs of tags
     this.vectors = Vectors; // Array of vector embeddings
+    this.TextScore = TextScore; // DataQuery relevance score (Relevance ordering only)
   }
 }

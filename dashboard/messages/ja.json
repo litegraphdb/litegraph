@@ -126,6 +126,8 @@
       "createdUtcDesc": "UTC での作成日時",
       "score": "スコア",
       "scoreDesc": "検索による関連度スコア",
+      "relevance": "関連度",
+      "relevanceDesc": "データ内のテキスト検索の全文関連度スコア (TF-IDF)",
       "distance": "距離",
       "distanceDesc": "検索クエリからのベクトル距離",
       "actions": "操作",
@@ -408,6 +410,8 @@
       "createdUtcDesc": "UTC での作成日時",
       "score": "スコア",
       "scoreDesc": "検索による関連度スコア",
+      "relevance": "関連度",
+      "relevanceDesc": "データ内のテキスト検索の全文関連度スコア (TF-IDF)",
       "distance": "距離",
       "distanceDesc": "検索クエリからのベクトル距離",
       "actions": "操作",
@@ -560,7 +564,10 @@
     "expression": "式",
     "expressionTooltip": "式構文を使用してフィルター",
     "example": "例:",
-    "atLeastOneRequired": "少なくとも 1 つのフィールドが必要です。"
+    "atLeastOneRequired": "少なくとも 1 つのフィールドが必要です。",
+    "dataQuery": "データ内のテキスト",
+    "dataQueryTooltip": "Data プロパティの全文検索。単語は AND で結合されます (alpha beta)。二重引用符はフレーズに一致します (\"new york\")。末尾の * は 2 文字以上の接頭辞に一致します (eng*)。大文字の OR はいずれかの語に一致します。大文字と小文字は区別されません。JSON のキー、数値、ブール値は検索対象外です。LiteGraph Server 10.3 が必要です。",
+    "dataQueryPlaceholder": "alpha \"new york\" eng*"
   },
   "nodes": {
     "title": "ノード",
@@ -590,6 +597,8 @@
       "createdUtcDesc": "UTC での作成日時",
       "score": "スコア",
       "scoreDesc": "検索による関連度スコア",
+      "relevance": "関連度",
+      "relevanceDesc": "データ内のテキスト検索の全文関連度スコア (TF-IDF)",
       "distance": "距離",
       "distanceDesc": "検索クエリからのベクトル距離",
       "actions": "操作",

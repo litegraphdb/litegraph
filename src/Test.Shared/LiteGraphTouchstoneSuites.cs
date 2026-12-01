@@ -397,6 +397,7 @@
                     CreateMcpProtocolSuite(),
                     CreateOnboardingSuite(),
                     CreateScaleOutSuite(),
+                    CreateDataTextSearchSuite(),
                     CreateAotSerializationSuite(),
                     CreateAotServerSuite()
                 };

@@ -11,6 +11,7 @@
     using ExpressionTree;
     using LiteGraph.Client.Interfaces;
     using LiteGraph.GraphRepositories;
+    using LiteGraph.Helpers;
 
     /// <summary>
     /// Edge methods.
@@ -162,13 +163,31 @@
         }
 
         /// <inheritdoc />
-        public async IAsyncEnumerable<Edge> ReadMany(
+        public IAsyncEnumerable<Edge> ReadMany(
             Guid tenantGuid,
             Guid graphGuid,
             string name = null,
             List<string> labels = null,
             NameValueCollection tags = null,
             Expr expr = null,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            int skip = 0,
+            bool includeData = false,
+            bool includeSubordinates = false,
+            CancellationToken token = default)
+        {
+            return ReadMany(tenantGuid, graphGuid, name, labels, tags, expr, (string)null, order, skip, includeData, includeSubordinates, token);
+        }
+
+        /// <inheritdoc />
+        public async IAsyncEnumerable<Edge> ReadMany(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr expr,
+            string dataQuery,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
             int skip = 0,
             bool includeData = false,
@@ -182,20 +201,45 @@
             token.ThrowIfCancellationRequested();
             await _Client.ValidateGraphExists(tenantGuid, graphGuid, token).ConfigureAwait(false);
 
-            await foreach (Edge obj in _Repo.Edge.ReadMany(tenantGuid, graphGuid, name, labels, tags, expr, order, skip, token).WithCancellation(token).ConfigureAwait(false))
+            if (order == EnumerationOrderEnum.Relevance)
+            {
+                List<Edge> ranked = await RankEdges(tenantGuid, graphGuid, name, labels, tags, expr, dataQuery, token).ConfigureAwait(false);
+                foreach (Edge rankedEdge in ranked.Skip(skip))
+                    yield return await PopulateEdge(rankedEdge, includeSubordinates, includeData, token).ConfigureAwait(false);
+                yield break;
+            }
+
+            await foreach (Edge obj in _Repo.Edge.ReadMany(tenantGuid, graphGuid, name, labels, tags, expr, dataQuery, order, skip, token).WithCancellation(token).ConfigureAwait(false))
             {
                 yield return await PopulateEdge(obj, includeSubordinates, includeData, token).ConfigureAwait(false);
             }
         }
 
         /// <inheritdoc />
-        public async Task<Edge> ReadFirst(
+        public Task<Edge> ReadFirst(
             Guid tenantGuid,
             Guid graphGuid,
             string name = null,
             List<string> labels = null,
             NameValueCollection tags = null,
             Expr expr = null,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            bool includeData = false,
+            bool includeSubordinates = false,
+            CancellationToken token = default)
+        {
+            return ReadFirst(tenantGuid, graphGuid, name, labels, tags, expr, (string)null, order, includeData, includeSubordinates, token);
+        }
+
+        /// <inheritdoc />
+        public async Task<Edge> ReadFirst(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr expr,
+            string dataQuery,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
             bool includeData = false,
             bool includeSubordinates = false,
@@ -208,7 +252,13 @@
             token.ThrowIfCancellationRequested();
             await _Client.ValidateGraphExists(tenantGuid, graphGuid, token).ConfigureAwait(false);
 
-            Edge obj = await _Repo.Edge.ReadFirst(tenantGuid, graphGuid, name, labels, tags, expr, order, token).ConfigureAwait(false);
+            if (order == EnumerationOrderEnum.Relevance)
+            {
+                Edge best = (await RankEdges(tenantGuid, graphGuid, name, labels, tags, expr, dataQuery, token).ConfigureAwait(false)).FirstOrDefault();
+                return best == null ? null : await PopulateEdge(best, includeSubordinates, includeData, token).ConfigureAwait(false);
+            }
+
+            Edge obj = await _Repo.Edge.ReadFirst(tenantGuid, graphGuid, name, labels, tags, expr, dataQuery, order, token).ConfigureAwait(false);
 
             if (obj != null) return await PopulateEdge(obj, includeSubordinates, includeData, token).ConfigureAwait(false);
             return null;
@@ -253,6 +303,7 @@
         public async Task<EnumerationResult<Edge>> Enumerate(EnumerationRequest query = null, CancellationToken token = default)
         {
             if (query == null) query = new EnumerationRequest();
+            if (query.Ordering == EnumerationOrderEnum.Relevance) return await EnumerateEdgesByRelevance(query, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
 
             EnumerationResult<Edge> er = await _Repo.Edge.Enumerate(query, token).ConfigureAwait(false);
@@ -549,6 +600,42 @@
         #endregion
 
         #region Private-Methods
+
+        private async Task<List<Edge>> RankEdges(
+            Guid tenantGuid, Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr expr,
+            string dataQuery,
+            CancellationToken token)
+        {
+            DataTextRanker.ValidateRelevanceRequest(dataQuery);
+            DataQuery parsed = DataQuery.Parse(dataQuery);
+            long collectionSize = await _Repo.Edge.GetRecordCount(tenantGuid, graphGuid, null, null, null, EnumerationOrderEnum.CreatedDescending, null, token).ConfigureAwait(false);
+
+            return await DataTextRanker.RankAsync<Edge>(
+                parsed,
+                _Repo.Edge.ReadDataTextMatches(tenantGuid, graphGuid, name, labels, tags, expr, dataQuery, _Client.MaxRelevanceCandidates + 1, token),
+                o => o.Data,
+                o => o.GUID,
+                (o, score) => o.TextScore = score,
+                (term, ct) => _Repo.Edge.CountDataTextMatches(tenantGuid, graphGuid, term, ct),
+                collectionSize,
+                _Client.MaxRelevanceCandidates,
+                _Client.Serializer,
+                token).ConfigureAwait(false);
+        }
+
+        private async Task<EnumerationResult<Edge>> EnumerateEdgesByRelevance(EnumerationRequest query, CancellationToken token)
+        {
+            if (query.TenantGUID == null || query.GraphGUID == null) throw new ArgumentException("Relevance ordering requires TenantGUID and GraphGUID.", nameof(query));
+            await _Client.ValidateGraphExists(query.TenantGUID.Value, query.GraphGUID.Value, token).ConfigureAwait(false);
+            List<Edge> ranked = await RankEdges(query.TenantGUID.Value, query.GraphGUID.Value, null, query.Labels, query.Tags, query.Expr, query.DataQuery, token).ConfigureAwait(false);
+            List<Edge> page = DataTextRanker.Page(ranked, query, o => o.GUID, out EnumerationResult<Edge> result);
+            if (page.Count > 0) await PopulateEdges(page, query.IncludeSubordinates, query.IncludeData, token).ConfigureAwait(false);
+            return result;
+        }
 
         private async Task PopulateEdges(List<Edge> edges, bool includeSubordinates, bool includeData, CancellationToken token)
         {

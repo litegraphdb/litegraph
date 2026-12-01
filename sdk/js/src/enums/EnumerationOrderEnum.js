@@ -11,4 +11,7 @@ export const EnumerationOrderEnum = Object.freeze({
   GuidDescending: 'GuidDescending', // GUID descending order
   CostAscending: 'CostAscending', // Cost ascending order
   CostDescending: 'CostDescending', // Cost descending order
+  MostConnected: 'MostConnected', // Most connected first (nodes)
+  LeastConnected: 'LeastConnected', // Least connected first (nodes)
+  Relevance: 'Relevance', // Highest DataQuery TF-IDF score first, ties by GUID ascending; requires a non-empty DataQuery (Server 10.3+)
 });

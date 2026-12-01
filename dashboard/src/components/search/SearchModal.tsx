@@ -6,6 +6,7 @@ import LitegraphModal from '@/components/base/modal/Modal';
 import LabelInput from '../inputs/label-input/LabelInput';
 import TagsInput from '../inputs/tags-input/TagsInput';
 import LitegraphFormItem from '@/components/base/form/FormItem';
+import LitegraphInput from '@/components/base/input/Input';
 import JsonEditorWithAce from '@/components/inputs/json-editor/JsonEditorWithAce';
 import { v4 } from 'uuid';
 import { initialSearchData, validateAtLeastOne } from './constants';
@@ -36,9 +37,10 @@ const SearchModal = ({
       const values = await form.validateFields();
       onSearch({
         expr: values.expr || {},
-        tags: values.tags || {},
+        tags: values.tags || [],
         labels: values.labels || [],
         embeddings: values.embeddings,
+        dataQuery: values.dataQuery?.trim() || undefined,
       });
       setIsSearchModalVisible(false);
       form.resetFields();
@@ -109,6 +111,19 @@ const SearchModal = ({
               enableTransform={false}
               mode="code"
               data-testid="node-data-input"
+            />
+          </LitegraphFormItem>
+          <LitegraphFormItem
+            label={t('dataQuery')}
+            name="dataQuery"
+            tooltip={t('dataQueryTooltip')}
+            rules={[{ validator: validateAtLeastOne(form, t) }]}
+          >
+            <LitegraphInput
+              placeholder={t('dataQueryPlaceholder')}
+              allowClear
+              onPressEnter={handleSearch}
+              data-testid="search-data-query-input"
             />
           </LitegraphFormItem>
 

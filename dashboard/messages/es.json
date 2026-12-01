@@ -126,6 +126,8 @@
       "createdUtcDesc": "Fecha y hora de creación en UTC",
       "score": "Puntuación",
       "scoreDesc": "Puntuación de relevancia de la búsqueda",
+      "relevance": "Relevancia",
+      "relevanceDesc": "Puntuación de relevancia de texto completo (TF-IDF) para la búsqueda de texto en datos",
       "distance": "Distancia",
       "distanceDesc": "Distancia vectorial respecto a la consulta de búsqueda",
       "actions": "Acciones",
@@ -408,6 +410,8 @@
       "createdUtcDesc": "Fecha y hora de creación en UTC",
       "score": "Puntuación",
       "scoreDesc": "Puntuación de relevancia de la búsqueda",
+      "relevance": "Relevancia",
+      "relevanceDesc": "Puntuación de relevancia de texto completo (TF-IDF) para la búsqueda de texto en datos",
       "distance": "Distancia",
       "distanceDesc": "Distancia vectorial respecto a la consulta de búsqueda",
       "actions": "Acciones",
@@ -560,7 +564,10 @@
     "expression": "Expresión",
     "expressionTooltip": "Filtrar mediante sintaxis de expresión",
     "example": "Ejemplo:",
-    "atLeastOneRequired": "Se requiere al menos un campo."
+    "atLeastOneRequired": "Se requiere al menos un campo.",
+    "dataQuery": "Texto en datos",
+    "dataQueryTooltip": "Búsqueda de texto completo en la propiedad Data. Las palabras se combinan con Y (alpha beta); las comillas dobles buscan una frase (\"new york\"); un * final busca un prefijo de al menos 2 caracteres (eng*); OR en mayúsculas coincide con cualquiera de los términos. No distingue mayúsculas; no se buscan claves JSON, números ni booleanos. Requiere LiteGraph Server 10.3.",
+    "dataQueryPlaceholder": "alpha \"new york\" eng*"
   },
   "nodes": {
     "title": "Nodos",
@@ -590,6 +597,8 @@
       "createdUtcDesc": "Fecha y hora de creación en UTC",
       "score": "Puntuación",
       "scoreDesc": "Puntuación de relevancia de la búsqueda",
+      "relevance": "Relevancia",
+      "relevanceDesc": "Puntuación de relevancia de texto completo (TF-IDF) para la búsqueda de texto en datos",
       "distance": "Distancia",
       "distanceDesc": "Distancia vectorial respecto a la consulta de búsqueda",
       "actions": "Acciones",

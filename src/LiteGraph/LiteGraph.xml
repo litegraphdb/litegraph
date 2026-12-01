@@ -2587,7 +2587,13 @@
         <member name="M:LiteGraph.Client.Implementations.EdgeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.Client.Implementations.EdgeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.Client.Implementations.EdgeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.Client.Implementations.EdgeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.Client.Implementations.EdgeMethods.ReadByGuid(System.Guid,System.Guid,System.Guid,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
@@ -2658,7 +2664,13 @@
         <member name="M:LiteGraph.Client.Implementations.GraphMethods.ReadMany(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.Client.Implementations.GraphMethods.ReadMany(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.Client.Implementations.GraphMethods.ReadFirst(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.Client.Implementations.GraphMethods.ReadFirst(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.Client.Implementations.GraphMethods.ReadByGuid(System.Guid,System.Guid,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
@@ -2817,13 +2829,25 @@
         <member name="M:LiteGraph.Client.Implementations.NodeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.Client.Implementations.NodeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.Client.Implementations.NodeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.Client.Implementations.NodeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.Client.Implementations.NodeMethods.ReadMostConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.Client.Implementations.NodeMethods.ReadMostConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.Client.Implementations.NodeMethods.ReadLeastConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.Client.Implementations.NodeMethods.ReadLeastConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.Client.Implementations.NodeMethods.ReadByGuid(System.Guid,System.Guid,System.Guid,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
@@ -3960,6 +3984,32 @@
             <param name="token">Cancellation token.</param>
             <returns>Edges.</returns>
         </member>
+        <member name="M:LiteGraph.Client.Interfaces.IEdgeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Read edges.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="name">Name on which to search.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags.</param>
+            <param name="edgeFilter">
+            Edge filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="order">Enumeration order.</param>
+            <param name="skip">The number of records to skip.</param>
+            <param name="includeData">Boolean indicating whether the object's data property should be included.</param>
+            <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Edges.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        </member>
         <member name="M:LiteGraph.Client.Interfaces.IEdgeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <summary>
             Read first.
@@ -3978,6 +4028,31 @@
             <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
             <param name="token">Cancellation token.</param>
             <returns>Edge.</returns>
+        </member>
+        <member name="M:LiteGraph.Client.Interfaces.IEdgeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Read first.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="name">Name on which to search.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags.</param>
+            <param name="edgeFilter">
+            Edge filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="order">Enumeration order.</param>
+            <param name="includeData">Boolean indicating whether the object's data property should be included.</param>
+            <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Edge.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
         </member>
         <member name="M:LiteGraph.Client.Interfaces.IEdgeMethods.ReadByGuid(System.Guid,System.Guid,System.Guid,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <summary>
@@ -4205,6 +4280,31 @@
             <param name="token">Cancellation token.</param>
             <returns>Graphs.</returns>
         </member>
+        <member name="M:LiteGraph.Client.Interfaces.IGraphMethods.ReadMany(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Read graphs.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="name">Name on which to search.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags on which to match.</param>
+            <param name="graphFilter">
+            Graph filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="order">Enumeration order.</param>
+            <param name="skip">The number of records to skip.</param>
+            <param name="includeData">Boolean indicating whether the object's data property should be included.</param>
+            <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Graphs.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        </member>
         <member name="M:LiteGraph.Client.Interfaces.IGraphMethods.ReadFirst(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <summary>
             Read first.
@@ -4222,6 +4322,30 @@
             <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
             <param name="token">Cancellation token.</param>
             <returns>Graph.</returns>
+        </member>
+        <member name="M:LiteGraph.Client.Interfaces.IGraphMethods.ReadFirst(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Read first.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="name">Name on which to search.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags on which to match.</param>
+            <param name="graphFilter">
+            Graph filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="order">Enumeration order.</param>
+            <param name="includeData">Boolean indicating whether the object's data property should be included.</param>
+            <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Graph.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
         </member>
         <member name="M:LiteGraph.Client.Interfaces.IGraphMethods.ReadByGuid(System.Guid,System.Guid,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <summary>
@@ -4661,6 +4785,31 @@
             <param name="token">Cancellation token.</param>
             <returns>Node.</returns>
         </member>
+        <member name="M:LiteGraph.Client.Interfaces.INodeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Read first.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="name">Name on which to search.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags.</param>
+            <param name="nodeFilter">
+            Node filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="order">Enumeration order.</param>
+            <param name="includeData">Boolean indicating whether the object's data property should be included.</param>
+            <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Node.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        </member>
         <member name="M:LiteGraph.Client.Interfaces.INodeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <summary>
             Read nodes.
@@ -4681,6 +4830,32 @@
             <param name="token">Cancellation token.</param>
             <returns>Nodes.</returns>
         </member>
+        <member name="M:LiteGraph.Client.Interfaces.INodeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Read nodes.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="name">Name on which to search.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags.</param>
+            <param name="nodeFilter">
+            Node filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="order">Enumeration order.</param>
+            <param name="skip">The number of records to skip.</param>
+            <param name="includeData">Boolean indicating whether the object's data property should be included.</param>
+            <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Nodes.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        </member>
         <member name="M:LiteGraph.Client.Interfaces.INodeMethods.ReadMostConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <summary>
             Read the most connected nodes.
@@ -4699,6 +4874,30 @@
             <param name="token">Cancellation token.</param>
             <returns>Nodes.</returns>
         </member>
+        <member name="M:LiteGraph.Client.Interfaces.INodeMethods.ReadMostConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Read the most connected nodes.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags.</param>
+            <param name="nodeFilter">
+            Node filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="skip">The number of records to skip.</param>
+            <param name="includeData">Boolean indicating whether the object's data property should be included.</param>
+            <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Nodes.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        </member>
         <member name="M:LiteGraph.Client.Interfaces.INodeMethods.ReadLeastConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <summary>
             Read the least connected nodes.
@@ -4716,6 +4915,30 @@
             <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
             <param name="token">Cancellation token.</param>
             <returns>Nodes.</returns>
+        </member>
+        <member name="M:LiteGraph.Client.Interfaces.INodeMethods.ReadLeastConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Read the least connected nodes.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags.</param>
+            <param name="nodeFilter">
+            Node filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="skip">The number of records to skip.</param>
+            <param name="includeData">Boolean indicating whether the object's data property should be included.</param>
+            <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Nodes.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
         </member>
         <member name="M:LiteGraph.Client.Interfaces.INodeMethods.ReadByGuid(System.Guid,System.Guid,System.Guid,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <summary>
@@ -6226,6 +6449,145 @@
             PostgreSQL storage.
             </summary>
         </member>
+        <member name="T:LiteGraph.DataQuery">
+            <summary>
+            Parsed full-text query over the string values in an object's Data property (see <see cref="P:LiteGraph.SearchRequest.DataQuery"/>).
+            <para>
+            Syntax: whitespace-separated terms are ANDed; <c>"new york"</c> matches a phrase; a trailing <c>*</c> matches a
+            prefix (<c>eng*</c>); uppercase <c>OR</c> between two terms matches either and binds tighter than the implicit AND,
+            so <c>a b OR c d</c> means a AND (b OR c) AND d.  There is no negation operator.
+            </para>
+            <para>
+            Normalization (identical on SQLite and PostgreSQL): matching is case-insensitive; diacritics are not folded
+            (<c>café</c> does not match <c>cafe</c>); every character that is not a Unicode letter or digit separates words,
+            so <c>foo-bar</c> is the phrase <c>"foo bar"</c> and <c>a.b@c.com</c> is the phrase <c>"a b c com"</c>.
+            Tokens made only of separators are ignored.
+            </para>
+            Instances are immutable and safe for concurrent use; <see cref="M:LiteGraph.DataQuery.Parse(System.String)"/> is thread-safe.
+            </summary>
+        </member>
+        <member name="F:LiteGraph.DataQuery.MaxLength">
+            <summary>
+            Maximum length of the query text, in characters.  Value: 1024.
+            </summary>
+        </member>
+        <member name="F:LiteGraph.DataQuery.MaxTerms">
+            <summary>
+            Maximum number of terms (words or phrases) in a query.  Value: 32.
+            </summary>
+        </member>
+        <member name="F:LiteGraph.DataQuery.MaxPhraseWords">
+            <summary>
+            Maximum number of words in one phrase.  Value: 16.
+            </summary>
+        </member>
+        <member name="F:LiteGraph.DataQuery.MinPrefixLength">
+            <summary>
+            Minimum length, in characters, of a word used as a prefix.  Value: 2.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.DataQuery.Clauses">
+            <summary>
+            Clauses of the query; an object matches when every clause matches.  Contains at least one clause.
+            </summary>
+        </member>
+        <member name="M:LiteGraph.DataQuery.#ctor(System.Collections.Generic.IEnumerable{LiteGraph.DataQueryClause})">
+            <summary>
+            Instantiate the query from clauses.  Most callers use <see cref="M:LiteGraph.DataQuery.Parse(System.String)"/> instead.
+            </summary>
+            <param name="clauses">Clauses; must contain at least one clause and no null entries.</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when clauses is null.</exception>
+            <exception cref="T:System.ArgumentException">Thrown when clauses is empty or contains null.</exception>
+        </member>
+        <member name="M:LiteGraph.DataQuery.Parse(System.String)">
+            <summary>
+            Parse query text.
+            </summary>
+            <param name="text">Query text.  Null, empty, or whitespace-only text means no text filter.</param>
+            <returns>The parsed query, or null when the text is null, empty, or whitespace-only.</returns>
+            <exception cref="T:System.ArgumentException">
+            Thrown when the text is longer than <see cref="F:LiteGraph.DataQuery.MaxLength"/>, has an unterminated quote, an empty phrase, an OR that
+            is not between two terms, a prefix shorter than <see cref="F:LiteGraph.DataQuery.MinPrefixLength"/>, more than <see cref="F:LiteGraph.DataQuery.MaxTerms"/>
+            terms, a phrase longer than <see cref="F:LiteGraph.DataQuery.MaxPhraseWords"/> words, or no searchable words at all.
+            </exception>
+        </member>
+        <member name="M:LiteGraph.DataQuery.ToString">
+            <summary>
+            Canonical text of the query, for example <c>"new york" eng* alpha OR beta</c>.  Parsing the canonical text
+            yields an equivalent query.
+            </summary>
+            <returns>Canonical text.</returns>
+        </member>
+        <member name="M:LiteGraph.DataQuery.SplitWords(System.String)">
+            <summary>
+            Split text into normalized (lowercase) words using the data query word rules: every maximal run of Unicode
+            letters and digits is a word; everything else is a separator.  Useful for predicting what text will match.
+            </summary>
+            <param name="text">Text; null returns an empty list.</param>
+            <returns>Words in order.</returns>
+        </member>
+        <member name="T:LiteGraph.DataQueryClause">
+            <summary>
+            One clause of a <see cref="T:LiteGraph.DataQuery"/>: one or more alternative terms joined by OR.
+            Instances are immutable and safe for concurrent use.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.DataQueryClause.Alternatives">
+            <summary>
+            Alternative terms; the clause matches when any of them matches.  Contains at least one term.
+            </summary>
+        </member>
+        <member name="M:LiteGraph.DataQueryClause.#ctor(System.Collections.Generic.IEnumerable{LiteGraph.DataQueryTerm})">
+            <summary>
+            Instantiate the clause.
+            </summary>
+            <param name="alternatives">Alternative terms; must contain at least one term and no null entries.</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when alternatives is null.</exception>
+            <exception cref="T:System.ArgumentException">Thrown when alternatives is empty or contains null.</exception>
+        </member>
+        <member name="M:LiteGraph.DataQueryClause.ToString">
+            <summary>
+            Canonical text of the clause, for example <c>alpha OR beta</c>.
+            </summary>
+            <returns>Canonical text.</returns>
+        </member>
+        <member name="T:LiteGraph.DataQueryTerm">
+            <summary>
+            One term of a <see cref="T:LiteGraph.DataQuery"/>: a single word or a phrase of consecutive words, optionally ending in a prefix match.
+            Instances are immutable and safe for concurrent use.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.DataQueryTerm.Words">
+            <summary>
+            Normalized (lowercase) words of the term, in order.  Contains at least one word; each word consists only of
+            Unicode letters and digits.  A term with more than one word matches the words as a phrase (adjacent and in order).
+            </summary>
+        </member>
+        <member name="P:LiteGraph.DataQueryTerm.Prefix">
+            <summary>
+            True if the last word matches as a prefix (any word that starts with it).
+            </summary>
+        </member>
+        <member name="P:LiteGraph.DataQueryTerm.IsPhrase">
+            <summary>
+            True if the term has more than one word and therefore matches as a phrase.
+            </summary>
+        </member>
+        <member name="M:LiteGraph.DataQueryTerm.#ctor(System.Collections.Generic.IEnumerable{System.String},System.Boolean)">
+            <summary>
+            Instantiate the term.
+            </summary>
+            <param name="words">Normalized words; must contain at least one non-empty word.</param>
+            <param name="prefix">True if the last word matches as a prefix.</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when words is null.</exception>
+            <exception cref="T:System.ArgumentException">Thrown when words is empty or contains an empty word.</exception>
+        </member>
+        <member name="M:LiteGraph.DataQueryTerm.ToString">
+            <summary>
+            Canonical text of the term, for example <c>"new york"</c> or <c>eng*</c>.
+            </summary>
+            <returns>Canonical text.</returns>
+        </member>
         <member name="T:LiteGraph.Edge">
             <summary>
             Edge in the graph.
@@ -6299,6 +6661,13 @@
         <member name="P:LiteGraph.Edge.Data">
             <summary>
             Object data.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.Edge.TextScore">
+            <summary>
+            TF-IDF relevance score for the request's DataQuery, set only on results of a request ordered by
+            <see cref="F:LiteGraph.EnumerationOrderEnum.Relevance"/>; null otherwise and never stored.  Higher is more relevant.
+            Scores are comparable within one request, not across requests or collections.
             </summary>
         </member>
         <member name="P:LiteGraph.Edge.Vectors">
@@ -6386,6 +6755,14 @@
             Least connected.
             </summary>
         </member>
+        <member name="F:LiteGraph.EnumerationOrderEnum.Relevance">
+            <summary>
+            Relevance to the request's DataQuery, highest first, by TF-IDF score (see <see cref="T:LiteGraph.Helpers.DataTextScorer"/>);
+            ties are broken by GUID ascending.  Available only for graph, node, and edge searches, read-first, and
+            enumeration that include a DataQuery; sets TextScore on each returned object.  Every match is scored before
+            results are returned, up to <see cref="P:LiteGraph.LiteGraphClient.MaxRelevanceCandidates"/> matches.
+            </summary>
+        </member>
         <member name="T:LiteGraph.EnumerationRequest">
             <summary>
             Object used to request enumeration.
@@ -6449,6 +6826,18 @@
         <member name="P:LiteGraph.EnumerationRequest.Expr">
             <summary>
             Expression.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.EnumerationRequest.DataQuery">
+            <summary>
+            Full-text query over the string values in the Data property, or null for no text filter.
+            Syntax: words are ANDed (alpha beta), double quotes match a phrase ("new york"), a trailing asterisk
+            matches a prefix of at least two characters (eng*), and uppercase OR between two terms matches either
+            (alpha OR beta; OR binds tighter than the implicit AND).  Matching is case-insensitive, does not fold
+            diacritics, and treats every character that is not a letter or digit as a word separator.  JSON keys,
+            numbers, and booleans are not indexed.  Maximum 1024 characters and 32 terms; see <see cref="T:LiteGraph.DataQuery"/>.
+            An invalid query causes the search to fail with an <see cref="T:System.ArgumentException"/>.
+            Default: null.
             </summary>
         </member>
         <member name="M:LiteGraph.EnumerationRequest.#ctor">
@@ -7024,6 +7413,13 @@
         <member name="P:LiteGraph.Graph.Data">
             <summary>
             Object data.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.Graph.TextScore">
+            <summary>
+            TF-IDF relevance score for the request's DataQuery, set only on results of a request ordered by
+            <see cref="F:LiteGraph.EnumerationOrderEnum.Relevance"/>; null otherwise and never stored.  Higher is more relevant.
+            Scores are comparable within one request, not across requests or collections.
             </summary>
         </member>
         <member name="P:LiteGraph.Graph.Vectors">
@@ -7665,6 +8061,13 @@
             <summary>
             True when this repository keeps vector indexes in files next to the database (SQLite with HnswLite), so an
             HnswSqlite index needs a VectorIndexFile.  False when the index lives inside the database (PostgreSQL with pgvector).
+            </summary>
+        </member>
+        <member name="P:LiteGraph.GraphRepositories.GraphRepositoryBase.SupportsDataTextSearch">
+            <summary>
+            True when this repository can evaluate <see cref="P:LiteGraph.SearchRequest.DataQuery"/> and <see cref="P:LiteGraph.EnumerationRequest.DataQuery"/>
+            (full-text search over the string values in Data).  SQLite reports false only when its SQLite library lacks FTS5;
+            PostgreSQL always reports true.  Default: false.
             </summary>
         </member>
         <member name="P:LiteGraph.GraphRepositories.GraphRepositoryBase.GraphTransactionActive">
@@ -8634,6 +9037,30 @@
             <param name="token">Cancellation token.</param>
             <returns>Edges.</returns>
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.IEdgeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Read edges.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="name">Name on which to search.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags.</param>
+            <param name="edgeFilter">
+            Edge filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="order">Enumeration order.</param>
+            <param name="skip">The number of records to skip.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Edges.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Interfaces.IEdgeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
             <summary>
             Read first.
@@ -8650,6 +9077,29 @@
             <param name="order">Enumeration order.</param>
             <param name="token">Cancellation token.</param>
             <returns>Edge.</returns>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.IEdgeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
+            <summary>
+            Read first.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="name">Name on which to search.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags.</param>
+            <param name="edgeFilter">
+            Edge filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="order">Enumeration order.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Edge.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
         </member>
         <member name="M:LiteGraph.GraphRepositories.Interfaces.IEdgeMethods.ReadByGuid(System.Guid,System.Guid,System.Threading.CancellationToken)">
             <summary>
@@ -8749,6 +9199,36 @@
             <param name="query">Enumeration query.</param>
             <param name="token">Cancellation token.</param>
             <returns>Enumeration result containing a page of objects.</returns>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.IEdgeMethods.CountDataTextMatches(System.Guid,System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Count the edges in the graph that match a data text query on its own (no other filters).  Used for the
+            document frequencies of TF-IDF relevance ranking.  The default implementation uses <see cref="M:LiteGraph.GraphRepositories.Interfaces.IEdgeMethods.Enumerate(LiteGraph.EnumerationRequest,System.Threading.CancellationToken)"/>.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="dataQuery">Data text query; required.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Number of matching edges.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is empty or invalid.</exception>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.IEdgeMethods.ReadDataTextMatches(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Read every edge that matches a data text query and the other filters in one pass, in GUID order, for TF-IDF
+            relevance ranking.  Returns at most maxResults objects; callers ask for one more than they accept to detect overflow.
+            The default implementation uses ReadMany and ignores maxResults.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="name">Name filter, or null.</param>
+            <param name="labels">Labels, or null.</param>
+            <param name="tags">Tags, or null.</param>
+            <param name="edgeFilter">Expression filter on Data, or null.</param>
+            <param name="dataQuery">Data text query; required.</param>
+            <param name="maxResults">Maximum number of objects to return.  Minimum: 1.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Matching edges.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is empty or invalid.</exception>
         </member>
         <member name="M:LiteGraph.GraphRepositories.Interfaces.IEdgeMethods.GetRecordCount(System.Nullable{System.Guid},System.Nullable{System.Guid},System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Nullable{System.Guid},System.Threading.CancellationToken)">
             <summary>
@@ -8876,6 +9356,29 @@
             <param name="token">Cancellation token.</param>
             <returns>Graphs.</returns>
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.IGraphMethods.ReadMany(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Read graphs.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="name">Name on which to search.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags on which to match.</param>
+            <param name="graphFilter">
+            Graph filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="order">Enumeration order.</param>
+            <param name="skip">The number of records to skip.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Graphs.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Interfaces.IGraphMethods.ReadFirst(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
             <summary>
             Read first.
@@ -8891,6 +9394,28 @@
             <param name="order">Enumeration order.</param>
             <param name="token">Cancellation token.</param>
             <returns>Graph.</returns>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.IGraphMethods.ReadFirst(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
+            <summary>
+            Read first.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="name">Name on which to search.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags on which to match.</param>
+            <param name="graphFilter">
+            Graph filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="order">Enumeration order.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Graph.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
         </member>
         <member name="M:LiteGraph.GraphRepositories.Interfaces.IGraphMethods.ReadByGuid(System.Guid,System.Guid,System.Threading.CancellationToken)">
             <summary>
@@ -8917,6 +9442,34 @@
             <param name="query">Enumeration query.</param>
             <param name="token">Cancellation token.</param>
             <returns>Enumeration result containing a page of objects.</returns>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.IGraphMethods.CountDataTextMatches(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Count the graphs in the tenant that match a data text query on its own (no other filters).  Used for the
+            document frequencies of TF-IDF relevance ranking.  The default implementation uses <see cref="M:LiteGraph.GraphRepositories.Interfaces.IGraphMethods.Enumerate(LiteGraph.EnumerationRequest,System.Threading.CancellationToken)"/>.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="dataQuery">Data text query; required.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Number of matching graphs.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is empty or invalid.</exception>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.IGraphMethods.ReadDataTextMatches(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Read every graph that matches a data text query and the other filters in one pass, in GUID order, for TF-IDF
+            relevance ranking.  Returns at most maxResults objects; callers ask for one more than they accept to detect overflow.
+            The default implementation uses ReadMany and ignores maxResults.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="name">Name filter, or null.</param>
+            <param name="labels">Labels, or null.</param>
+            <param name="tags">Tags, or null.</param>
+            <param name="graphFilter">Expression filter on Data, or null.</param>
+            <param name="dataQuery">Data text query; required.</param>
+            <param name="maxResults">Maximum number of objects to return.  Minimum: 1.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Matching graphs.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is empty or invalid.</exception>
         </member>
         <member name="M:LiteGraph.GraphRepositories.Interfaces.IGraphMethods.GetRecordCount(System.Nullable{System.Guid},System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Nullable{System.Guid},System.Threading.CancellationToken)">
             <summary>
@@ -9364,6 +9917,30 @@
             <param name="token">Cancellation token.</param>
             <returns>Nodes.</returns>
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.INodeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Read nodes.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="name">Name on which to search.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags.</param>
+            <param name="nodeFilter">
+            Node filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="order">Enumeration order.</param>
+            <param name="skip">The number of records to skip.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Nodes.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Interfaces.INodeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
             <summary>
             Read first.
@@ -9381,6 +9958,29 @@
             <param name="token">Cancellation token.</param>
             <returns>Node.</returns>
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.INodeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
+            <summary>
+            Read first.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="name">Name on which to search.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags.</param>
+            <param name="nodeFilter">
+            Node filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="order">Enumeration order.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Node.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Interfaces.INodeMethods.ReadMostConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.Int32,System.Threading.CancellationToken)">
             <summary>
             Read the most connected nodes.
@@ -9397,6 +9997,28 @@
             <param name="token">Cancellation token.</param>
             <returns>Nodes.</returns>
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.INodeMethods.ReadMostConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Read the most connected nodes.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags.</param>
+            <param name="nodeFilter">
+            Node filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="skip">The number of records to skip.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Nodes.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Interfaces.INodeMethods.ReadLeastConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.Int32,System.Threading.CancellationToken)">
             <summary>
             Read the least connected nodes.
@@ -9412,6 +10034,28 @@
             <param name="skip">The number of records to skip.</param>
             <param name="token">Cancellation token.</param>
             <returns>Nodes.</returns>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.INodeMethods.ReadLeastConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Read the least connected nodes.
+            The default implementation supports only a null or whitespace dataQuery; implementations override it.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="labels">Labels.</param>
+            <param name="tags">Tags.</param>
+            <param name="nodeFilter">
+            Node filter expression for Data JSON body.
+            Expression left terms use LiteGraph JSON data paths relative to the Data object.
+            For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+            <param name="dataQuery">
+            Full-text query over the string values in Data, or null for no text filter (see <see cref="T:LiteGraph.DataQuery"/> for syntax).
+            Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+            <param name="skip">The number of records to skip.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Nodes.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+            <exception cref="T:System.NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
         </member>
         <member name="M:LiteGraph.GraphRepositories.Interfaces.INodeMethods.ReadByGuid(System.Guid,System.Guid,System.Threading.CancellationToken)">
             <summary>
@@ -9438,6 +10082,36 @@
             <param name="query">Enumeration query.</param>
             <param name="token">Cancellation token.</param>
             <returns>Enumeration result containing a page of objects.</returns>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.INodeMethods.CountDataTextMatches(System.Guid,System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Count the nodes in the graph that match a data text query on its own (no other filters).  Used for the
+            document frequencies of TF-IDF relevance ranking.  The default implementation uses <see cref="M:LiteGraph.GraphRepositories.Interfaces.INodeMethods.Enumerate(LiteGraph.EnumerationRequest,System.Threading.CancellationToken)"/>.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="dataQuery">Data text query; required.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Number of matching nodes.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is empty or invalid.</exception>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.INodeMethods.ReadDataTextMatches(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Read every node that matches a data text query and the other filters in one pass, in GUID order, for TF-IDF
+            relevance ranking.  Returns at most maxResults objects; callers ask for one more than they accept to detect overflow.
+            The default implementation uses ReadMany and ignores maxResults.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="name">Name filter, or null.</param>
+            <param name="labels">Labels, or null.</param>
+            <param name="tags">Tags, or null.</param>
+            <param name="nodeFilter">Expression filter on Data, or null.</param>
+            <param name="dataQuery">Data text query; required.</param>
+            <param name="maxResults">Maximum number of objects to return.  Minimum: 1.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Matching nodes.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is empty or invalid.</exception>
         </member>
         <member name="M:LiteGraph.GraphRepositories.Interfaces.INodeMethods.GetRecordCount(System.Nullable{System.Guid},System.Nullable{System.Guid},System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Nullable{System.Guid},System.Threading.CancellationToken)">
             <summary>
@@ -10860,7 +11534,13 @@
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.EdgeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.EdgeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.EdgeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.EdgeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.EdgeMethods.ReadByGuid(System.Guid,System.Guid,System.Threading.CancellationToken)">
@@ -10879,6 +11559,12 @@
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.EdgeMethods.ReadEdgesBetweenNodes(System.Guid,System.Guid,System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.EdgeMethods.CountDataTextMatches(System.Guid,System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.EdgeMethods.ReadDataTextMatches(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.EdgeMethods.Enumerate(LiteGraph.EnumerationRequest,System.Threading.CancellationToken)">
@@ -10932,13 +11618,25 @@
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.GraphMethods.ReadMany(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.GraphMethods.ReadMany(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.GraphMethods.ReadFirst(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.GraphMethods.ReadFirst(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.GraphMethods.ReadByGuid(System.Guid,System.Guid,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.GraphMethods.ReadByGuids(System.Guid,System.Collections.Generic.List{System.Guid},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.GraphMethods.CountDataTextMatches(System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.GraphMethods.ReadDataTextMatches(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.GraphMethods.Enumerate(LiteGraph.EnumerationRequest,System.Threading.CancellationToken)">
@@ -11105,19 +11803,37 @@
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.NodeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.NodeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.NodeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.NodeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.NodeMethods.ReadMostConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.NodeMethods.ReadMostConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.NodeMethods.ReadLeastConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.NodeMethods.ReadLeastConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.NodeMethods.ReadByGuid(System.Guid,System.Guid,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.NodeMethods.ReadByGuids(System.Guid,System.Collections.Generic.List{System.Guid},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.NodeMethods.CountDataTextMatches(System.Guid,System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.NodeMethods.ReadDataTextMatches(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.NodeMethods.Enumerate(LiteGraph.EnumerationRequest,System.Threading.CancellationToken)">
@@ -11613,6 +12329,11 @@
         <member name="P:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.UsesFileBackedVectorIndexes">
             <inheritdoc />
         </member>
+        <member name="P:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.SupportsDataTextSearch">
+            <summary>
+            Always true: data text search uses the litegraph_data_tsv function and GIN indexes created by schema migration 3.
+            </summary>
+        </member>
         <member name="P:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.GraphTransactionActive">
             <inheritdoc />
         </member>
@@ -11678,6 +12399,16 @@
         <member name="F:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.MigrationIntegrityConstraints">
             <summary>
             Schema migration version that enforces unique built-in role names and unique chat turn sequences.
+            </summary>
+        </member>
+        <member name="F:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.MigrationDataTextIndex">
+            <summary>
+            Schema migration version that adds the litegraph_data_tsv function and GIN expression indexes for data text search.
+            </summary>
+        </member>
+        <member name="F:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.DataTextTables">
+            <summary>
+            Tables whose Data column is indexed for data text search.
             </summary>
         </member>
         <member name="T:LiteGraph.GraphRepositories.Postgresql.PostgresqlSqlTranslator">
@@ -12131,7 +12862,13 @@
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.EdgeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.EdgeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.EdgeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.EdgeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.EdgeMethods.ReadByGuid(System.Guid,System.Guid,System.Threading.CancellationToken)">
@@ -12150,6 +12887,12 @@
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.EdgeMethods.ReadEdgesBetweenNodes(System.Guid,System.Guid,System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.EdgeMethods.CountDataTextMatches(System.Guid,System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.EdgeMethods.ReadDataTextMatches(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.EdgeMethods.Enumerate(LiteGraph.EnumerationRequest,System.Threading.CancellationToken)">
@@ -12203,13 +12946,25 @@
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.GraphMethods.ReadMany(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.GraphMethods.ReadMany(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.GraphMethods.ReadFirst(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.GraphMethods.ReadFirst(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.GraphMethods.ReadByGuid(System.Guid,System.Guid,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.GraphMethods.ReadByGuids(System.Guid,System.Collections.Generic.List{System.Guid},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.GraphMethods.CountDataTextMatches(System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.GraphMethods.ReadDataTextMatches(System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.GraphMethods.Enumerate(LiteGraph.EnumerationRequest,System.Threading.CancellationToken)">
@@ -12371,19 +13126,37 @@
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.NodeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.NodeMethods.ReadMany(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.NodeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.NodeMethods.ReadFirst(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,LiteGraph.EnumerationOrderEnum,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.NodeMethods.ReadMostConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.NodeMethods.ReadMostConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.NodeMethods.ReadLeastConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.NodeMethods.ReadLeastConnected(System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.NodeMethods.ReadByGuid(System.Guid,System.Guid,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.NodeMethods.ReadByGuids(System.Guid,System.Collections.Generic.List{System.Guid},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.NodeMethods.CountDataTextMatches(System.Guid,System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.NodeMethods.ReadDataTextMatches(System.Guid,System.Guid,System.String,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,System.String,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.NodeMethods.Enumerate(LiteGraph.EnumerationRequest,System.Threading.CancellationToken)">
@@ -12941,6 +13714,13 @@
             Chat feedback methods.
             </summary>
         </member>
+        <member name="P:LiteGraph.GraphRepositories.Sqlite.SqliteGraphRepository.SupportsDataTextSearch">
+            <summary>
+            True when the database has the FTS5 data text index (created at initialization), so
+            <see cref="P:LiteGraph.SearchRequest.DataQuery"/> and <see cref="P:LiteGraph.EnumerationRequest.DataQuery"/> can be evaluated.
+            False only when the SQLite library in use lacks FTS5.  Detected once per repository instance and cached.
+            </summary>
+        </member>
         <member name="P:LiteGraph.GraphRepositories.Sqlite.SqliteGraphRepository.ChatSettings">
             <summary>
             Chat settings methods.
@@ -13113,6 +13893,73 @@
             <summary>
             Follow edges in either direction.  This is the default.
             </summary>
+        </member>
+        <member name="T:LiteGraph.Helpers.DataTextRanker">
+            <summary>
+            Ranks the objects that match a <see cref="T:LiteGraph.DataQuery"/> by TF-IDF (<see cref="T:LiteGraph.Helpers.DataTextScorer"/>) for
+            <see cref="F:LiteGraph.EnumerationOrderEnum.Relevance"/>.  Every match is scored before results are returned, so the number of
+            matches a relevance-ordered request may have is limited by <see cref="P:LiteGraph.LiteGraphClient.MaxRelevanceCandidates"/>.
+            Stateless and thread-safe.
+            </summary>
+        </member>
+        <member name="T:LiteGraph.Helpers.DataTextScorer">
+            <summary>
+            TF-IDF relevance scoring for <see cref="T:LiteGraph.DataQuery"/> matches (Lucene ClassicSimilarity without boosts):
+            <c>score(d) = (1 / sqrt(L(d))) * sum over query terms t of sqrt(tf(t, d)) * idf(t)^2</c>, where
+            <c>idf(t) = 1 + ln((N + 1) / (df(t) + 1))</c>.
+            <para>
+            tf(t, d) is the number of occurrences of term t in the string values of d's Data (a phrase counts each place its
+            words appear adjacent and in order within one string value; a prefix counts every word that starts with it),
+            L(d) is the number of words in d's string values (at least 1), N is the number of objects in the collection (the
+            graph for nodes and edges, the tenant for graphs), and df(t) is the number of objects in that collection that
+            match t on its own.  Every distinct term in the query counts once, whichever OR alternative it is in.
+            </para>
+            The scorer is stateless and thread-safe; scores are computed in .NET, so they are identical on every provider.
+            </summary>
+        </member>
+        <member name="M:LiteGraph.Helpers.DataTextScorer.ScoringTerms(LiteGraph.DataQuery)">
+            <summary>
+            Distinct scoring terms of a query, in first-appearance order.
+            </summary>
+            <param name="query">Parsed query.</param>
+            <returns>Distinct terms.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when query is null.</exception>
+        </member>
+        <member name="M:LiteGraph.Helpers.DataTextScorer.InverseDocumentFrequency(System.Int64,System.Int64)">
+            <summary>
+            Inverse document frequency: <c>1 + ln((N + 1) / (df + 1))</c>.
+            </summary>
+            <param name="collectionSize">Number of objects in the collection (N); negative values are treated as 0.</param>
+            <param name="documentFrequency">Number of objects matching the term (df); negative values are treated as 0.</param>
+            <returns>IDF, always greater than 0.</returns>
+        </member>
+        <member name="M:LiteGraph.Helpers.DataTextScorer.ValueWords(System.Object,LiteGraph.Serialization.Serializer)">
+            <summary>
+            Split Data into words per JSON string value, using the <see cref="M:LiteGraph.DataQuery.SplitWords(System.String)"/> rules.
+            </summary>
+            <param name="data">Data as a <see cref="T:System.Text.Json.JsonElement"/>, a JSON string, or any value the serializer can write; null yields no values.</param>
+            <param name="serializer">Serializer used when data is not already a JsonElement; may be null when it is.</param>
+            <returns>One word list per non-empty string value, in document order.</returns>
+        </member>
+        <member name="M:LiteGraph.Helpers.DataTextScorer.TermFrequency(System.Collections.Generic.List{System.Collections.Generic.List{System.String}},LiteGraph.DataQueryTerm)">
+            <summary>
+            Count the occurrences of a term in the given string values.
+            </summary>
+            <param name="valueWords">Word lists from <see cref="M:LiteGraph.Helpers.DataTextScorer.ValueWords(System.Object,LiteGraph.Serialization.Serializer)"/>.</param>
+            <param name="term">Term.</param>
+            <returns>Occurrences (tf).</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when an argument is null.</exception>
+        </member>
+        <member name="M:LiteGraph.Helpers.DataTextScorer.Score(System.Collections.Generic.List{System.Collections.Generic.List{System.String}},System.Collections.Generic.IReadOnlyList{LiteGraph.DataQueryTerm},System.Collections.Generic.IReadOnlyList{System.Double})">
+            <summary>
+            Score one object.
+            </summary>
+            <param name="valueWords">Word lists from <see cref="M:LiteGraph.Helpers.DataTextScorer.ValueWords(System.Object,LiteGraph.Serialization.Serializer)"/>.</param>
+            <param name="terms">Scoring terms from <see cref="M:LiteGraph.Helpers.DataTextScorer.ScoringTerms(LiteGraph.DataQuery)"/>.</param>
+            <param name="idf">IDF per term, parallel to terms.</param>
+            <returns>TF-IDF score, 0 or greater.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when an argument is null.</exception>
+            <exception cref="T:System.ArgumentException">Thrown when terms and idf have different lengths.</exception>
         </member>
         <member name="T:LiteGraph.Helpers.FileHelpers">
             <summary>
@@ -14485,6 +15332,14 @@
             The LiteGraph client leverages an underlying graph repository base class, which provides primitives.
             </summary>
         </member>
+        <member name="P:LiteGraph.LiteGraphClient.MaxRelevanceCandidates">
+            <summary>
+            Maximum number of matching objects a request ordered by <see cref="F:LiteGraph.EnumerationOrderEnum.Relevance"/> may score.
+            Relevance ordering scores every match before returning any, so a broader query fails with
+            <see cref="T:System.ArgumentException"/> instead of loading an unbounded result set.  Default: 10000.  Minimum: 1.  Maximum: 1000000.
+            </summary>
+            <exception cref="T:System.ArgumentOutOfRangeException">Thrown when set outside 1 to 1000000.</exception>
+        </member>
         <member name="P:LiteGraph.LiteGraphClient.Logging">
             <summary>
             Logging settings.
@@ -15203,6 +16058,13 @@
         <member name="P:LiteGraph.Node.Data">
             <summary>
             Object data.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.Node.TextScore">
+            <summary>
+            TF-IDF relevance score for the request's DataQuery, set only on results of a request ordered by
+            <see cref="F:LiteGraph.EnumerationOrderEnum.Relevance"/>; null otherwise and never stored.  Higher is more relevant.
+            Scores are comparable within one request, not across requests or collections.
             </summary>
         </member>
         <member name="P:LiteGraph.Node.Vectors">
@@ -16672,6 +17534,18 @@
         <member name="P:LiteGraph.SearchRequest.Expr">
             <summary>
             Expression.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.SearchRequest.DataQuery">
+            <summary>
+            Full-text query over the string values in the Data property, or null for no text filter.
+            Syntax: words are ANDed (alpha beta), double quotes match a phrase ("new york"), a trailing asterisk
+            matches a prefix of at least two characters (eng*), and uppercase OR between two terms matches either
+            (alpha OR beta; OR binds tighter than the implicit AND).  Matching is case-insensitive, does not fold
+            diacritics, and treats every character that is not a letter or digit as a word separator.  JSON keys,
+            numbers, and booleans are not indexed.  Maximum 1024 characters and 32 terms; see <see cref="T:LiteGraph.DataQuery"/>.
+            An invalid query causes the search to fail with an <see cref="T:System.ArgumentException"/>.
+            Default: null.
             </summary>
         </member>
         <member name="M:LiteGraph.SearchRequest.#ctor">

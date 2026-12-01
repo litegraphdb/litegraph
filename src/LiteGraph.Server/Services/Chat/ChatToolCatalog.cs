@@ -66,7 +66,7 @@ namespace LiteGraph.Server.Services.Chat
             tools.Add(new ChatToolDefinition
             {
                 Name = "graph_search",
-                Description = "Searches graphs by name and labels",
+                Description = "Searches graphs by name, labels, and words in their data",
                 RequestType = RequestTypeEnum.GraphSearch,
                 Schema = SchemaOf(ParseProperties("""
                     {
@@ -76,6 +76,7 @@ namespace LiteGraph.Server.Services.Chat
                             "items": { "type": "string" },
                             "description": "Label filters"
                         },
+                        "dataQuery": { "type": "string", "description": "Full-text query over string values in the data: words are ANDed, \"double quotes\" match a phrase, a trailing * matches a prefix, uppercase OR matches either term" },
                         "maxResults": { "type": "integer", "description": "Maximum results to return" }
                     }
                     """)),
@@ -137,7 +138,7 @@ namespace LiteGraph.Server.Services.Chat
             tools.Add(new ChatToolDefinition
             {
                 Name = "node_search",
-                Description = "Searches nodes in a graph by name and labels",
+                Description = "Searches nodes in a graph by name, labels, and words in their data",
                 RequestType = RequestTypeEnum.NodeSearch,
                 Schema = SchemaOf(ParseProperties("""
                     {
@@ -148,6 +149,7 @@ namespace LiteGraph.Server.Services.Chat
                             "items": { "type": "string" },
                             "description": "Label filters"
                         },
+                        "dataQuery": { "type": "string", "description": "Full-text query over string values in the data: words are ANDed, \"double quotes\" match a phrase, a trailing * matches a prefix, uppercase OR matches either term" },
                         "maxResults": { "type": "integer", "description": "Maximum results to return" }
                     }
                     """), "graphGuid"),
@@ -225,7 +227,7 @@ namespace LiteGraph.Server.Services.Chat
             tools.Add(new ChatToolDefinition
             {
                 Name = "edge_search",
-                Description = "Searches edges in a graph by name and labels",
+                Description = "Searches edges in a graph by name, labels, and words in their data",
                 RequestType = RequestTypeEnum.EdgeSearch,
                 Schema = SchemaOf(ParseProperties("""
                     {
@@ -236,6 +238,7 @@ namespace LiteGraph.Server.Services.Chat
                             "items": { "type": "string" },
                             "description": "Label filters"
                         },
+                        "dataQuery": { "type": "string", "description": "Full-text query over string values in the data: words are ANDed, \"double quotes\" match a phrase, a trailing * matches a prefix, uppercase OR matches either term" },
                         "maxResults": { "type": "integer", "description": "Maximum results to return" }
                     }
                     """), "graphGuid"),
@@ -704,6 +707,13 @@ namespace LiteGraph.Server.Services.Chat
             if (labels != null && labels.Count > 0) search.Labels = labels;
             int? maxResults = GetInt(args, "maxResults");
             if (maxResults != null) search.MaxResults = maxResults.Value;
+            string dataQuery = GetString(args, "dataQuery");
+            if (!String.IsNullOrWhiteSpace(dataQuery))
+            {
+                // Text searches return the most relevant objects first, so a model reading the top results sees the best matches.
+                search.DataQuery = dataQuery;
+                search.Ordering = EnumerationOrderEnum.Relevance;
+            }
             return search;
         }
 

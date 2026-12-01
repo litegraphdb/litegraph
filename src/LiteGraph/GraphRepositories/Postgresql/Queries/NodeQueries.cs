@@ -314,7 +314,8 @@ namespace LiteGraph.GraphRepositories.Postgresql.Queries
             Expr nodeFilter = null,
             int batchSize = 100,
             int skip = 0,
-            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending)
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            DataQuery dataQuery = null)
         {
             string ret = "SELECT nodes.* FROM 'nodes' ";
 
@@ -381,6 +382,9 @@ namespace LiteGraph.GraphRepositories.Postgresql.Queries
                 if (!String.IsNullOrEmpty(filterClause)) ret += "AND (" + filterClause + ") ";
             }
 
+            if (dataQuery != null)
+                ret += "AND " + Converters.DataQueryToWhereClause("nodes", dataQuery) + " ";
+
             if (labels != null && labels.Count > 0)
             {
                 ret += "GROUP BY nodes.guid ";
@@ -425,7 +429,8 @@ namespace LiteGraph.GraphRepositories.Postgresql.Queries
             NameValueCollection tags,
             Expr nodeFilter = null,
             int batchSize = 100,
-            int skip = 0)
+            int skip = 0,
+            DataQuery dataQuery = null)
         {
             string ret = 
                 "WITH edge_counts AS ( " +
@@ -505,6 +510,9 @@ namespace LiteGraph.GraphRepositories.Postgresql.Queries
                 if (!String.IsNullOrEmpty(filterClause)) ret += "AND (" + filterClause + ") ";
             }
 
+            if (dataQuery != null)
+                ret += "AND " + Converters.DataQueryToWhereClause("nodes", dataQuery) + " ";
+
             if (labels != null && labels.Count > 0)
             {
                 ret += "GROUP BY nodes.guid ";
@@ -531,7 +539,8 @@ namespace LiteGraph.GraphRepositories.Postgresql.Queries
             NameValueCollection tags,
             Expr nodeFilter = null,
             int batchSize = 100,
-            int skip = 0)
+            int skip = 0,
+            DataQuery dataQuery = null)
         {
             string ret =
                 "WITH edge_counts AS ( " +
@@ -611,6 +620,9 @@ namespace LiteGraph.GraphRepositories.Postgresql.Queries
                 if (!String.IsNullOrEmpty(filterClause)) ret += "AND (" + filterClause + ") ";
             }
 
+            if (dataQuery != null)
+                ret += "AND " + Converters.DataQueryToWhereClause("nodes", dataQuery) + " ";
+
             if (labels != null && labels.Count > 0)
             {
                 ret += "GROUP BY nodes.guid ";
@@ -639,7 +651,8 @@ namespace LiteGraph.GraphRepositories.Postgresql.Queries
             int batchSize = 100,
             int skip = 0,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
-            Node marker = null)
+            Node marker = null,
+            DataQuery dataQuery = null)
         {
             string ret = "SELECT nodes.* FROM 'nodes' ";
 
@@ -699,6 +712,9 @@ namespace LiteGraph.GraphRepositories.Postgresql.Queries
                     ret += "AND (" + filterClause + ") ";
             }
 
+            if (dataQuery != null)
+                ret += "AND " + Converters.DataQueryToWhereClause("nodes", dataQuery) + " ";
+
             if (marker != null)
             {
                 ret += "AND " + MarkerWhereClause(order, marker) + " ";
@@ -719,7 +735,8 @@ namespace LiteGraph.GraphRepositories.Postgresql.Queries
             NameValueCollection tags,
             Expr nodeFilter = null,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
-            Node marker = null)
+            Node marker = null,
+            DataQuery dataQuery = null)
         {
             bool needsDistinct = (tags != null && tags.Count > 0);
             string ret = needsDistinct
@@ -781,6 +798,9 @@ namespace LiteGraph.GraphRepositories.Postgresql.Queries
                 if (!String.IsNullOrEmpty(filterClause))
                     ret += "AND (" + filterClause + ") ";
             }
+
+            if (dataQuery != null)
+                ret += "AND " + Converters.DataQueryToWhereClause("nodes", dataQuery) + " ";
 
             if (marker != null)
             {

@@ -21,7 +21,8 @@ export const tableColumns = (
   handleDelete: (record: EdgeType) => void,
   hasScoreOrDistance: boolean,
   isNodesLoading: boolean,
-  handleViewJson?: (record: EdgeType) => void
+  handleViewJson?: (record: EdgeType) => void,
+  hasTextScore: boolean = false
 ): TableProps<EdgeType>['columns'] => [
   {
     title: columnTooltip(t('columns.name'), t('columns.nameDesc')),
@@ -186,6 +187,19 @@ export const tableColumns = (
             <div>
               <div>{isNumber(Distance) ? Distance : tCommon('states.notAvailable')}</div>
             </div>
+          ),
+        },
+      ]
+    : []),
+  ...(hasTextScore
+    ? [
+        {
+          title: columnTooltip(t('columns.relevance'), t('columns.relevanceDesc')),
+          dataIndex: 'TextScore' as keyof EdgeType,
+          key: 'TextScore',
+          width: 150,
+          render: (textScore: number) => (
+            <div>{isNumber(textScore) ? textScore.toFixed(3) : tCommon('states.notAvailable')}</div>
           ),
         },
       ]

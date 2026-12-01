@@ -624,6 +624,28 @@ api.searchNodes('graph-guid', searchReq)
     .catch(err => console.error(err));
 ```
 
+#### Full-text search over Data (Server 10.3+)
+
+`searchGraphs`, `searchNodes`, and `searchEdges` accept an optional `DataQuery` that matches text in the JSON string values of the `Data` property (keys, numbers, and booleans are not searched). Words are ANDed (`alpha beta`), double quotes match a phrase (`"new york"`), a trailing `*` matches a prefix of at least 2 characters (`eng*`), and uppercase `OR` between two terms matches either and binds tighter than the implicit AND. Matching is case-insensitive; diacritics are not folded (`café` does not match `cafe`), and any character that is not a letter or digit separates words (`foo-bar` is the phrase "foo bar"). Queries are limited to 1024 characters and 32 terms; an invalid query is rejected with HTTP 400. `DataQuery` combines with `Labels`, `Tags`, and `Expr`. `healthLive()` / `healthReady()` report `DataTextSearch: true` on servers that support it.
+
+```javascript
+const textSearchReq = {
+  Ordering: 'CreatedDescending',
+  DataQuery: '"new york" eng* alpha OR beta',
+};
+api.searchNodes('graph-guid', textSearchReq)
+    .then(result => console.log(result.nodes))
+    .catch(err => console.error(err));
+```
+
+To rank matches by relevance, set `Ordering: 'Relevance'` (also `EnumerationOrderEnum.Relevance`) together with a non-empty `DataQuery`. Results come back highest score first (ties by GUID ascending) and each object carries a `TextScore`. The score is Lucene ClassicSimilarity TF-IDF: `(1 / sqrt(L)) * sum over query terms of sqrt(tf) * idf^2`, with `idf = 1 + ln((N + 1) / (df + 1))`, where `N` and `df` are counted within the graph (nodes and edges) or the tenant (graphs). `Relevance` without a `DataQuery`, or with more matches than the server ranks (10,000 by default), returns HTTP 400. `TextScore` is null on results of any other ordering.
+
+```javascript
+api.searchNodes('graph-guid', { Ordering: 'Relevance', DataQuery: 'eng* "new york"' })
+    .then(result => result.nodes.forEach(node => console.log(node.GUID, node.TextScore)))
+    .catch(err => console.error(err));
+```
+
 ### Edges
 
 ```javascript

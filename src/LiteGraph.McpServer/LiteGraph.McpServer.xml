@@ -412,6 +412,16 @@
             <returns>The parameters as a detached JSON element, or null.</returns>
             <exception cref="T:System.Text.Json.JsonException">Thrown when the parameters are not valid JSON.</exception>
         </member>
+        <member name="M:LiteGraph.McpServer.Classes.LiteGraphMcpServerHelpers.ResolveDataQuery(System.Nullable{System.Text.Json.JsonElement},System.String)">
+            <summary>
+            Resolves the optional dataQuery tool argument (full-text search over Data) for search, read-first, and enumerate tools.
+            A non-empty dataQuery argument overrides the DataQuery value inside the serialized request.
+            </summary>
+            <param name="args">Tool arguments; may be null.</param>
+            <param name="current">DataQuery value from the deserialized request; may be null.</param>
+            <returns>The DataQuery to send, or null for no text filter.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when dataQuery is present and is not a string.</exception>
+        </member>
         <member name="M:LiteGraph.McpServer.Classes.LiteGraphMcpServerHelpers.GetGuidRequired(System.Text.Json.JsonElement,System.String)">
             <summary>
             Gets a GUID from JSON element, throwing if not present.

@@ -12,6 +12,7 @@
     using LiteGraph;
     using LiteGraph.Client.Interfaces;
     using LiteGraph.GraphRepositories;
+    using LiteGraph.Helpers;
     using LiteGraph.Indexing.Vector;
 
     using LoggingSettings = LoggingSettings;
@@ -113,12 +114,29 @@
         }
 
         /// <inheritdoc />
-        public async IAsyncEnumerable<Graph> ReadMany(
+        public IAsyncEnumerable<Graph> ReadMany(
             Guid tenantGuid,
             string name = null,
             List<string> labels = null,
             NameValueCollection tags = null,
             Expr expr = null,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            int skip = 0,
+            bool includeData = false,
+            bool includeSubordinates = false,
+            CancellationToken token = default)
+        {
+            return ReadMany(tenantGuid, name, labels, tags, expr, (string)null, order, skip, includeData, includeSubordinates, token);
+        }
+
+        /// <inheritdoc />
+        public async IAsyncEnumerable<Graph> ReadMany(
+            Guid tenantGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr expr,
+            string dataQuery,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
             int skip = 0,
             bool includeData = false,
@@ -134,21 +152,45 @@
                 throw new ArgumentException("Connectedness enumeration orders are only available to node retrieval within a graph.");
 
             await _Client.ValidateTenantExists(tenantGuid, token).ConfigureAwait(false);
+
+            if (order == EnumerationOrderEnum.Relevance)
+            {
+                List<Graph> ranked = await RankGraphs(tenantGuid, name, labels, tags, expr, dataQuery, token).ConfigureAwait(false);
+                foreach (Graph rankedGraph in ranked.Skip(skip))
+                    yield return await PopulateGraph(rankedGraph, includeSubordinates, includeData, token).ConfigureAwait(false);
+                yield break;
+            }
             _Client.Logging.Log(SeverityEnum.Debug, "retrieving graphs");
 
-            await foreach (Graph obj in _Repo.Graph.ReadMany(tenantGuid, name, labels, tags, expr, order, skip, token).WithCancellation(token).ConfigureAwait(false))
+            await foreach (Graph obj in _Repo.Graph.ReadMany(tenantGuid, name, labels, tags, expr, dataQuery, order, skip, token).WithCancellation(token).ConfigureAwait(false))
             {
                 yield return await PopulateGraph(obj, includeSubordinates, includeData, token).ConfigureAwait(false);
             }
         }
 
         /// <inheritdoc />
-        public async Task<Graph> ReadFirst(
+        public Task<Graph> ReadFirst(
             Guid tenantGuid,
             string name = null,
             List<string> labels = null,
             NameValueCollection tags = null,
             Expr expr = null,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            bool includeData = false,
+            bool includeSubordinates = false,
+            CancellationToken token = default)
+        {
+            return ReadFirst(tenantGuid, name, labels, tags, expr, (string)null, order, includeData, includeSubordinates, token);
+        }
+
+        /// <inheritdoc />
+        public async Task<Graph> ReadFirst(
+            Guid tenantGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr expr,
+            string dataQuery,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
             bool includeData = false,
             bool includeSubordinates = false,
@@ -165,7 +207,13 @@
             token.ThrowIfCancellationRequested();
             await _Client.ValidateTenantExists(tenantGuid, token).ConfigureAwait(false);
 
-            Graph obj = await _Repo.Graph.ReadFirst(tenantGuid, name, labels, tags, expr, order, token).ConfigureAwait(false);
+            if (order == EnumerationOrderEnum.Relevance)
+            {
+                Graph best = (await RankGraphs(tenantGuid, name, labels, tags, expr, dataQuery, token).ConfigureAwait(false)).FirstOrDefault();
+                return best == null ? null : await PopulateGraph(best, includeSubordinates, includeData, token).ConfigureAwait(false);
+            }
+
+            Graph obj = await _Repo.Graph.ReadFirst(tenantGuid, name, labels, tags, expr, dataQuery, order, token).ConfigureAwait(false);
             if (obj == null) return null;
             return await PopulateGraph(obj, includeSubordinates, includeData, token).ConfigureAwait(false);
         }
@@ -207,6 +255,7 @@
         public async Task<EnumerationResult<Graph>> Enumerate(EnumerationRequest query, CancellationToken token = default)
         {
             if (query == null) query = new EnumerationRequest();
+            if (query.Ordering == EnumerationOrderEnum.Relevance) return await EnumerateGraphsByRelevance(query, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             EnumerationResult<Graph> er = await _Repo.Graph.Enumerate(query, token).ConfigureAwait(false);
 
@@ -547,6 +596,42 @@
         #endregion
 
         #region Private-Methods
+
+        private async Task<List<Graph>> RankGraphs(
+            Guid tenantGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr expr,
+            string dataQuery,
+            CancellationToken token)
+        {
+            DataTextRanker.ValidateRelevanceRequest(dataQuery);
+            DataQuery parsed = DataQuery.Parse(dataQuery);
+            long collectionSize = await _Repo.Graph.GetRecordCount(tenantGuid, null, null, null, EnumerationOrderEnum.CreatedDescending, null, token).ConfigureAwait(false);
+
+            return await DataTextRanker.RankAsync<Graph>(
+                parsed,
+                _Repo.Graph.ReadDataTextMatches(tenantGuid, name, labels, tags, expr, dataQuery, _Client.MaxRelevanceCandidates + 1, token),
+                o => o.Data,
+                o => o.GUID,
+                (o, score) => o.TextScore = score,
+                (term, ct) => _Repo.Graph.CountDataTextMatches(tenantGuid, term, ct),
+                collectionSize,
+                _Client.MaxRelevanceCandidates,
+                _Client.Serializer,
+                token).ConfigureAwait(false);
+        }
+
+        private async Task<EnumerationResult<Graph>> EnumerateGraphsByRelevance(EnumerationRequest query, CancellationToken token)
+        {
+            if (query.TenantGUID == null) throw new ArgumentException("Relevance ordering requires TenantGUID.", nameof(query));
+            await _Client.ValidateTenantExists(query.TenantGUID.Value, token).ConfigureAwait(false);
+            List<Graph> ranked = await RankGraphs(query.TenantGUID.Value, null, query.Labels, query.Tags, query.Expr, query.DataQuery, token).ConfigureAwait(false);
+            List<Graph> page = DataTextRanker.Page(ranked, query, o => o.GUID, out EnumerationResult<Graph> result);
+            if (page.Count > 0) await PopulateGraphs(page, query.IncludeSubordinates, query.IncludeData, token).ConfigureAwait(false);
+            return result;
+        }
 
         private async Task PopulateGraphs(List<Graph> graphs, bool includeSubordinates, bool includeData, CancellationToken token)
         {

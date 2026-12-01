@@ -16,6 +16,7 @@ export default class Edge {
      * @param {Array} [edge.Labels] - Array of labels associated with the edge.
      * @param {Object} [edge.Tags] - Key-value pairs of tags associated with the edge.
      * @param {Array} [edge.Vectors] - Array of vector embeddings associated with the edge.
+     * @param {number|null} [edge.TextScore] - TextScore - DataQuery TF-IDF relevance score; set only on results of a request with Ordering 'Relevance' (default is null).
      */
     constructor(edge?: {
         GUID?: string;
@@ -30,6 +31,7 @@ export default class Edge {
         Labels?: any[];
         Tags?: any;
         Vectors?: any[];
+        TextScore?: number | null;
     });
     GUID: string;
     GraphGUID: string;
@@ -43,4 +45,5 @@ export default class Edge {
     labels: any[];
     tags: any;
     vectors: any[];
+    TextScore: number | null;
 }

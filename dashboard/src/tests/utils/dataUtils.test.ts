@@ -1,5 +1,6 @@
 import {
   hasScoreOrDistanceInData,
+  hasTextScoreInData,
   getNodeAndEdgeGUIDsByEntityList,
   getPercentage,
   humanizeNumber,
@@ -11,6 +12,17 @@ jest.mock('humanize-number', () => jest.fn((value) => `humanized-${value}`));
 describe('Data Utils', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  describe('hasTextScoreInData', () => {
+    it('should return true when any item has a numeric TextScore', () => {
+      expect(hasTextScoreInData([{ id: 1 }, { id: 2, TextScore: 0.42 }])).toBe(true);
+    });
+
+    it('should return false when TextScore is absent or null', () => {
+      expect(hasTextScoreInData([{ id: 1 }, { id: 2, TextScore: null }])).toBe(false);
+      expect(hasTextScoreInData([])).toBe(false);
+    });
   });
 
   describe('hasScoreOrDistanceInData', () => {

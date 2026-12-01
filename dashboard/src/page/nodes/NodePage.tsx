@@ -7,7 +7,7 @@ import { RootState } from '@/lib/store/store';
 import LitegraphTable from '@/components/base/table/Table';
 import { tableColumns } from './constant';
 import LitegraphButton from '@/components/base/button/Button';
-import { NodeType } from '@/types/types';
+import { NodeType, DataQueryEnumerateAndSearchRequest } from '@/types/types';
 import FallBack from '@/components/base/fallback/FallBack';
 import AddEditNode from './components/AddEditNode';
 import DeleteNode from './components/DeleteNode';
@@ -17,11 +17,10 @@ import LitegraphText from '@/components/base/typograpghy/Text';
 import SearchByTLDModal from '@/components/search/SearchModal';
 import { SearchData } from '@/components/search/type';
 import { convertTagsToRecord } from '@/components/inputs/tags-input/utils';
-import { hasScoreOrDistanceInData } from '@/utils/dataUtils';
+import { hasScoreOrDistanceInData, hasTextScoreInData } from '@/utils/dataUtils';
 import { useEnumerateAndSearchNodeQuery } from '@/lib/store/slice/slice';
 import { usePagination } from '@/hooks/appHooks';
 import { tablePaginationConfig } from '@/constants/pagination';
-import { EnumerateAndSearchRequest } from 'litegraphdb/dist/types/types';
 import AppliedFilter from '@/components/table-filter/AppliedFilter';
 import LitegraphTooltip from '@/components/base/tooltip/Tooltip';
 import ViewJsonModal from '@/components/base/view-json-modal/ViewJsonModal';
@@ -33,7 +32,7 @@ const NodePage = () => {
   const selectedGraphRedux = useAppSelector((state: RootState) => state.liteGraph.selectedGraph);
   const [isSearching, setIsSearching] = useState<boolean>(false);
   const { page, pageSize, skip, handlePageChange } = usePagination();
-  const [searchParams, setSearchParams] = useState<EnumerateAndSearchRequest>({});
+  const [searchParams, setSearchParams] = useState<DataQueryEnumerateAndSearchRequest>({});
   const {
     data: nodesList,
     refetch: fetchNodesList,
@@ -76,10 +75,11 @@ const NodePage = () => {
   };
   const onSearch = async (values: SearchData) => {
     setSearchParams({
-      Ordering: 'CreatedDescending',
+      Ordering: values.dataQuery ? 'Relevance' : 'CreatedDescending',
       Labels: values.labels,
       Expr: values.expr,
       Tags: convertTagsToRecord(values.tags),
+      DataQuery: values.dataQuery,
     });
   };
 
@@ -88,6 +88,7 @@ const NodePage = () => {
     () => hasScoreOrDistanceInData(dataSource || []),
     [dataSource]
   );
+  const hasTextScore = useMemo(() => hasTextScoreInData(dataSource || []), [dataSource]);
 
   useEffect(() => {
     setIsSearching(false);
@@ -145,8 +146,22 @@ const NodePage = () => {
           <LitegraphTable
             columns={
               hasScoreOrDistance
-                ? tableColumns(t, handleEditNode, handleDelete, true, setJsonViewRecord)
-                : tableColumns(t, handleEditNode, handleDelete, false, setJsonViewRecord)
+                ? tableColumns(
+                    t,
+                    handleEditNode,
+                    handleDelete,
+                    true,
+                    setJsonViewRecord,
+                    hasTextScore
+                  )
+                : tableColumns(
+                    t,
+                    handleEditNode,
+                    handleDelete,
+                    false,
+                    setJsonViewRecord,
+                    hasTextScore
+                  )
             }
             dataSource={dataSource}
             loading={isNodesLoading}

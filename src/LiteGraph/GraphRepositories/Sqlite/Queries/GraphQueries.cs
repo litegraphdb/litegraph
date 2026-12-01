@@ -188,7 +188,8 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
             Expr graphFilter = null,
             int batchSize = 100,
             int skip = 0,
-            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending)
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            DataQuery dataQuery = null)
         {
             string ret = "SELECT * FROM 'graphs' ";
 
@@ -255,6 +256,9 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
                 if (!String.IsNullOrEmpty(filterClause)) ret += "AND (" + filterClause + ") ";
             }
 
+            if (dataQuery != null)
+                ret += "AND " + Converters.DataQueryToWhereClause("graphs", dataQuery) + " ";
+
             if (labels != null && labels.Count > 0)
             {
                 ret += "GROUP BY graphs.guid ";
@@ -284,7 +288,8 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
             int batchSize = 100,
             int skip = 0,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
-            Graph marker = null)
+            Graph marker = null,
+            DataQuery dataQuery = null)
         {
             string ret = "SELECT graphs.* FROM 'graphs' WHERE graphs.guid IS NOT NULL ";
 
@@ -334,6 +339,9 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
                     ret += "AND (" + filterClause + ") ";
             }
 
+            if (dataQuery != null)
+                ret += "AND " + Converters.DataQueryToWhereClause("graphs", dataQuery) + " ";
+
             if (marker != null)
             {
                 ret += "AND " + MarkerWhereClause(order, marker) + " ";
@@ -353,7 +361,8 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
             NameValueCollection tags,
             Expr graphFilter = null,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
-            Graph marker = null)
+            Graph marker = null,
+            DataQuery dataQuery = null)
         {
             bool needsDistinct = (tags != null && tags.Count > 0);
             string ret = needsDistinct
@@ -405,6 +414,9 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
                 if (!String.IsNullOrEmpty(filterClause))
                     ret += "AND (" + filterClause + ") ";
             }
+
+            if (dataQuery != null)
+                ret += "AND " + Converters.DataQueryToWhereClause("graphs", dataQuery) + " ";
 
             if (marker != null)
             {

@@ -20,7 +20,8 @@ export const tableColumns = (
   handleEdit: (record: NodeType) => void,
   handleDelete: (record: NodeType) => void,
   hasScoreOrDistance: boolean,
-  handleViewJson?: (record: NodeType) => void
+  handleViewJson?: (record: NodeType) => void,
+  hasTextScore: boolean = false
 ): TableProps<NodeType>['columns'] => [
   {
     title: columnTooltip(t('columns.name'), t('columns.nameDesc')),
@@ -136,6 +137,19 @@ export const tableColumns = (
             <div>
               <div>{isNumber(distance) ? distance : NOT_AVAILABLE}</div>
             </div>
+          ),
+        },
+      ]
+    : []),
+  ...(hasTextScore
+    ? [
+        {
+          title: columnTooltip(t('columns.relevance'), t('columns.relevanceDesc')),
+          dataIndex: 'TextScore' as keyof NodeType,
+          key: 'TextScore',
+          width: 150,
+          render: (textScore: number) => (
+            <div>{isNumber(textScore) ? textScore.toFixed(3) : NOT_AVAILABLE}</div>
           ),
         },
       ]

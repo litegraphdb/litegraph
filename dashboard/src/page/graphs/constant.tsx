@@ -43,7 +43,8 @@ export const tableColumns = (
   handleDeleteVectorIndex: (record: GraphData) => void,
   hasScoreOrDistance: boolean,
   handleViewJson?: (record: GraphData) => void,
-  handleViewTab?: (record: GraphData, tab: GraphViewTab) => void
+  handleViewTab?: (record: GraphData, tab: GraphViewTab) => void,
+  hasTextScore: boolean = false
 ): TableProps<GraphData>['columns'] => [
   {
     title: columnTooltip(t('columns.name'), t('columns.nameDesc')),
@@ -162,6 +163,19 @@ export const tableColumns = (
             <div>
               <div>{isNumber(distance) ? distance : NOT_AVAILABLE}</div>
             </div>
+          ),
+        },
+      ]
+    : []),
+  ...(hasTextScore
+    ? [
+        {
+          title: columnTooltip(t('columns.relevance'), t('columns.relevanceDesc')),
+          dataIndex: 'TextScore',
+          key: 'TextScore',
+          width: 150,
+          render: (textScore: number) => (
+            <div>{isNumber(textScore) ? textScore.toFixed(3) : NOT_AVAILABLE}</div>
           ),
         },
       ]

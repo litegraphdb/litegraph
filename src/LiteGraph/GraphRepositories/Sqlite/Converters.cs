@@ -142,6 +142,34 @@ namespace LiteGraph.GraphRepositories.Sqlite
             }
         }
 
+        internal static string DataQueryToWhereClause(string table, DataQuery query)
+        {
+            if (query == null) return null;
+            if (table != "graphs" && table != "nodes" && table != "edges")
+                throw new ArgumentException("Data text search is not available for table '" + table + "'.", nameof(table));
+
+            List<string> clauses = new List<string>();
+            foreach (DataQueryClause clause in query.Clauses)
+            {
+                List<string> alternatives = new List<string>();
+                foreach (DataQueryTerm term in clause.Alternatives)
+                {
+                    foreach (string word in term.Words)
+                    {
+                        if (word.IndexOf('"') >= 0 || word.IndexOf('\'') >= 0)
+                            throw new ArgumentException("Data query words cannot contain quote characters.", nameof(query));
+                    }
+
+                    alternatives.Add("\"" + String.Join(" ", term.Words) + "\"" + (term.Prefix ? "*" : ""));
+                }
+
+                clauses.Add(alternatives.Count == 1 ? alternatives[0] : "(" + String.Join(" OR ", alternatives) + ")");
+            }
+
+            return table + ".guid IN (SELECT m.guid FROM " + table + "_ftsmap m WHERE m.id IN ("
+                + "SELECT rowid FROM " + table + "_fts WHERE " + table + "_fts MATCH '" + String.Join(" AND ", clauses) + "'))";
+        }
+
         internal static string ExpressionToWhereClause(string table, Expr expr)
         {
             if (expr == null) return null;

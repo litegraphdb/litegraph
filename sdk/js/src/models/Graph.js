@@ -13,6 +13,7 @@ export default class Graph {
    * @param {Object} graph.Tags - Key-value pairs of tags.
    * @param {[]} graph.Vectors - Array of vector embeddings.
    * @param {Object} graph.Data - Object data associated with the graph (default is null).
+   * @param {number|null} [graph.TextScore] - TextScore - DataQuery TF-IDF relevance score; set only on results of a request with Ordering 'Relevance' (default is null).
    */
   constructor(graph = {}) {
     const {
@@ -23,6 +24,7 @@ export default class Graph {
       Labels = [],
       Tags = {},
       Vectors = [],
+      TextScore = null,
     } = graph;
     this.GUID = GUID; // Unique identifier
     this.name = Name; // Name of the graph
@@ -31,5 +33,6 @@ export default class Graph {
     this.labels = Labels; // Array of labels
     this.tags = Tags; // Key-value pairs of tags
     this.vectors = Vectors; // Array of vector embeddings
+    this.TextScore = TextScore; // DataQuery relevance score (Relevance ordering only)
   }
 }

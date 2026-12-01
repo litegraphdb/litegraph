@@ -24,6 +24,25 @@
         #region Public-Members
 
         /// <summary>
+        /// Maximum number of matching objects a request ordered by <see cref="EnumerationOrderEnum.Relevance"/> may score.
+        /// Relevance ordering scores every match before returning any, so a broader query fails with
+        /// <see cref="ArgumentException"/> instead of loading an unbounded result set.  Default: 10000.  Minimum: 1.  Maximum: 1000000.
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when set outside 1 to 1000000.</exception>
+        public int MaxRelevanceCandidates
+        {
+            get
+            {
+                return _MaxRelevanceCandidates;
+            }
+            set
+            {
+                if (value < 1 || value > 1000000) throw new ArgumentOutOfRangeException(nameof(MaxRelevanceCandidates), "MaxRelevanceCandidates must be between 1 and 1000000.");
+                _MaxRelevanceCandidates = value;
+            }
+        }
+
+        /// <summary>
         /// Logging settings.
         /// </summary>
         public LoggingSettings Logging
@@ -205,6 +224,7 @@
         private CachingSettings _Caching = new CachingSettings();
         private StorageSettings _Storage = new StorageSettings();
         private GraphRepositoryBase _Repo = null;
+        private int _MaxRelevanceCandidates = 10000;
         private bool _DisposeRepository = false;
         private GexfWriter _Gexf = new GexfWriter();
         private SubgraphExtractor _SubgraphExtractor = new SubgraphExtractor();

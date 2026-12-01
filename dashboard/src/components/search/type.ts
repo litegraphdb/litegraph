@@ -3,4 +3,5 @@ export type SearchData = {
   tags: any[];
   labels: string[];
   embeddings: object;
+  dataQuery?: string;
 };

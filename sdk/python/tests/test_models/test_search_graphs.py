@@ -1,9 +1,12 @@
+import json
 import uuid
 from datetime import datetime, timezone
+from unittest.mock import Mock
 
 import pytest
 from litegraph_sdk.models.graphs import GraphModel
-from litegraph_sdk.models.search_graphs import SearchResultGraph
+from litegraph_sdk.models.search_graphs import SearchRequestGraph, SearchResultGraph
+from litegraph_sdk.resources.graphs import Graph
 from pydantic import ValidationError
 
 
@@ -112,3 +115,45 @@ class TestSearchResultGraph:
         assert len(result.graphs) == 100
         assert result.graphs[0].name == "Graph 0"
         assert result.graphs[-1].name == "Graph 99"
+
+
+class TestSearchRequestGraph:
+    def test_data_query_defaults_to_none(self):
+        """Test that DataQuery is None when not set"""
+        request = SearchRequestGraph()
+        assert request.data_query is None
+        assert request.model_dump(mode="json", by_alias=True)["DataQuery"] is None
+        assert "DataQuery" not in request.model_dump(
+            mode="json", by_alias=True, exclude_none=True
+        )
+
+    def test_data_query_serializes_with_alias(self):
+        """Test that data_query serializes as DataQuery"""
+        request = SearchRequestGraph(DataQuery='"new york" eng*')
+        data = request.model_dump(mode="json", by_alias=True)
+        assert data["DataQuery"] == '"new york" eng*'
+        assert "data_query" not in data
+
+    def test_data_query_round_trip(self):
+        """Test that DataQuery survives a JSON round trip"""
+        request = SearchRequestGraph(DataQuery="alpha OR beta")
+        restored = SearchRequestGraph.model_validate_json(
+            request.model_dump_json(by_alias=True)
+        )
+        assert restored.data_query == "alpha OR beta"
+        assert restored == request
+
+
+def test_graph_search_sends_data_query_in_body(monkeypatch):
+    """Test that DataQuery is sent in the graph search request body"""
+    client = Mock()
+    client.base_url = "http://127.0.0.1:8701"
+    client.tenant_guid = str(uuid.uuid4())
+    client.request.return_value = {}
+    monkeypatch.setattr("litegraph_sdk.configuration._client", client)
+    Graph.search(Ordering="CreatedDescending", DataQuery="alpha beta")
+    args, kwargs = client.request.call_args
+    assert args[0] == "POST"
+    assert args[1].endswith("graphs/search")
+    body = json.loads(kwargs["data"].decode())
+    assert body["DataQuery"] == "alpha beta"

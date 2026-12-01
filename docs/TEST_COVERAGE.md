@@ -355,6 +355,33 @@ The bulk of the 205 MCP tools are covered inside the domain tables above: the `M
 | Docker deployments with native images | CI `deploy` job: all three deployments with `compose.native.yaml`, smoke, and multi-node failover | — | — |
 | MCP tool names, descriptions, and schemas | `Mcp.Protocol.ToolsListBaseline` (211 tools, byte for byte against a baseline captured before the schemas moved from anonymous objects to JSON) | — | — |
 
+## Data text search (v10.3)
+
+All cases are in the `DataTextSearch` suite; provider cases run on SQLite always and on PostgreSQL when `LITEGRAPH_TEST_POSTGRESQL_CONNECTION_STRING` is set.
+
+| Surface | Positive | Negative | Gap? |
+|---|---|---|---|
+| Query parser (terms, phrases, prefixes, OR grouping, separators, Unicode, canonical form) | `Parser.Syntax` | `Parser.Errors` (length, unterminated quote, empty phrase, misplaced OR, short prefix, term and phrase limits, no words) | — |
+| Matching rules (nested values, arrays, keys and numbers not indexed, case, diacritics, separators, AND/phrase/prefix/OR) | `Matching.Sqlite`, `Matching.Postgresql` (41 queries, via ReadMany and Enumerate) | Invalid query throws `ArgumentException` from ReadMany and Enumerate | — |
+| Combined with name, labels, tags, expressions | `Filters.*` | — | — |
+| Edges and graphs, ReadFirst, enumeration | `EdgesAndGraphs.*` | Keys not indexed | — |
+| Ordering, skip, continuation tokens, counts, MostConnected, LeastConnected | `Paging.*` | Non-matching connected node excluded | — |
+| Index sync: create, create-many, update, update without data change, delete, delete-many, graph cascade, transaction rollback and commit, transaction API | `Sync.*` (plus SQLite map-row counts) | — | — |
+| Tenant and graph isolation | `Isolation.*` | — | — |
+| Null, scalar, empty, and invalid JSON data | `OddData.*` (invalid JSON written directly) | Invalid JSON indexes nothing and does not fail the write | — |
+| Injection resistance | `Injection.*` (16 hostile queries) | SQL, FTS5, and tsquery operators are words or rejected | — |
+| Existing deployments | `Upgrade.Sqlite` (back-fill, idempotent restart, external writers, VACUUM), `Upgrade.Postgresql` (migration 3, index use in the query plan) | Invalid index repaired (when the role may update `pg_index`) | — |
+| Cluster start | `ConcurrentInit.Postgresql` (two repositories, one lock provider) | — | Multi-process cluster start is covered by the Docker multi-node CI job, not a dedicated case |
+| SQLite and PostgreSQL parity | `Parity` (every word, two-letter prefix, adjacent-word phrase, and OR pair in the corpus, plus the matching expectations) | — | — |
+| REST | `Rest` (node, edge, graph search; read-first; enumeration; health flag) | 400 for invalid syntax on search and enumerate; 400 for DataQuery on node edges and label enumeration | — |
+| MCP | `Mcp` (`dataQuery` argument and `DataQuery` inside the request) | Invalid query returns a tool error | — |
+| TF-IDF relevance ranking | `Ranking.*`: exact scores against an independent oracle, term rarity, repetition, length normalization, ties by GUID, ReadMany/ReadFirst/Enumerate agreement, skip and continuation, filters do not change IDF, edges and graphs | Relevance without DataQuery, on label enumeration, and at the repository; more matches than `MaxRelevanceCandidates` | — |
+| Realistic corpus | `Corpus.*`: 120 hand-written documents (`Test.Shared/Corpora/datatext-corpus.json`); judged relevance for 10 queries; match sets and scores against the oracle for 637 generated queries (616 exact, 21 bounded where a phrase spans two values) | — | — |
+| Relevance parity | `Corpus.Parity`: identical order and scores on SQLite and PostgreSQL for all 637 queries | — | — |
+| Relevance over REST and MCP | `Ranking.Rest` | 400 without DataQuery | — |
+| Native AOT | `Test.Aot` (ReadMany, Enumerate, and relevance ordering with DataQuery on both providers) | — | — |
+| Tool schemas | `Mcp.Protocol.ToolsListBaseline`, `Aot.Server.Live` (chat tools) | — | — |
+
 ## SDK client coverage (summary)
 
 The three shipped SDKs carry their own test trees, which validate the clients rather than the server. `sdk/csharp/src/Test.Automated` is a live-server regression suite spanning every domain except chat and JSONL import/export; it is almost entirely happy-path (its one explicit negative is the unsupported-backup-provider case). `sdk/python/tests` runs against a mocked transport with strong negative coverage (~79 `pytest.raises`), covering CRUD generically through mixin tests plus dedicated chat, import/export, authorization, transaction, and query modules; its admin tests cover server settings only, not backups or flush. `sdk/js/test` (Jest + MSW) has a dedicated per-domain file for every surface including chat and JSONL import/export, with error-path assertions throughout except in the authorization, query, and traversal test files. Cross-SDK: chat and JSONL import/export are missing from the C# SDK tests; admin backups/flush are missing from Python and JS.

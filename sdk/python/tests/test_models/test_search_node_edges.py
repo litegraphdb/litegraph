@@ -1,5 +1,7 @@
+import json
 import uuid
 from datetime import datetime, timezone
+from unittest.mock import Mock
 
 import pytest
 from litegraph_sdk.enums.enumeration_order_enum import EnumerationOrder_Enum
@@ -7,6 +9,8 @@ from litegraph_sdk.enums.operator_enum import Opertator_Enum
 from litegraph_sdk.models.edge import EdgeModel
 from litegraph_sdk.models.expression import ExprModel
 from litegraph_sdk.models.node import NodeModel
+from litegraph_sdk.resources.edges import Edge
+from litegraph_sdk.resources.nodes import Node
 from litegraph_sdk.models.search_node_edge import (
     SearchRequest,
     SearchResult,
@@ -79,6 +83,57 @@ class TestSearchRequest:
         """Test SearchRequest with invalid ordering value"""
         with pytest.raises((ValueError, ValidationError)):
             SearchRequest(graph_guid=str(uuid.uuid4()), ordering="invalid_ordering")
+
+    def test_relevance_ordering_serializes(self):
+        """Test that Relevance ordering exists and serializes as "Relevance" with DataQuery"""
+        assert EnumerationOrder_Enum.Relevance.value == "Relevance"
+        assert EnumerationOrder_Enum.MostConnected.value == "MostConnected"
+        assert EnumerationOrder_Enum.LeastConnected.value == "LeastConnected"
+        request = SearchRequest(
+            graph_guid=str(uuid.uuid4()),
+            ordering=EnumerationOrder_Enum.Relevance,
+            data_query="alpha beta",
+        )
+        data = request.model_dump(mode="json", by_alias=True)
+        assert data["Ordering"] == "Relevance"
+        assert data["DataQuery"] == "alpha beta"
+        assert SearchRequest(Ordering="Relevance").ordering == EnumerationOrder_Enum.Relevance
+
+    def test_search_result_parses_text_score(self):
+        """Test that TextScore on searched nodes parses from the response"""
+        result = SearchResult(
+            Nodes=[{"GUID": str(uuid.uuid4()), "TextScore": 2.5}, {"GUID": str(uuid.uuid4())}]
+        )
+        assert result.nodes[0].text_score == 2.5
+        assert result.nodes[1].text_score is None
+
+    def test_data_query_defaults_to_none(self):
+        """Test that DataQuery is None when not set"""
+        request = SearchRequest(graph_guid=str(uuid.uuid4()))
+        assert request.data_query is None
+        assert request.model_dump(mode="json", by_alias=True)["DataQuery"] is None
+        assert "DataQuery" not in request.model_dump(
+            mode="json", by_alias=True, exclude_none=True
+        )
+
+    def test_data_query_serializes_with_alias(self):
+        """Test that data_query serializes as DataQuery"""
+        request = SearchRequest(
+            graph_guid=str(uuid.uuid4()), data_query='"new york" eng* alpha OR beta'
+        )
+        data = request.model_dump(mode="json", by_alias=True)
+        assert data["DataQuery"] == '"new york" eng* alpha OR beta'
+        assert "data_query" not in data
+
+    def test_data_query_round_trip(self):
+        """Test that DataQuery survives a JSON round trip"""
+        request = SearchRequest(GraphGUID=str(uuid.uuid4()), DataQuery="alpha beta")
+        assert request.data_query == "alpha beta"
+        restored = SearchRequest.model_validate_json(
+            request.model_dump_json(by_alias=True)
+        )
+        assert restored.data_query == "alpha beta"
+        assert restored == request
 
 
 class TestSearchResult:
@@ -242,3 +297,31 @@ def test_large_dataset():
 
     assert len(node_result.nodes) == 100
     assert len(edge_result.edges) == 100
+
+
+@pytest.fixture
+def mock_client(monkeypatch):
+    """Create a mock client and register it as the active SDK client."""
+    client = Mock()
+    client.base_url = "http://127.0.0.1:8701"
+    client.tenant_guid = str(uuid.uuid4())
+    client.graph_guid = None
+    monkeypatch.setattr("litegraph_sdk.configuration._client", client)
+    return client
+
+
+@pytest.mark.parametrize("resource,path", [(Node, "nodes"), (Edge, "edges")])
+def test_search_sends_data_query_in_body(mock_client, resource, path):
+    """Test that DataQuery is sent in the node and edge search request body"""
+    mock_client.request.return_value = {}
+    graph_guid = str(uuid.uuid4())
+    request = SearchRequest(graph_guid=graph_guid, data_query="eng* OR dev")
+    resource.search(
+        graph_id=graph_guid,
+        **request.model_dump(mode="json", by_alias=True, exclude_none=True),
+    )
+    args, kwargs = mock_client.request.call_args
+    assert args[0] == "POST"
+    assert args[1].endswith(f"graphs/{graph_guid}/{path}/search")
+    body = json.loads(kwargs["data"].decode())
+    assert body["DataQuery"] == "eng* OR dev"

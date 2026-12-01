@@ -95,6 +95,45 @@
             CancellationToken token = default);
 
         /// <summary>
+        /// Read edges.
+        /// The default implementation supports only a null or whitespace dataQuery; implementations override it.
+        /// </summary>
+        /// <param name="tenantGuid">Tenant GUID.</param>
+        /// <param name="graphGuid">Graph GUID.</param>
+        /// <param name="name">Name on which to search.</param>
+        /// <param name="labels">Labels.</param>
+        /// <param name="tags">Tags.</param>
+        /// <param name="edgeFilter">
+        /// Edge filter expression for Data JSON body.
+        /// Expression left terms use LiteGraph JSON data paths relative to the Data object.
+        /// For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+        /// <param name="dataQuery">
+        /// Full-text query over the string values in Data, or null for no text filter (see <see cref="LiteGraph.DataQuery"/> for syntax).
+        /// Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+        /// <param name="order">Enumeration order.</param>
+        /// <param name="skip">The number of records to skip.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Edges.</returns>
+        /// <exception cref="ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+        /// <exception cref="NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        IAsyncEnumerable<Edge> ReadMany(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr edgeFilter,
+            string dataQuery,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            int skip = 0,
+            CancellationToken token = default)
+        {
+            if (!String.IsNullOrWhiteSpace(dataQuery))
+                throw new NotSupportedException("This implementation of ReadMany does not support DataQuery.");
+            return ReadMany(tenantGuid, graphGuid, name, labels, tags, edgeFilter, order, skip, token);
+        }
+
+        /// <summary>
         /// Read first.
         /// </summary>
         /// <param name="tenantGuid">Tenant GUID.</param>
@@ -118,6 +157,43 @@
             Expr edgeFilter = null,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
             CancellationToken token = default);
+
+        /// <summary>
+        /// Read first.
+        /// The default implementation supports only a null or whitespace dataQuery; implementations override it.
+        /// </summary>
+        /// <param name="tenantGuid">Tenant GUID.</param>
+        /// <param name="graphGuid">Graph GUID.</param>
+        /// <param name="name">Name on which to search.</param>
+        /// <param name="labels">Labels.</param>
+        /// <param name="tags">Tags.</param>
+        /// <param name="edgeFilter">
+        /// Edge filter expression for Data JSON body.
+        /// Expression left terms use LiteGraph JSON data paths relative to the Data object.
+        /// For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+        /// <param name="dataQuery">
+        /// Full-text query over the string values in Data, or null for no text filter (see <see cref="LiteGraph.DataQuery"/> for syntax).
+        /// Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+        /// <param name="order">Enumeration order.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Edge.</returns>
+        /// <exception cref="ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+        /// <exception cref="NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        Task<Edge> ReadFirst(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr edgeFilter,
+            string dataQuery,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            CancellationToken token = default)
+        {
+            if (!String.IsNullOrWhiteSpace(dataQuery))
+                throw new NotSupportedException("This implementation of ReadFirst does not support DataQuery.");
+            return ReadFirst(tenantGuid, graphGuid, name, labels, tags, edgeFilter, order, token);
+        }
 
         /// <summary>
         /// Read edge.
@@ -254,6 +330,58 @@
         /// <param name="token">Cancellation token.</param>
         /// <returns>Enumeration result containing a page of objects.</returns>
         Task<EnumerationResult<Edge>> Enumerate(EnumerationRequest query, CancellationToken token = default);
+
+        /// <summary>
+        /// Count the edges in the graph that match a data text query on its own (no other filters).  Used for the
+        /// document frequencies of TF-IDF relevance ranking.  The default implementation uses <see cref="Enumerate"/>.
+        /// </summary>
+        /// <param name="tenantGuid">Tenant GUID.</param>
+        /// <param name="graphGuid">Graph GUID.</param>
+        /// <param name="dataQuery">Data text query; required.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Number of matching edges.</returns>
+        /// <exception cref="ArgumentException">Thrown when dataQuery is empty or invalid.</exception>
+        async Task<long> CountDataTextMatches(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string dataQuery,
+            CancellationToken token = default)
+        {
+            if (String.IsNullOrWhiteSpace(dataQuery)) throw new ArgumentException("A DataQuery is required.", nameof(dataQuery));
+            EnumerationResult<Edge> result = await Enumerate(new EnumerationRequest { TenantGUID = tenantGuid, GraphGUID = graphGuid, DataQuery = dataQuery, MaxResults = 1 }, token).ConfigureAwait(false);
+            return result.TotalRecords;
+        }
+
+        /// <summary>
+        /// Read every edge that matches a data text query and the other filters in one pass, in GUID order, for TF-IDF
+        /// relevance ranking.  Returns at most maxResults objects; callers ask for one more than they accept to detect overflow.
+        /// The default implementation uses ReadMany and ignores maxResults.
+        /// </summary>
+        /// <param name="tenantGuid">Tenant GUID.</param>
+        /// <param name="graphGuid">Graph GUID.</param>
+        /// <param name="name">Name filter, or null.</param>
+        /// <param name="labels">Labels, or null.</param>
+        /// <param name="tags">Tags, or null.</param>
+        /// <param name="edgeFilter">Expression filter on Data, or null.</param>
+        /// <param name="dataQuery">Data text query; required.</param>
+        /// <param name="maxResults">Maximum number of objects to return.  Minimum: 1.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Matching edges.</returns>
+        /// <exception cref="ArgumentException">Thrown when dataQuery is empty or invalid.</exception>
+        IAsyncEnumerable<Edge> ReadDataTextMatches(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr edgeFilter,
+            string dataQuery,
+            int maxResults,
+            CancellationToken token = default)
+        {
+            if (String.IsNullOrWhiteSpace(dataQuery)) throw new ArgumentException("A DataQuery is required.", nameof(dataQuery));
+            return ReadMany(tenantGuid, graphGuid, name, labels, tags, edgeFilter, dataQuery, EnumerationOrderEnum.GuidAscending, 0, token);
+        }
 
         /// <summary>
         /// Get the record count.  Optionally supply a marker object GUID to indicate that only records from that marker record should be counted.

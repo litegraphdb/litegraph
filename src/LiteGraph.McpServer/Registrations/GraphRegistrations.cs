@@ -146,7 +146,8 @@ namespace LiteGraph.McpServer.Registrations
                     {
                         "type": "object",
                         "properties": {
-                            "query": { "type": "string", "description": "Enumeration request serialized as JSON string using Serializer" }
+                            "query": { "type": "string", "description": "Enumeration request serialized as JSON string using Serializer" },
+                            "dataQuery": { "type": "string", "description": "Optional full-text query over the string values in Data. Words are ANDed, \"double quotes\" match a phrase, a trailing * matches a prefix (at least 2 characters), and uppercase OR between two terms matches either. Case-insensitive; JSON keys, numbers, and booleans are not searched. Overrides DataQuery inside the request JSON." }
                         },
                         "required": [ "query" ]
                     }
@@ -159,6 +160,7 @@ namespace LiteGraph.McpServer.Registrations
 
                     string queryJson = queryProp.GetString() ?? throw new ArgumentException("Query JSON string cannot be null");
                     EnumerationRequest query = Serializer.DeserializeJson<EnumerationRequest>(queryJson) ?? new EnumerationRequest();
+                    query.DataQuery = LiteGraphMcpServerHelpers.ResolveDataQuery(args, query.DataQuery);
                     if (query.TenantGUID == null)
                         throw new ArgumentException("query.TenantGUID is required.");
                     EnumerationResult<Graph> result = sdk.Graph.Enumerate(query).GetAwaiter().GetResult();
@@ -432,7 +434,8 @@ namespace LiteGraph.McpServer.Registrations
                             "searchRequest": {
                                 "type": "string",
                                 "description": "Search request object serialized as JSON string using Serializer"
-                            }
+                            },
+                            "dataQuery": { "type": "string", "description": "Optional full-text query over the string values in Data. Words are ANDed, \"double quotes\" match a phrase, a trailing * matches a prefix (at least 2 characters), and uppercase OR between two terms matches either. Case-insensitive; JSON keys, numbers, and booleans are not searched. Overrides DataQuery inside the request JSON." }
                         },
                         "required": [ "searchRequest" ]
                     }
@@ -445,6 +448,7 @@ namespace LiteGraph.McpServer.Registrations
                     
                     string reqJson = reqProp.GetString() ?? throw new ArgumentException("SearchRequest JSON string cannot be null");
                     SearchRequest req = Serializer.DeserializeJson<SearchRequest>(reqJson);
+                    req.DataQuery = LiteGraphMcpServerHelpers.ResolveDataQuery(args, req.DataQuery);
                     SearchResult result = sdk.Graph.Search(req).GetAwaiter().GetResult();
                     return Serializer.SerializeJson(result, true);
                 });
@@ -459,7 +463,8 @@ namespace LiteGraph.McpServer.Registrations
                             "searchRequest": {
                                 "type": "string",
                                 "description": "Search request object serialized as JSON string using Serializer"
-                            }
+                            },
+                            "dataQuery": { "type": "string", "description": "Optional full-text query over the string values in Data. Words are ANDed, \"double quotes\" match a phrase, a trailing * matches a prefix (at least 2 characters), and uppercase OR between two terms matches either. Case-insensitive; JSON keys, numbers, and booleans are not searched. Overrides DataQuery inside the request JSON." }
                         },
                         "required": [ "searchRequest" ]
                     }
@@ -472,6 +477,7 @@ namespace LiteGraph.McpServer.Registrations
                     
                     string reqJson = reqProp.GetString() ?? throw new ArgumentException("SearchRequest JSON string cannot be null");
                     SearchRequest req = Serializer.DeserializeJson<SearchRequest>(reqJson);
+                    req.DataQuery = LiteGraphMcpServerHelpers.ResolveDataQuery(args, req.DataQuery);
                     Graph graph = sdk.Graph.ReadFirst(req).GetAwaiter().GetResult();
                     return graph != null ? Serializer.SerializeJson(graph, true) : "null";
                 });
@@ -671,6 +677,7 @@ namespace LiteGraph.McpServer.Registrations
 
                 string queryJson = queryProp.GetString() ?? throw new ArgumentException("Query JSON string cannot be null");
                 EnumerationRequest query = Serializer.DeserializeJson<EnumerationRequest>(queryJson) ?? new EnumerationRequest();
+                query.DataQuery = LiteGraphMcpServerHelpers.ResolveDataQuery(args, query.DataQuery);
                 if (query.TenantGUID == null)
                     throw new ArgumentException("query.TenantGUID is required.");
 
@@ -816,6 +823,7 @@ namespace LiteGraph.McpServer.Registrations
                 
                 string reqJson = reqProp.GetString() ?? throw new ArgumentException("SearchRequest JSON string cannot be null");
                 SearchRequest req = Serializer.DeserializeJson<SearchRequest>(reqJson);
+                req.DataQuery = LiteGraphMcpServerHelpers.ResolveDataQuery(args, req.DataQuery);
                 SearchResult result = sdk.Graph.Search(req).GetAwaiter().GetResult();
                 return Serializer.SerializeJson(result, true);
             });
@@ -828,6 +836,7 @@ namespace LiteGraph.McpServer.Registrations
                 
                 string reqJson = reqProp.GetString() ?? throw new ArgumentException("SearchRequest JSON string cannot be null");
                 SearchRequest req = Serializer.DeserializeJson<SearchRequest>(reqJson);
+                req.DataQuery = LiteGraphMcpServerHelpers.ResolveDataQuery(args, req.DataQuery);
                 Graph graph = sdk.Graph.ReadFirst(req).GetAwaiter().GetResult();
                 return graph != null ? Serializer.SerializeJson(graph, true) : "null";
             });
@@ -957,6 +966,7 @@ namespace LiteGraph.McpServer.Registrations
 
                 string queryJson = queryProp.GetString() ?? throw new ArgumentException("Query JSON string cannot be null");
                 EnumerationRequest query = Serializer.DeserializeJson<EnumerationRequest>(queryJson) ?? new EnumerationRequest();
+                query.DataQuery = LiteGraphMcpServerHelpers.ResolveDataQuery(args, query.DataQuery);
                 if (query.TenantGUID == null)
                     throw new ArgumentException("query.TenantGUID is required.");
 
@@ -1077,6 +1087,7 @@ namespace LiteGraph.McpServer.Registrations
                 
                 string reqJson = reqProp.GetString() ?? throw new ArgumentException("SearchRequest JSON string cannot be null");
                 SearchRequest req = Serializer.DeserializeJson<SearchRequest>(reqJson);
+                req.DataQuery = LiteGraphMcpServerHelpers.ResolveDataQuery(args, req.DataQuery);
                 SearchResult result = sdk.Graph.Search(req).GetAwaiter().GetResult();
                 return Serializer.SerializeJson(result, true);
             });
@@ -1089,6 +1100,7 @@ namespace LiteGraph.McpServer.Registrations
                 
                 string reqJson = reqProp.GetString() ?? throw new ArgumentException("SearchRequest JSON string cannot be null");
                 SearchRequest req = Serializer.DeserializeJson<SearchRequest>(reqJson);
+                req.DataQuery = LiteGraphMcpServerHelpers.ResolveDataQuery(args, req.DataQuery);
                 Graph graph = sdk.Graph.ReadFirst(req).GetAwaiter().GetResult();
                 return graph != null ? Serializer.SerializeJson(graph, true) : "null";
             });

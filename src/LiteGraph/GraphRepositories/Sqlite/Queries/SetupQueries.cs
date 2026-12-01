@@ -576,5 +576,69 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
 
             return sql.ToString();
         }
+
+        internal static readonly string[] DataTextTables = { "graphs", "nodes", "edges" };
+
+        internal static string DataTextExpression(string row)
+        {
+            // String values anywhere in the JSON document (keys, numbers, and booleans are not indexed).  Invalid JSON
+            // indexes nothing instead of failing the write.
+            return "CASE WHEN json_valid(" + row + ".data) THEN "
+                + "(SELECT group_concat(j.value, ' ') FROM json_tree(" + row + ".data) AS j WHERE j.type = 'text') "
+                + "END";
+        }
+
+        internal static string DataTextTableExists(string table)
+        {
+            return "SELECT name FROM sqlite_master WHERE type = 'table' AND name = '" + table + "_fts';";
+        }
+
+        internal static string CreateDataTextIndex(string table)
+        {
+            // <table>_ftsmap gives every object a stable integer id (an INTEGER PRIMARY KEY survives VACUUM, unlike the
+            // implicit rowid of <table>), and <table>_fts is a contentless FTS5 index keyed by that id.  Triggers keep both
+            // in sync on every write path; they delete by rowid because MATCH is not allowed in triggers when
+            // trusted_schema is off.  The tokenizer keeps diacritics so results match PostgreSQL's 'simple' configuration.
+            string map = table + "_ftsmap";
+            string fts = table + "_fts";
+            string newText = DataTextExpression("NEW");
+
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine("CREATE TABLE IF NOT EXISTS " + map + " (id INTEGER PRIMARY KEY, guid VARCHAR(64) NOT NULL UNIQUE);");
+            sql.AppendLine("CREATE VIRTUAL TABLE IF NOT EXISTS " + fts + " USING fts5("
+                + "datatext, content='', contentless_delete=1, tokenize='unicode61 remove_diacritics 0');");
+
+            sql.AppendLine("CREATE TRIGGER IF NOT EXISTS " + fts + "_insert AFTER INSERT ON " + table + " BEGIN "
+                + "DELETE FROM " + fts + " WHERE rowid IN (SELECT id FROM " + map + " WHERE guid = NEW.guid); "
+                + "DELETE FROM " + map + " WHERE guid = NEW.guid; "
+                + "INSERT INTO " + map + " (guid) VALUES (NEW.guid); "
+                + "INSERT INTO " + fts + " (rowid, datatext) VALUES ((SELECT id FROM " + map + " WHERE guid = NEW.guid), " + newText + "); "
+                + "END;");
+
+            sql.AppendLine("CREATE TRIGGER IF NOT EXISTS " + fts + "_update AFTER UPDATE OF data ON " + table + " BEGIN "
+                + "DELETE FROM " + fts + " WHERE rowid IN (SELECT id FROM " + map + " WHERE guid = OLD.guid); "
+                + "INSERT OR IGNORE INTO " + map + " (guid) VALUES (NEW.guid); "
+                + "INSERT INTO " + fts + " (rowid, datatext) VALUES ((SELECT id FROM " + map + " WHERE guid = NEW.guid), " + newText + "); "
+                + "END;");
+
+            sql.AppendLine("CREATE TRIGGER IF NOT EXISTS " + fts + "_delete AFTER DELETE ON " + table + " BEGIN "
+                + "DELETE FROM " + fts + " WHERE rowid IN (SELECT id FROM " + map + " WHERE guid = OLD.guid); "
+                + "DELETE FROM " + map + " WHERE guid = OLD.guid; "
+                + "END;");
+
+            return sql.ToString();
+        }
+
+        internal static string BackfillDataTextIndex(string table)
+        {
+            string map = table + "_ftsmap";
+            string fts = table + "_fts";
+
+            return "DELETE FROM " + fts + "; "
+                + "DELETE FROM " + map + "; "
+                + "INSERT INTO " + map + " (guid) SELECT guid FROM " + table + "; "
+                + "INSERT INTO " + fts + " (rowid, datatext) "
+                + "SELECT m.id, " + DataTextExpression("t") + " FROM " + table + " t INNER JOIN " + map + " m ON m.guid = t.guid;";
+        }
     }
 }

@@ -8,11 +8,14 @@ import {
   nodeMockApiResponse,
   nodeMockSearchApiResponse,
 } from './mockData';
-import { api } from '../setupTest'; // Adjust paths as needed
+import { http, HttpResponse } from 'msw';
+import { api, mockEndpoint, mockTenantId } from '../setupTest'; // Adjust paths as needed
 import { handlers } from './handlers';
 import { getServer } from '../server';
 import Node from '../../src/models/Node';
+import { EnumerationOrderEnum } from '../../src/enums/EnumerationOrderEnum';
 import SearchResult from '../../src/models/SearchResult';
+import SearchRequest from '../../src/models/SearchRequest';
 
 const server = getServer(handlers);
 
@@ -103,6 +106,58 @@ describe('NodeRoute Tests', () => {
       };
       const response = await api.searchNodes(mockGraphGuid, searchRequest);
       expect(JSON.stringify(response)).toEqual(JSON.stringify(new SearchResult(searchNodeData[mockNodeGuid])));
+    });
+
+    test('should send DataQuery in the node search request body', async () => {
+      let capturedBody = null;
+      server.use(
+        http.post(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/${mockGraphGuid}/nodes/search`, async ({ request }) => {
+          capturedBody = await request.json();
+          return HttpResponse.json(searchNodeData[mockNodeGuid]);
+        })
+      );
+      const searchRequest = new SearchRequest({
+        Ordering: 'CreatedDescending',
+        DataQuery: '"new york" eng* alpha OR beta',
+      });
+      const response = await api.searchNodes(mockGraphGuid, searchRequest);
+      expect(capturedBody.DataQuery).toBe('"new york" eng* alpha OR beta');
+      expect(JSON.stringify(response)).toEqual(JSON.stringify(new SearchResult(searchNodeData[mockNodeGuid])));
+    });
+
+    test('should send a null DataQuery by default in the node search request body', async () => {
+      let capturedBody = null;
+      server.use(
+        http.post(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/${mockGraphGuid}/nodes/search`, async ({ request }) => {
+          capturedBody = await request.json();
+          return HttpResponse.json(searchNodeData[mockNodeGuid]);
+        })
+      );
+      await api.searchNodes(mockGraphGuid, new SearchRequest({ Ordering: 'CreatedDescending' }));
+      expect(capturedBody).toHaveProperty('DataQuery', null);
+    });
+
+    test('should send Relevance ordering with DataQuery and parse TextScore for node search', async () => {
+      let capturedBody = null;
+      const scored = {
+        ...searchNodeData[mockNodeGuid],
+        Nodes: searchNodeData[mockNodeGuid].Nodes.map((obj, i) => ({ ...obj, TextScore: 1.5 - i * 0.25 })),
+      };
+      server.use(
+        http.post(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/${mockGraphGuid}/nodes/search`, async ({ request }) => {
+          capturedBody = await request.json();
+          return HttpResponse.json(scored);
+        })
+      );
+      const response = await api.searchNodes(mockGraphGuid, {
+        Ordering: EnumerationOrderEnum.Relevance,
+        DataQuery: 'alpha beta',
+      });
+      expect(capturedBody.Ordering).toBe('Relevance');
+      expect(capturedBody.DataQuery).toBe('alpha beta');
+      const first = new Node(response.nodes[0]);
+      expect(first.TextScore).toBe(1.5);
+      expect(new Node({}).TextScore).toBeNull();
     });
 
     test('should search nodes with abort', async () => {

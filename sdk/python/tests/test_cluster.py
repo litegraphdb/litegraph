@@ -102,3 +102,7 @@ class TestClusterLocksAndJobs:
         live = Admin.health_live()
         assert live["StorageProvider"] == "Sqlite"
         assert live["VectorIndexProvider"] == "HnswLite"
+
+    def test_health_reports_data_text_search(self, mock_client):
+        mock_client.request.return_value = {"Status": "Healthy", "DataTextSearch": True}
+        assert Admin.health_live()["DataTextSearch"] is True

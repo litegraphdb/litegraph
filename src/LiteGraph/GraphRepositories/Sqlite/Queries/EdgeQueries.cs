@@ -305,7 +305,8 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
             Expr edgeFilter = null,
             int batchSize = 100,
             int skip = 0,
-            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending)
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            DataQuery dataQuery = null)
         {
             string ret =
                 "SELECT * FROM 'edges' ";
@@ -372,6 +373,9 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
                 string filterClause = Converters.ExpressionToWhereClause("edges", edgeFilter);
                 if (!String.IsNullOrEmpty(filterClause)) ret += "AND (" + filterClause + ") ";
             }
+
+            if (dataQuery != null)
+                ret += "AND " + Converters.DataQueryToWhereClause("edges", dataQuery) + " ";
 
             if (labels != null && labels.Count > 0)
             {
@@ -675,7 +679,8 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
             int batchSize = 100,
             int skip = 0,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
-            Edge marker = null)
+            Edge marker = null,
+            DataQuery dataQuery = null)
         {
             string ret = "SELECT edges.* FROM 'edges' ";
 
@@ -726,6 +731,9 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
                     ret += "AND (" + filterClause + ") ";
             }
 
+            if (dataQuery != null)
+                ret += "AND " + Converters.DataQueryToWhereClause("edges", dataQuery) + " ";
+
             if (marker != null)
             {
                 ret += "AND " + MarkerWhereClause(order, marker) + " ";
@@ -746,7 +754,8 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
             NameValueCollection tags,
             Expr edgeFilter = null,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
-            Edge marker = null)
+            Edge marker = null,
+            DataQuery dataQuery = null)
         {
             bool needsDistinct = (tags != null && tags.Count > 0);
 
@@ -800,6 +809,9 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
                 if (!string.IsNullOrEmpty(filterClause))
                     ret += "AND (" + filterClause + ") ";
             }
+
+            if (dataQuery != null)
+                ret += "AND " + Converters.DataQueryToWhereClause("edges", dataQuery) + " ";
 
             if (marker != null)
             {

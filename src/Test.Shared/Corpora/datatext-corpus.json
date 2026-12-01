@@ -1,0 +1,2322 @@
+{
+  "description": "Realistic mixed corpus for DataTextSearch relevance tests: product catalog, support tickets, recipes, employee profiles, and news articles. Hand-written; see LiteGraphTouchstoneDataTextSearchSuites.cs for the judged queries.",
+  "documents": [
+    {
+      "name": "prod-anc-headphones",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Aurora ANC 700 Wireless Headphones",
+        "brand": "Aurora Audio",
+        "category": "Headphones",
+        "price": 299.0,
+        "description": "Over-ear wireless headphones with adaptive active noise cancelling that adjusts to trains, offices, and flights. Noise cancelling stays on for 30 hours on a single charge.",
+        "features": [
+          "Adaptive noise cancelling",
+          "Bluetooth 5.3 multipoint pairing",
+          "30-hour battery",
+          "Transparency mode for conversations"
+        ],
+        "specs": {
+          "weight": "254 g",
+          "driver": "40 mm dynamic",
+          "charging": "USB-C fast charge, 10 minutes for 5 hours"
+        },
+        "reviews": [
+          "The noise cancelling is the best I have used on a plane.",
+          "Comfortable for long flights, the headphones never pinch."
+        ]
+      }
+    },
+    {
+      "name": "prod-sport-earbuds",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "PulseFit Sport Earbuds",
+        "brand": "PulseFit",
+        "category": "Earbuds",
+        "price": 89.0,
+        "description": "Sweat-resistant wireless earbuds with ear hooks for running and gym workouts.",
+        "features": [
+          "IPX7 sweat and water resistance",
+          "Secure ear hooks",
+          "8-hour battery plus charging case"
+        ],
+        "specs": {
+          "weight": "7 g per earbud",
+          "charging": "USB-C case"
+        },
+        "reviews": [
+          "They stay put on long runs.",
+          "No noise cancelling, but the price is right."
+        ]
+      }
+    },
+    {
+      "name": "prod-studio-monitors",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Studio Reference Monitor Headphones",
+        "brand": "Linea",
+        "category": "Headphones",
+        "price": 149.0,
+        "description": "Wired closed-back studio headphones for mixing and recording with a flat, accurate response.",
+        "features": [
+          "Detachable coiled cable",
+          "Closed-back design",
+          "Replaceable ear pads"
+        ],
+        "specs": {
+          "impedance": "38 ohm",
+          "driver": "45 mm"
+        },
+        "reviews": [
+          "Accurate and honest sound for mixing."
+        ]
+      }
+    },
+    {
+      "name": "prod-bt-speaker",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Boom Cube Portable Bluetooth Speaker",
+        "brand": "Boom",
+        "category": "Speakers",
+        "price": 79.0,
+        "description": "Rugged portable speaker for the beach and camping trips, with deep bass and 20 hours of playback.",
+        "features": [
+          "Waterproof and dustproof",
+          "Pairs two speakers for stereo",
+          "Built-in microphone for calls"
+        ],
+        "specs": {
+          "battery": "20 hours",
+          "weight": "540 g"
+        },
+        "reviews": [
+          "Survived a camping trip in the rain.",
+          "Loud for its size."
+        ]
+      }
+    },
+    {
+      "name": "prod-espresso",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Barista Pro Espresso Machine",
+        "brand": "Cafetto",
+        "category": "Kitchen",
+        "price": 649.0,
+        "description": "Semi-automatic espresso machine with a built-in conical burr grinder and a steam wand for milk frothing. Pull cafe-quality espresso shots at home.",
+        "features": [
+          "Integrated burr grinder",
+          "15-bar pump",
+          "Steam wand for latte art",
+          "Programmable shot volume"
+        ],
+        "specs": {
+          "water tank": "2 liters",
+          "heat up": "3 seconds with thermojet heating"
+        },
+        "reviews": [
+          "Great espresso once you dial in the grind.",
+          "The steam wand makes silky milk for lattes."
+        ]
+      }
+    },
+    {
+      "name": "prod-drip-coffee",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Morning Brew 12-Cup Drip Coffee Maker",
+        "brand": "Cafetto",
+        "category": "Kitchen",
+        "price": 59.0,
+        "description": "Programmable drip coffee maker with a thermal carafe that keeps coffee hot for hours.",
+        "features": [
+          "24-hour programmable timer",
+          "Thermal carafe",
+          "Brew strength control"
+        ],
+        "specs": {
+          "capacity": "12 cups"
+        },
+        "reviews": [
+          "Coffee is ready when I wake up."
+        ]
+      }
+    },
+    {
+      "name": "prod-grinder",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Precision Burr Coffee Grinder",
+        "brand": "Cafetto",
+        "category": "Kitchen",
+        "price": 129.0,
+        "description": "Conical burr grinder with 40 grind settings from fine espresso to coarse French press.",
+        "features": [
+          "40 grind settings",
+          "Low-retention chute",
+          "Timed dosing"
+        ],
+        "reviews": [
+          "Consistent grind for espresso and pour over."
+        ]
+      }
+    },
+    {
+      "name": "prod-air-fryer",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Crisp XL Air Fryer",
+        "brand": "HomeChef",
+        "category": "Kitchen",
+        "price": 119.0,
+        "description": "Large basket air fryer that cooks crispy fries and chicken wings with little or no oil.",
+        "features": [
+          "5.8 quart basket",
+          "Eight presets",
+          "Dishwasher-safe basket"
+        ],
+        "reviews": [
+          "Wings come out crispy every time."
+        ]
+      }
+    },
+    {
+      "name": "prod-blender",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Vortex High-Speed Blender",
+        "brand": "HomeChef",
+        "category": "Kitchen",
+        "price": 199.0,
+        "description": "High-speed blender for smoothies, nut butters, and hot soups.",
+        "features": [
+          "2 horsepower motor",
+          "Self-cleaning cycle",
+          "Tamper included"
+        ],
+        "reviews": [
+          "Makes the smoothest smoothies."
+        ]
+      }
+    },
+    {
+      "name": "prod-dslr",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Vista R6 Mirrorless Camera",
+        "brand": "Vista",
+        "category": "Cameras",
+        "price": 1899.0,
+        "description": "Full-frame mirrorless camera for photography and 4K video with in-body image stabilization.",
+        "features": [
+          "24 megapixel full-frame sensor",
+          "In-body stabilization",
+          "Dual card slots",
+          "Weather sealing"
+        ],
+        "specs": {
+          "video": "4K 60p",
+          "weight": "680 g"
+        },
+        "reviews": [
+          "Autofocus tracks birds in flight.",
+          "Excellent low light photography."
+        ]
+      }
+    },
+    {
+      "name": "prod-lens",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Vista 50mm f/1.8 Prime Lens",
+        "brand": "Vista",
+        "category": "Cameras",
+        "price": 249.0,
+        "description": "Compact prime lens for portraits with a fast aperture and smooth background blur.",
+        "features": [
+          "f/1.8 aperture",
+          "Quiet stepping motor"
+        ],
+        "reviews": [
+          "Sharp portraits and beautiful bokeh."
+        ]
+      }
+    },
+    {
+      "name": "prod-action-cam",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "TrailCam Action Camera",
+        "brand": "TrailCam",
+        "category": "Cameras",
+        "price": 349.0,
+        "description": "Waterproof action camera for mountain biking, surfing, and skiing, with horizon leveling.",
+        "features": [
+          "Waterproof to 10 meters",
+          "Horizon leveling",
+          "Front-facing screen"
+        ],
+        "reviews": [
+          "Stabilization is unreal on bumpy trails."
+        ]
+      }
+    },
+    {
+      "name": "prod-tripod",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Carbon Travel Tripod",
+        "brand": "Linea",
+        "category": "Cameras",
+        "price": 219.0,
+        "description": "Lightweight carbon fiber tripod for travel photography that folds to 40 cm.",
+        "features": [
+          "Carbon fiber legs",
+          "Ball head",
+          "Converts to monopod"
+        ]
+      }
+    },
+    {
+      "name": "prod-laptop",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Nimbus 14 Ultralight Laptop",
+        "brand": "Nimbus",
+        "category": "Computers",
+        "price": 1299.0,
+        "description": "Thin and light 14-inch laptop with all-day battery life and a bright OLED display.",
+        "features": [
+          "OLED display",
+          "18-hour battery",
+          "Backlit keyboard",
+          "Two Thunderbolt ports"
+        ],
+        "specs": {
+          "memory": "16 GB",
+          "storage": "512 GB SSD",
+          "weight": "1.1 kg"
+        },
+        "reviews": [
+          "Battery lasts a full workday.",
+          "The screen is gorgeous."
+        ]
+      }
+    },
+    {
+      "name": "prod-gaming-laptop",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Titan 16 Gaming Laptop",
+        "brand": "Titan",
+        "category": "Computers",
+        "price": 2199.0,
+        "description": "Gaming laptop with a high refresh rate display and a dedicated graphics card for modern games.",
+        "features": [
+          "240 Hz display",
+          "RGB keyboard",
+          "Advanced cooling"
+        ],
+        "reviews": [
+          "Runs every game on high settings, but the battery is short."
+        ]
+      }
+    },
+    {
+      "name": "prod-monitor",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "ClearView 27-inch 4K Monitor",
+        "brand": "ClearView",
+        "category": "Computers",
+        "price": 399.0,
+        "description": "27-inch 4K monitor with accurate color for photo editing and a USB-C hub that charges your laptop.",
+        "features": [
+          "USB-C with 90 W charging",
+          "Factory color calibration",
+          "Height-adjustable stand"
+        ]
+      }
+    },
+    {
+      "name": "prod-keyboard",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Clack Mechanical Keyboard",
+        "brand": "Clack",
+        "category": "Accessories",
+        "price": 129.0,
+        "description": "Hot-swappable mechanical keyboard with tactile switches and wireless and wired modes.",
+        "features": [
+          "Hot-swappable switches",
+          "Bluetooth and USB-C",
+          "Aluminum case"
+        ]
+      }
+    },
+    {
+      "name": "prod-mouse",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Glide Wireless Mouse",
+        "brand": "Glide",
+        "category": "Accessories",
+        "price": 49.0,
+        "description": "Ergonomic wireless mouse with a silent click and a rechargeable battery.",
+        "features": [
+          "Silent clicks",
+          "Rechargeable battery",
+          "Connects to three devices"
+        ]
+      }
+    },
+    {
+      "name": "prod-router",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "MeshLink Wi-Fi 6 Router System",
+        "brand": "MeshLink",
+        "category": "Networking",
+        "price": 279.0,
+        "description": "Mesh Wi-Fi system that covers large homes with fast, reliable wireless internet and parental controls.",
+        "features": [
+          "Wi-Fi 6",
+          "Three mesh points",
+          "Parental controls",
+          "Guest network"
+        ],
+        "reviews": [
+          "No more dead zones upstairs."
+        ]
+      }
+    },
+    {
+      "name": "prod-smart-thermostat",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Comfort Smart Thermostat",
+        "brand": "Comfort",
+        "category": "Smart Home",
+        "price": 199.0,
+        "description": "Learning thermostat that saves energy by adjusting heating and cooling to your schedule.",
+        "features": [
+          "Energy reports",
+          "Remote sensors",
+          "Works with voice assistants"
+        ]
+      }
+    },
+    {
+      "name": "prod-doorbell",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Guard Video Doorbell",
+        "brand": "Guard",
+        "category": "Smart Home",
+        "price": 149.0,
+        "description": "Video doorbell with motion alerts, night vision, and two-way talk from your phone.",
+        "features": [
+          "1080p video",
+          "Night vision",
+          "Package detection"
+        ]
+      }
+    },
+    {
+      "name": "prod-robot-vacuum",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Sweep S9 Robot Vacuum",
+        "brand": "Sweep",
+        "category": "Smart Home",
+        "price": 499.0,
+        "description": "Robot vacuum and mop with lidar mapping that empties itself into a base station.",
+        "features": [
+          "Lidar mapping",
+          "Self-emptying base",
+          "Mopping pad"
+        ],
+        "reviews": [
+          "Handles pet hair without tangling."
+        ]
+      }
+    },
+    {
+      "name": "prod-tent",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Summit Two-Person Backpacking Tent",
+        "brand": "Summit",
+        "category": "Outdoor",
+        "price": 329.0,
+        "description": "Ultralight two-person tent for backpacking and camping, with a full rainfly and two doors.",
+        "features": [
+          "1.3 kg packed weight",
+          "Freestanding design",
+          "Two vestibules"
+        ],
+        "reviews": [
+          "Stayed dry through an overnight storm while camping."
+        ]
+      }
+    },
+    {
+      "name": "prod-sleeping-bag",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Summit Down Sleeping Bag",
+        "brand": "Summit",
+        "category": "Outdoor",
+        "price": 289.0,
+        "description": "Down sleeping bag rated to minus 7 degrees for cold-weather camping.",
+        "features": [
+          "800-fill down",
+          "Draft collar",
+          "Compression sack"
+        ]
+      }
+    },
+    {
+      "name": "prod-hiking-boots",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Ridge Waterproof Hiking Boots",
+        "brand": "Ridge",
+        "category": "Outdoor",
+        "price": 179.0,
+        "description": "Waterproof leather hiking boots with grippy soles for rocky trails.",
+        "features": [
+          "Waterproof membrane",
+          "Vibram outsole",
+          "Ankle support"
+        ]
+      }
+    },
+    {
+      "name": "prod-headlamp",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Beam 400 Headlamp",
+        "brand": "Beam",
+        "category": "Outdoor",
+        "price": 39.0,
+        "description": "Rechargeable headlamp for camping, running at night, and power outages.",
+        "features": [
+          "400 lumens",
+          "Red night mode",
+          "USB-C charging"
+        ]
+      }
+    },
+    {
+      "name": "prod-water-filter",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Clearwater Squeeze Filter",
+        "brand": "Clearwater",
+        "category": "Outdoor",
+        "price": 35.0,
+        "description": "Pocket-size water filter for hiking and backpacking that removes bacteria and protozoa.",
+        "features": [
+          "0.1 micron hollow fiber",
+          "Screws onto bottles"
+        ]
+      }
+    },
+    {
+      "name": "prod-kayak",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Drift Inflatable Kayak",
+        "brand": "Drift",
+        "category": "Outdoor",
+        "price": 599.0,
+        "description": "Two-person inflatable kayak for lakes and calm rivers that packs into a backpack.",
+        "features": [
+          "Drop-stitch floor",
+          "Two seats",
+          "Pump and paddles included"
+        ]
+      }
+    },
+    {
+      "name": "prod-yoga-mat",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Balance Yoga Mat",
+        "brand": "Balance",
+        "category": "Fitness",
+        "price": 69.0,
+        "description": "Non-slip yoga mat with extra cushioning for joints.",
+        "features": [
+          "6 mm thick",
+          "Non-slip surface",
+          "Carry strap"
+        ]
+      }
+    },
+    {
+      "name": "prod-dumbbells",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Adjustable Dumbbell Set",
+        "brand": "IronCore",
+        "category": "Fitness",
+        "price": 349.0,
+        "description": "Adjustable dumbbells that replace fifteen pairs of weights for home workouts.",
+        "features": [
+          "5 to 52 pounds",
+          "Quick dial adjustment"
+        ]
+      }
+    },
+    {
+      "name": "prod-fitness-watch",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "PulseFit Run GPS Watch",
+        "brand": "PulseFit",
+        "category": "Fitness",
+        "price": 249.0,
+        "description": "GPS running watch with heart rate tracking, sleep tracking, and a battery that lasts two weeks.",
+        "features": [
+          "Built-in GPS",
+          "Heart rate sensor",
+          "Sleep tracking",
+          "Two-week battery"
+        ],
+        "reviews": [
+          "Accurate GPS on trail runs."
+        ]
+      }
+    },
+    {
+      "name": "prod-e-reader",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Folio E-Reader",
+        "brand": "Folio",
+        "category": "Tablets",
+        "price": 139.0,
+        "description": "Glare-free e-reader with a warm light for reading at night and weeks of battery.",
+        "features": [
+          "300 ppi display",
+          "Adjustable warm light",
+          "Waterproof"
+        ]
+      }
+    },
+    {
+      "name": "prod-tablet",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "Slate 11 Tablet",
+        "brand": "Slate",
+        "category": "Tablets",
+        "price": 599.0,
+        "description": "11-inch tablet for drawing, note taking, and streaming, with a pressure-sensitive stylus.",
+        "features": [
+          "Stylus support",
+          "120 Hz display",
+          "Keyboard cover"
+        ]
+      }
+    },
+    {
+      "name": "prod-charger",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "VoltGo 65W USB-C Charger",
+        "brand": "VoltGo",
+        "category": "Accessories",
+        "price": 45.0,
+        "description": "Compact gallium nitride charger that fast charges a laptop, tablet, and phone at once.",
+        "features": [
+          "Three ports",
+          "Foldable plug"
+        ]
+      }
+    },
+    {
+      "name": "prod-power-bank",
+      "labels": [
+        "Product"
+      ],
+      "data": {
+        "name": "VoltGo 20000 mAh Power Bank",
+        "brand": "VoltGo",
+        "category": "Accessories",
+        "price": 59.0,
+        "description": "High-capacity power bank that charges a phone four times, ideal for travel and camping.",
+        "features": [
+          "20000 mAh",
+          "USB-C power delivery",
+          "Pass-through charging"
+        ]
+      }
+    },
+    {
+      "name": "tkt-1001",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Headphones battery drains overnight",
+        "product": "Aurora ANC 700 Wireless Headphones",
+        "status": "Open",
+        "priority": "High",
+        "description": "The battery drains from full to empty overnight even when the headphones are switched off. Battery drain started after the latest firmware update.",
+        "comments": [
+          "Can you confirm the firmware version?",
+          "Version 2.4.1. The battery drain happens every night."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1002",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Cannot pair earbuds with laptop",
+        "product": "PulseFit Sport Earbuds",
+        "status": "Resolved",
+        "priority": "Medium",
+        "description": "The earbuds pair with my phone but the laptop never finds them over Bluetooth.",
+        "comments": [
+          "Reset the earbuds by holding both buttons for ten seconds.",
+          "That fixed the pairing, thanks."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1003",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Password reset email never arrives",
+        "product": "Customer portal",
+        "status": "Open",
+        "priority": "High",
+        "description": "I requested a password reset three times and no email arrived. Spam folder is empty.",
+        "comments": [
+          "We found a delay in the email queue and are investigating.",
+          "Still no password reset email this morning."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1004",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Espresso machine leaking water",
+        "product": "Barista Pro Espresso Machine",
+        "status": "Open",
+        "priority": "Medium",
+        "description": "Water leaks from under the machine after each shot. The drip tray is in place.",
+        "comments": [
+          "Please check the water tank seal for cracks."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1005",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Grinder jams on fine settings",
+        "product": "Precision Burr Coffee Grinder",
+        "status": "Resolved",
+        "priority": "Low",
+        "description": "Grinding for espresso on the finest setting jams the burrs with oily beans.",
+        "comments": [
+          "Use a coarser setting for oily dark roasts and clean the burrs weekly."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1006",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Laptop overheats while charging",
+        "product": "Nimbus 14 Ultralight Laptop",
+        "status": "Open",
+        "priority": "High",
+        "description": "The laptop gets very hot near the hinge while charging and the fans run constantly.",
+        "comments": [
+          "Which charger are you using?",
+          "The original 65 watt USB-C charger."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1007",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Monitor flickers over USB-C",
+        "product": "ClearView 27-inch 4K Monitor",
+        "status": "In Progress",
+        "priority": "Medium",
+        "description": "The monitor flickers and goes black for a second when connected to a laptop over USB-C.",
+        "comments": [
+          "Try the latest monitor firmware and a certified cable."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1008",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Wi-Fi drops every evening",
+        "product": "MeshLink Wi-Fi 6 Router System",
+        "status": "Open",
+        "priority": "High",
+        "description": "Wireless connection drops for every device around 8 pm, and the router lights turn orange.",
+        "comments": [
+          "Do you have automatic updates scheduled in the evening?",
+          "Yes, at 8 pm. Moving them to 3 am."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1009",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Thermostat shows wrong temperature",
+        "product": "Comfort Smart Thermostat",
+        "status": "Resolved",
+        "priority": "Low",
+        "description": "The thermostat reads three degrees warmer than the room.",
+        "comments": [
+          "Move the thermostat away from the sunny window or add a remote sensor."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1010",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Doorbell video is choppy at night",
+        "product": "Guard Video Doorbell",
+        "status": "Open",
+        "priority": "Medium",
+        "description": "Video from the doorbell stutters at night, and motion alerts arrive late.",
+        "comments": [
+          "Your Wi-Fi signal at the door is weak; consider a mesh point nearby."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1011",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Robot vacuum stuck under sofa",
+        "product": "Sweep S9 Robot Vacuum",
+        "status": "Resolved",
+        "priority": "Low",
+        "description": "The vacuum gets stuck under the sofa every cleaning run.",
+        "comments": [
+          "Add a no-go zone in the app map."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1012",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Tent pole cracked on first trip",
+        "product": "Summit Two-Person Backpacking Tent",
+        "status": "Resolved",
+        "priority": "Medium",
+        "description": "One tent pole cracked while pitching the tent on the first camping trip.",
+        "comments": [
+          "A replacement pole is on the way under warranty."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1013",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Camera autofocus hunts in low light",
+        "product": "Vista R6 Mirrorless Camera",
+        "status": "In Progress",
+        "priority": "Medium",
+        "description": "Autofocus hunts back and forth indoors in low light with the 50mm lens.",
+        "comments": [
+          "Update the camera firmware and enable low light autofocus mode."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1014",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Refund for damaged blender",
+        "product": "Vortex High-Speed Blender",
+        "status": "Closed",
+        "priority": "Low",
+        "description": "The blender arrived with a cracked jar and I would like a refund.",
+        "comments": [
+          "Refund issued to the original payment method."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1015",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Two-factor authentication codes rejected",
+        "product": "Customer portal",
+        "status": "Open",
+        "priority": "High",
+        "description": "Login fails because every two-factor code from my authenticator app is rejected.",
+        "comments": [
+          "Check that the phone clock is set automatically.",
+          "The phone clock was off by four minutes; codes work now."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1016",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Invoice shows wrong billing address",
+        "product": "Customer portal",
+        "status": "Resolved",
+        "priority": "Low",
+        "description": "My invoice lists my old billing address after I updated it.",
+        "comments": [
+          "Invoices use the address at the time of purchase; future invoices will use the new address."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1017",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "GPS watch loses signal in forests",
+        "product": "PulseFit Run GPS Watch",
+        "status": "Open",
+        "priority": "Medium",
+        "description": "The watch loses the GPS signal under trees and the run distance is short.",
+        "comments": [
+          "Enable multi-band GPS for dense tree cover."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1018",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Keyboard keys repeat",
+        "product": "Clack Mechanical Keyboard",
+        "status": "In Progress",
+        "priority": "Low",
+        "description": "Some keys repeat letters when typed once over Bluetooth.",
+        "comments": [
+          "This is fixed in keyboard firmware 1.7."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1019",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Power bank will not charge laptop",
+        "product": "VoltGo 20000 mAh Power Bank",
+        "status": "Resolved",
+        "priority": "Low",
+        "description": "The power bank charges my phone but not my laptop.",
+        "comments": [
+          "The laptop needs 45 watts; this power bank supplies 30 watts over USB-C."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1020",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Account locked after password reset",
+        "product": "Customer portal",
+        "status": "Open",
+        "priority": "High",
+        "description": "After the password reset link finally worked, my account was locked for too many attempts.",
+        "comments": [
+          "We unlocked the account. Please use the newest password reset link only."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1021",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Air fryer basket coating peeling",
+        "product": "Crisp XL Air Fryer",
+        "status": "Open",
+        "priority": "Medium",
+        "description": "The nonstick coating on the basket is peeling after two months.",
+        "comments": [
+          "Please send a photo of the basket for a warranty replacement."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1022",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Speaker will not turn on after swim",
+        "product": "Boom Cube Portable Bluetooth Speaker",
+        "status": "Closed",
+        "priority": "Low",
+        "description": "The speaker fell into the pool and now it will not turn on.",
+        "comments": [
+          "Dry it for 24 hours with the port cover open.",
+          "It works again."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1023",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Kayak loses air slowly",
+        "product": "Drift Inflatable Kayak",
+        "status": "Open",
+        "priority": "Medium",
+        "description": "The kayak loses air over a few hours on the lake.",
+        "comments": [
+          "Check the valves with soapy water and tighten them."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1024",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "E-reader screen frozen",
+        "product": "Folio E-Reader",
+        "status": "Resolved",
+        "priority": "Low",
+        "description": "The e-reader screen is frozen on the cover of a book.",
+        "comments": [
+          "Hold the power button for 40 seconds to restart."
+        ]
+      }
+    },
+    {
+      "name": "tkt-1025",
+      "labels": [
+        "Ticket"
+      ],
+      "data": {
+        "title": "Shipping delayed for tablet order",
+        "product": "Slate 11 Tablet",
+        "status": "Closed",
+        "priority": "Low",
+        "description": "My tablet order has not shipped after ten days.",
+        "comments": [
+          "The order shipped today with express delivery at no charge."
+        ]
+      }
+    },
+    {
+      "name": "rcp-choc-cake",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Triple Chocolate Cake",
+        "cuisine": "American",
+        "course": "Dessert",
+        "minutes": 75,
+        "ingredients": [
+          "dark chocolate",
+          "cocoa powder",
+          "chocolate chips",
+          "flour",
+          "sugar",
+          "eggs",
+          "butter",
+          "buttermilk"
+        ],
+        "instructions": "Melt the dark chocolate with butter, whisk in eggs and sugar, fold in flour and cocoa powder, then stir in chocolate chips. Bake and cover with chocolate ganache.",
+        "tags": [
+          "chocolate",
+          "baking",
+          "celebration"
+        ]
+      }
+    },
+    {
+      "name": "rcp-brownies",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Fudgy Brownies",
+        "cuisine": "American",
+        "course": "Dessert",
+        "minutes": 45,
+        "ingredients": [
+          "chocolate",
+          "butter",
+          "sugar",
+          "eggs",
+          "flour",
+          "vanilla"
+        ],
+        "instructions": "Melt chocolate and butter, mix with sugar and eggs, fold in flour, and bake until just set.",
+        "tags": [
+          "baking",
+          "chocolate"
+        ]
+      }
+    },
+    {
+      "name": "rcp-vegan-choc-cake",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Vegan Chocolate Cake",
+        "cuisine": "American",
+        "course": "Dessert",
+        "minutes": 60,
+        "ingredients": [
+          "flour",
+          "cocoa powder",
+          "sugar",
+          "oat milk",
+          "vegetable oil",
+          "apple cider vinegar",
+          "vanilla"
+        ],
+        "instructions": "Whisk the dry ingredients, add oat milk, oil, and vinegar, and bake. A vegan cake with no eggs or butter.",
+        "tags": [
+          "vegan",
+          "baking",
+          "dairy-free"
+        ]
+      }
+    },
+    {
+      "name": "rcp-pad-thai",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Pad Thai",
+        "cuisine": "Thai",
+        "course": "Main",
+        "minutes": 30,
+        "ingredients": [
+          "rice noodles",
+          "shrimp",
+          "eggs",
+          "bean sprouts",
+          "peanuts",
+          "tamarind",
+          "fish sauce",
+          "lime"
+        ],
+        "instructions": "Soak the rice noodles, stir fry shrimp and eggs, add noodles and tamarind sauce, and top with peanuts and lime.",
+        "tags": [
+          "noodles",
+          "stir fry",
+          "quick"
+        ]
+      }
+    },
+    {
+      "name": "rcp-green-curry",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Thai Green Curry with Chicken",
+        "cuisine": "Thai",
+        "course": "Main",
+        "minutes": 40,
+        "ingredients": [
+          "green curry paste",
+          "coconut milk",
+          "chicken thighs",
+          "eggplant",
+          "basil",
+          "fish sauce",
+          "jasmine rice"
+        ],
+        "instructions": "Fry the curry paste, add coconut milk and chicken, simmer with eggplant, and finish with basil. Serve with jasmine rice.",
+        "tags": [
+          "curry",
+          "spicy"
+        ]
+      }
+    },
+    {
+      "name": "rcp-chana-masala",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Chana Masala",
+        "cuisine": "Indian",
+        "course": "Main",
+        "minutes": 45,
+        "ingredients": [
+          "chickpeas",
+          "onion",
+          "tomatoes",
+          "ginger",
+          "garlic",
+          "garam masala",
+          "cumin",
+          "cilantro"
+        ],
+        "instructions": "Cook onion, ginger, and garlic, add spices and tomatoes, then simmer the chickpeas. A vegan curry that is great with rice.",
+        "tags": [
+          "vegan",
+          "curry",
+          "gluten-free"
+        ]
+      }
+    },
+    {
+      "name": "rcp-margherita",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Margherita Pizza",
+        "cuisine": "Italian",
+        "course": "Main",
+        "minutes": 90,
+        "ingredients": [
+          "pizza dough",
+          "san marzano tomatoes",
+          "fresh mozzarella",
+          "basil",
+          "olive oil"
+        ],
+        "instructions": "Stretch the dough, top with crushed tomatoes and mozzarella, and bake in a very hot oven. Finish with basil.",
+        "tags": [
+          "pizza",
+          "baking",
+          "vegetarian"
+        ]
+      }
+    },
+    {
+      "name": "rcp-carbonara",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Spaghetti Carbonara",
+        "cuisine": "Italian",
+        "course": "Main",
+        "minutes": 25,
+        "ingredients": [
+          "spaghetti",
+          "guanciale",
+          "eggs",
+          "pecorino romano",
+          "black pepper"
+        ],
+        "instructions": "Crisp the guanciale, toss hot spaghetti with eggs and pecorino off the heat, and season with black pepper.",
+        "tags": [
+          "pasta",
+          "quick"
+        ]
+      }
+    },
+    {
+      "name": "rcp-risotto",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Mushroom Risotto",
+        "cuisine": "Italian",
+        "course": "Main",
+        "minutes": 40,
+        "ingredients": [
+          "arborio rice",
+          "mushrooms",
+          "vegetable stock",
+          "parmesan",
+          "white wine",
+          "shallots"
+        ],
+        "instructions": "Toast the rice, add wine, then add hot stock a ladle at a time while stirring. Stir in mushrooms and parmesan.",
+        "tags": [
+          "vegetarian",
+          "comfort food"
+        ]
+      }
+    },
+    {
+      "name": "rcp-tacos",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Fish Tacos with Lime Slaw",
+        "cuisine": "Mexican",
+        "course": "Main",
+        "minutes": 30,
+        "ingredients": [
+          "white fish",
+          "corn tortillas",
+          "cabbage",
+          "lime",
+          "cilantro",
+          "chipotle mayo"
+        ],
+        "instructions": "Season and sear the fish, toss cabbage with lime, and assemble the tacos with chipotle mayo.",
+        "tags": [
+          "seafood",
+          "quick"
+        ]
+      }
+    },
+    {
+      "name": "rcp-guacamole",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Classic Guacamole",
+        "cuisine": "Mexican",
+        "course": "Appetizer",
+        "minutes": 10,
+        "ingredients": [
+          "avocados",
+          "lime",
+          "onion",
+          "cilantro",
+          "jalapeno",
+          "salt"
+        ],
+        "instructions": "Mash avocados with lime and salt, then fold in onion, cilantro, and jalapeno.",
+        "tags": [
+          "vegan",
+          "gluten-free",
+          "quick"
+        ]
+      }
+    },
+    {
+      "name": "rcp-ramen",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Miso Ramen",
+        "cuisine": "Japanese",
+        "course": "Main",
+        "minutes": 50,
+        "ingredients": [
+          "ramen noodles",
+          "miso paste",
+          "chicken stock",
+          "soft boiled eggs",
+          "scallions",
+          "nori",
+          "corn"
+        ],
+        "instructions": "Whisk miso into hot stock, cook the noodles, and top with eggs, scallions, nori, and corn.",
+        "tags": [
+          "noodles",
+          "soup",
+          "comfort food"
+        ]
+      }
+    },
+    {
+      "name": "rcp-sushi",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Salmon Avocado Sushi Rolls",
+        "cuisine": "Japanese",
+        "course": "Main",
+        "minutes": 60,
+        "ingredients": [
+          "sushi rice",
+          "nori",
+          "salmon",
+          "avocado",
+          "cucumber",
+          "rice vinegar"
+        ],
+        "instructions": "Season the rice with rice vinegar, spread on nori, add salmon, avocado, and cucumber, and roll tightly.",
+        "tags": [
+          "seafood",
+          "rice"
+        ]
+      }
+    },
+    {
+      "name": "rcp-pancakes",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Buttermilk Pancakes",
+        "cuisine": "American",
+        "course": "Breakfast",
+        "minutes": 20,
+        "ingredients": [
+          "flour",
+          "buttermilk",
+          "eggs",
+          "butter",
+          "baking powder",
+          "maple syrup"
+        ],
+        "instructions": "Whisk the batter until just combined and cook on a hot griddle. Serve with maple syrup.",
+        "tags": [
+          "breakfast",
+          "quick"
+        ]
+      }
+    },
+    {
+      "name": "rcp-shakshuka",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Shakshuka",
+        "cuisine": "Middle Eastern",
+        "course": "Breakfast",
+        "minutes": 30,
+        "ingredients": [
+          "eggs",
+          "tomatoes",
+          "red peppers",
+          "onion",
+          "cumin",
+          "paprika",
+          "feta"
+        ],
+        "instructions": "Simmer peppers and tomatoes with spices, make wells, and poach the eggs in the sauce.",
+        "tags": [
+          "vegetarian",
+          "breakfast"
+        ]
+      }
+    },
+    {
+      "name": "rcp-hummus",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Smooth Hummus",
+        "cuisine": "Middle Eastern",
+        "course": "Appetizer",
+        "minutes": 15,
+        "ingredients": [
+          "chickpeas",
+          "tahini",
+          "lemon",
+          "garlic",
+          "olive oil"
+        ],
+        "instructions": "Blend chickpeas with tahini, lemon, and garlic until very smooth, then drizzle with olive oil.",
+        "tags": [
+          "vegan",
+          "gluten-free",
+          "dip"
+        ]
+      }
+    },
+    {
+      "name": "rcp-banana-bread",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Banana Bread",
+        "cuisine": "American",
+        "course": "Dessert",
+        "minutes": 70,
+        "ingredients": [
+          "ripe bananas",
+          "flour",
+          "sugar",
+          "eggs",
+          "butter",
+          "baking soda",
+          "walnuts"
+        ],
+        "instructions": "Mash the bananas, mix the batter, fold in walnuts, and bake in a loaf pan.",
+        "tags": [
+          "baking",
+          "breakfast"
+        ]
+      }
+    },
+    {
+      "name": "rcp-smoothie",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Green Protein Smoothie",
+        "cuisine": "American",
+        "course": "Breakfast",
+        "minutes": 5,
+        "ingredients": [
+          "spinach",
+          "banana",
+          "oat milk",
+          "peanut butter",
+          "protein powder"
+        ],
+        "instructions": "Blend everything in a high-speed blender until smooth.",
+        "tags": [
+          "vegan",
+          "quick",
+          "breakfast"
+        ]
+      }
+    },
+    {
+      "name": "rcp-tiramisu",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Tiramisu",
+        "cuisine": "Italian",
+        "course": "Dessert",
+        "minutes": 30,
+        "ingredients": [
+          "ladyfingers",
+          "espresso",
+          "mascarpone",
+          "eggs",
+          "sugar",
+          "cocoa powder"
+        ],
+        "instructions": "Dip ladyfingers in cooled espresso, layer with mascarpone cream, chill overnight, and dust with cocoa powder.",
+        "tags": [
+          "dessert",
+          "coffee"
+        ]
+      }
+    },
+    {
+      "name": "rcp-lentil-soup",
+      "labels": [
+        "Recipe"
+      ],
+      "data": {
+        "title": "Red Lentil Soup",
+        "cuisine": "Turkish",
+        "course": "Main",
+        "minutes": 35,
+        "ingredients": [
+          "red lentils",
+          "onion",
+          "carrot",
+          "cumin",
+          "vegetable stock",
+          "lemon"
+        ],
+        "instructions": "Simmer lentils with vegetables and stock, blend until smooth, and finish with lemon.",
+        "tags": [
+          "vegan",
+          "soup",
+          "gluten-free"
+        ]
+      }
+    },
+    {
+      "name": "emp-priya",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Priya Raman",
+        "title": "Staff Software Engineer",
+        "department": "Platform",
+        "skills": [
+          "Kubernetes",
+          "Go",
+          "distributed systems",
+          "PostgreSQL"
+        ],
+        "location": {
+          "city": "Seattle",
+          "country": "United States"
+        },
+        "bio": "Priya leads the platform team that runs Kubernetes clusters for every product team and maintains the internal deployment pipeline."
+      }
+    },
+    {
+      "name": "emp-marcus",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Marcus Webb",
+        "title": "Site Reliability Engineer",
+        "department": "Platform",
+        "skills": [
+          "Kubernetes",
+          "Terraform",
+          "observability",
+          "incident response"
+        ],
+        "location": {
+          "city": "Austin",
+          "country": "United States"
+        },
+        "bio": "Marcus is on call for production incidents and builds dashboards and alerts for the services that run on Kubernetes."
+      }
+    },
+    {
+      "name": "emp-sofia",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Sofia Alvarez",
+        "title": "Product Designer",
+        "department": "Design",
+        "skills": [
+          "user research",
+          "prototyping",
+          "design systems"
+        ],
+        "location": {
+          "city": "Madrid",
+          "country": "Spain"
+        },
+        "bio": "Sofia designs the checkout and account experiences and runs user research sessions every sprint."
+      }
+    },
+    {
+      "name": "emp-kenji",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Kenji Watanabe",
+        "title": "Data Scientist",
+        "department": "Analytics",
+        "skills": [
+          "Python",
+          "machine learning",
+          "forecasting",
+          "SQL"
+        ],
+        "location": {
+          "city": "Tokyo",
+          "country": "Japan"
+        },
+        "bio": "Kenji builds demand forecasting models for inventory planning and teaches the internal machine learning course."
+      }
+    },
+    {
+      "name": "emp-amara",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Amara Okafor",
+        "title": "Engineering Manager",
+        "department": "Mobile",
+        "skills": [
+          "iOS",
+          "Android",
+          "team leadership",
+          "hiring"
+        ],
+        "location": {
+          "city": "Lagos",
+          "country": "Nigeria"
+        },
+        "bio": "Amara manages the mobile team that ships the iOS and Android shopping apps."
+      }
+    },
+    {
+      "name": "emp-liam",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Liam O'Connor",
+        "title": "Security Engineer",
+        "department": "Security",
+        "skills": [
+          "application security",
+          "threat modeling",
+          "penetration testing",
+          "two-factor authentication"
+        ],
+        "location": {
+          "city": "Dublin",
+          "country": "Ireland"
+        },
+        "bio": "Liam reviews designs for security risks and owns the password reset and two-factor authentication flows."
+      }
+    },
+    {
+      "name": "emp-chen",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Chen Wei",
+        "title": "Backend Engineer",
+        "department": "Payments",
+        "skills": [
+          "Java",
+          "payments",
+          "PostgreSQL",
+          "Kafka"
+        ],
+        "location": {
+          "city": "Singapore",
+          "country": "Singapore"
+        },
+        "bio": "Chen works on the payments service, refunds, and invoice generation."
+      }
+    },
+    {
+      "name": "emp-elena",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Elena Petrova",
+        "title": "Customer Support Lead",
+        "department": "Support",
+        "skills": [
+          "customer support",
+          "escalations",
+          "knowledge base"
+        ],
+        "location": {
+          "city": "Berlin",
+          "country": "Germany"
+        },
+        "bio": "Elena leads the support team that answers tickets about headphones, cameras, and smart home devices."
+      }
+    },
+    {
+      "name": "emp-noah",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Noah Fischer",
+        "title": "Firmware Engineer",
+        "department": "Devices",
+        "skills": [
+          "embedded C",
+          "Bluetooth",
+          "battery management",
+          "firmware updates"
+        ],
+        "location": {
+          "city": "Munich",
+          "country": "Germany"
+        },
+        "bio": "Noah writes firmware for headphones and earbuds and investigates battery drain and Bluetooth pairing bugs."
+      }
+    },
+    {
+      "name": "emp-yuki",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Yuki Tanaka",
+        "title": "Photographer",
+        "department": "Marketing",
+        "skills": [
+          "product photography",
+          "lighting",
+          "photo editing"
+        ],
+        "location": {
+          "city": "Tokyo",
+          "country": "Japan"
+        },
+        "bio": "Yuki shoots product photography for the catalog and edits every photo for color accuracy."
+      }
+    },
+    {
+      "name": "emp-olivia",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Olivia Brown",
+        "title": "Content Writer",
+        "department": "Marketing",
+        "skills": [
+          "copywriting",
+          "SEO",
+          "recipes"
+        ],
+        "location": {
+          "city": "London",
+          "country": "United Kingdom"
+        },
+        "bio": "Olivia writes product descriptions and the recipe blog for the kitchen appliance line."
+      }
+    },
+    {
+      "name": "emp-raj",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Raj Patel",
+        "title": "Data Engineer",
+        "department": "Analytics",
+        "skills": [
+          "Spark",
+          "Airflow",
+          "PostgreSQL",
+          "data modeling"
+        ],
+        "location": {
+          "city": "Bangalore",
+          "country": "India"
+        },
+        "bio": "Raj maintains the data pipelines that feed dashboards and forecasting models."
+      }
+    },
+    {
+      "name": "emp-fatima",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Fatima Zahra",
+        "title": "QA Engineer",
+        "department": "Devices",
+        "skills": [
+          "test automation",
+          "hardware testing",
+          "Bluetooth"
+        ],
+        "location": {
+          "city": "Casablanca",
+          "country": "Morocco"
+        },
+        "bio": "Fatima tests headphone and speaker firmware releases before they ship."
+      }
+    },
+    {
+      "name": "emp-diego",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Diego Santos",
+        "title": "Frontend Engineer",
+        "department": "Web",
+        "skills": [
+          "TypeScript",
+          "React",
+          "accessibility"
+        ],
+        "location": {
+          "city": "Sao Paulo",
+          "country": "Brazil"
+        },
+        "bio": "Diego builds the storefront web app and leads accessibility improvements."
+      }
+    },
+    {
+      "name": "emp-hannah",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Hannah Lee",
+        "title": "Product Manager",
+        "department": "Smart Home",
+        "skills": [
+          "roadmapping",
+          "customer interviews",
+          "smart home"
+        ],
+        "location": {
+          "city": "Seoul",
+          "country": "South Korea"
+        },
+        "bio": "Hannah owns the roadmap for the thermostat, doorbell, and robot vacuum."
+      }
+    },
+    {
+      "name": "emp-tom",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Tom Becker",
+        "title": "Outdoor Gear Buyer",
+        "department": "Merchandising",
+        "skills": [
+          "sourcing",
+          "negotiation",
+          "camping gear"
+        ],
+        "location": {
+          "city": "Denver",
+          "country": "United States"
+        },
+        "bio": "Tom selects tents, sleeping bags, and hiking boots for the outdoor catalog and tests gear on camping trips."
+      }
+    },
+    {
+      "name": "emp-aisha",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Aisha Khan",
+        "title": "Recruiter",
+        "department": "People",
+        "skills": [
+          "technical recruiting",
+          "interviewing"
+        ],
+        "location": {
+          "city": "Toronto",
+          "country": "Canada"
+        },
+        "bio": "Aisha hires engineers for the platform, mobile, and security teams."
+      }
+    },
+    {
+      "name": "emp-lucas",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Lucas Martin",
+        "title": "DevOps Engineer",
+        "department": "Platform",
+        "skills": [
+          "CI/CD",
+          "Docker",
+          "Kubernetes",
+          "GitHub Actions"
+        ],
+        "location": {
+          "city": "Paris",
+          "country": "France"
+        },
+        "bio": "Lucas maintains the build pipeline and container images."
+      }
+    },
+    {
+      "name": "emp-mei",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Mei Lin",
+        "title": "Machine Learning Engineer",
+        "department": "Analytics",
+        "skills": [
+          "PyTorch",
+          "recommendation systems",
+          "Python"
+        ],
+        "location": {
+          "city": "Shanghai",
+          "country": "China"
+        },
+        "bio": "Mei builds the product recommendation models that power the related items carousel."
+      }
+    },
+    {
+      "name": "emp-oscar",
+      "labels": [
+        "Person"
+      ],
+      "data": {
+        "name": "Oscar Nilsson",
+        "title": "Barista Trainer",
+        "department": "Retail",
+        "skills": [
+          "espresso",
+          "latte art",
+          "coffee roasting"
+        ],
+        "location": {
+          "city": "Stockholm",
+          "country": "Sweden"
+        },
+        "bio": "Oscar trains store staff to pull espresso shots and steam milk on the espresso machines we sell."
+      }
+    },
+    {
+      "name": "art-tokyo-store",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Flagship store opens in Tokyo",
+        "section": "Company",
+        "author": "Hannah Lee",
+        "summary": "Our first store in Tokyo opened in Shibuya with a coffee bar and a camera studio. Tokyo shoppers lined up before dawn."
+      }
+    },
+    {
+      "name": "art-anc-review",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Review: Aurora ANC 700 sets a new bar for noise cancelling",
+        "section": "Reviews",
+        "author": "Olivia Brown",
+        "summary": "The Aurora headphones block engine noise on flights better than any noise cancelling headphones we have tested, with 30 hours of battery."
+      }
+    },
+    {
+      "name": "art-firmware-recall",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Firmware 2.4.1 pulled after battery drain reports",
+        "section": "Product updates",
+        "author": "Noah Fischer",
+        "summary": "We paused the 2.4.1 headphone firmware after customers reported battery drain overnight. Version 2.4.2 fixes the battery drain."
+      }
+    },
+    {
+      "name": "art-coffee-guide",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "A beginner's guide to espresso at home",
+        "section": "Guides",
+        "author": "Oscar Nilsson",
+        "summary": "Start with fresh beans, a burr grinder, and patience. Dial in grind size before changing anything else on the espresso machine."
+      }
+    },
+    {
+      "name": "art-camping-checklist",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "The ultimate camping checklist",
+        "section": "Guides",
+        "author": "Tom Becker",
+        "summary": "Pack a tent, sleeping bag, headlamp, water filter, and a power bank. Test your tent at home before the camping trip."
+      }
+    },
+    {
+      "name": "art-security-2fa",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Two-factor authentication is now required for all accounts",
+        "section": "Security",
+        "author": "Liam O'Connor",
+        "summary": "Starting next month every account must enable two-factor authentication. Password reset links now expire after 30 minutes."
+      }
+    },
+    {
+      "name": "art-kubernetes-migration",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "How we moved every service to Kubernetes",
+        "section": "Engineering",
+        "author": "Priya Raman",
+        "summary": "The platform team migrated 140 services to Kubernetes in nine months, cutting deployment time from an hour to six minutes."
+      }
+    },
+    {
+      "name": "art-forecasting",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Better demand forecasting cut stockouts by a third",
+        "section": "Engineering",
+        "author": "Kenji Watanabe",
+        "summary": "New forecasting models predict demand per store and per week, reducing stockouts of popular products."
+      }
+    },
+    {
+      "name": "art-vegan-menu",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Ten vegan recipes for weeknights",
+        "section": "Recipes",
+        "author": "Olivia Brown",
+        "summary": "From chana masala to red lentil soup, these vegan recipes take under an hour."
+      }
+    },
+    {
+      "name": "art-smart-home",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Smart home bundle saves energy",
+        "section": "Products",
+        "author": "Hannah Lee",
+        "summary": "Pairing the smart thermostat with remote sensors reduced heating costs by fourteen percent in our trial homes."
+      }
+    },
+    {
+      "name": "art-photo-tips",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Product photography tips from our studio",
+        "section": "Guides",
+        "author": "Yuki Tanaka",
+        "summary": "Use soft window light, a tripod, and a prime lens. Edit photos on a calibrated monitor for accurate color."
+      }
+    },
+    {
+      "name": "art-wifi-tips",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Fix slow Wi-Fi in five steps",
+        "section": "Guides",
+        "author": "Elena Petrova",
+        "summary": "Move the router off the floor, add a mesh point, and schedule router updates overnight to avoid evening drops."
+      }
+    },
+    {
+      "name": "art-accessibility",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Our storefront now meets WCAG 2.2 AA",
+        "section": "Engineering",
+        "author": "Diego Santos",
+        "summary": "Keyboard navigation, focus states, and screen reader labels were rebuilt across the storefront."
+      }
+    },
+    {
+      "name": "art-payments",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Refunds now arrive in two days",
+        "section": "Company",
+        "author": "Chen Wei",
+        "summary": "A rebuilt payments pipeline issues refunds to the original payment method within two business days."
+      }
+    },
+    {
+      "name": "art-hiring",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "We are hiring engineers in five cities",
+        "section": "Company",
+        "author": "Aisha Khan",
+        "summary": "Open roles for platform, mobile, security, and data engineers in Seattle, Dublin, Tokyo, Berlin, and Toronto."
+      }
+    },
+    {
+      "name": "art-trail-running",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Training for your first trail race",
+        "section": "Guides",
+        "author": "Tom Becker",
+        "summary": "Build mileage slowly, practice on hills, and use a GPS watch to pace long runs on the trail."
+      }
+    },
+    {
+      "name": "art-chocolate",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Why chocolate cake is our most popular recipe",
+        "section": "Recipes",
+        "author": "Olivia Brown",
+        "summary": "Readers baked the triple chocolate cake more than any other recipe this year."
+      }
+    },
+    {
+      "name": "art-pizza-oven",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Pizza night with a home oven",
+        "section": "Recipes",
+        "author": "Olivia Brown",
+        "summary": "A pizza steel and the hottest oven setting get you close to a pizzeria crust."
+      }
+    },
+    {
+      "name": "art-quarterly",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Quarterly results beat expectations",
+        "section": "Company",
+        "author": "Hannah Lee",
+        "summary": "Revenue grew eighteen percent, led by headphones, espresso machines, and outdoor gear."
+      }
+    },
+    {
+      "name": "art-sustainability",
+      "labels": [
+        "Article"
+      ],
+      "data": {
+        "headline": "Packaging goes plastic-free",
+        "section": "Company",
+        "author": "Tom Becker",
+        "summary": "All product packaging now uses recycled cardboard and paper tape, removing 40 tonnes of plastic a year."
+      }
+    }
+  ]
+}

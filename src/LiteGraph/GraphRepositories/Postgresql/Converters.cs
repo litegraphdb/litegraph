@@ -145,6 +145,42 @@
             }
         }
 
+        internal static string DataQueryToWhereClause(string table, DataQuery query)
+        {
+            if (query == null) return null;
+            if (table != "graphs" && table != "nodes" && table != "edges")
+                throw new ArgumentException("Data text search is not available for table '" + table + "'.", nameof(table));
+
+            List<string> clauses = new List<string>();
+            foreach (DataQueryClause clause in query.Clauses)
+            {
+                List<string> alternatives = new List<string>();
+                foreach (DataQueryTerm term in clause.Alternatives)
+                {
+                    List<string> lexemes = new List<string>();
+                    for (int i = 0; i < term.Words.Count; i++)
+                    {
+                        string word = term.Words[i];
+                        if (word.IndexOf('\'') >= 0 || word.IndexOf('\\') >= 0)
+                            throw new ArgumentException("Data query words cannot contain quote or backslash characters.", nameof(query));
+
+                        string lexeme = "'" + word + "'";
+                        if (term.Prefix && i == term.Words.Count - 1) lexeme += ":*";
+                        lexemes.Add(lexeme);
+                    }
+
+                    alternatives.Add("(" + String.Join(" <-> ", lexemes) + ")");
+                }
+
+                clauses.Add(alternatives.Count == 1 ? alternatives[0] : "(" + String.Join(" | ", alternatives) + ")");
+            }
+
+            string tsquery = String.Join(" & ", clauses);
+
+            // The translator schema-qualifies litegraph_data_tsv; the expression must match the GIN index expression exactly.
+            return "litegraph_data_tsv(" + table + ".data) @@ to_tsquery('simple', '" + tsquery.Replace("'", "''") + "')";
+        }
+
         internal static string ExpressionToWhereClause(string table, Expr expr)
         {
             if (expr == null) return null;

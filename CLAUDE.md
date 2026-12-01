@@ -73,6 +73,22 @@ Tenant → Graph → Nodes/Edges → Labels/Tags/Vectors
 - Schema changes on PostgreSQL are numbered migrations in `PostgresqlGraphRepository.Migrations.cs`, recorded in the
   `schemamigrations` table and run under the `schema` lock.
 
+#### Full-Text Search Over Data (v10.3)
+- `DataQuery` (on `SearchRequest` and `EnumerationRequest`, and the `dataQuery` overloads of `ReadMany`/`ReadFirst`/
+  `ReadMostConnected`/`ReadLeastConnected`) filters graphs, nodes, and edges by words in the string values of `Data`.
+  The text is parsed once in C# (`DataQuery.cs`; words are only letters and digits) and emitted per provider by
+  `Converters.DataQueryToWhereClause` in each repository folder; it is added to the same query builders as `Expr`.
+- SQLite: `<table>_ftsmap` (stable integer id) plus contentless FTS5 `<table>_fts`, maintained by triggers created in
+  `SqliteGraphRepository.EnsureDataTextIndex()` (SQL in `Sqlite/Queries/SetupQueries.cs`). Triggers must not use `MATCH`
+  (rejected when `trusted_schema` is off); delete by id.
+- PostgreSQL: migration 3 (`EnsureDataTextIndexAsync`) creates `litegraph_data_tsv(text)` and GIN expression indexes.
+  The translator schema-qualifies `litegraph_data_tsv(`; the query expression must match the index expression exactly.
+  The function uses a Unicode collation (`pg_c_utf8`/`und-x-icu`) so results do not depend on `LC_CTYPE`.
+- `Ordering = Relevance` is evaluated in the client (`Helpers/DataTextRanker.cs`, `DataTextScorer.cs`): TF-IDF in .NET over
+  candidates from `ReadDataTextMatches` and per-term counts from `CountDataTextMatches`; repositories reject `Relevance`.
+- Results and scores must be identical on both providers (`DataTextSearch.Parity`, `DataTextSearch.Corpus.Parity`). Enumerations of other object types reject
+  `DataQuery` rather than ignore it. See `docs/SEARCH.md`.
+
 #### Stateless Nodes and Cluster Mode (v10.0)
 - In cluster mode (`Cluster.Enable`, PostgreSQL only) several server nodes share one database behind a load balancer.
   **Nodes must keep no state that another node could disagree with**: no caches that answer for data (client object

@@ -219,6 +219,10 @@
         /// <inheritdoc />
         public async Task<EnumerationResult<TagMetadata>> Enumerate(EnumerationRequest query, CancellationToken token = default)
         {
+            if (!String.IsNullOrWhiteSpace(query?.DataQuery))
+                throw new ArgumentException("DataQuery is supported only when enumerating graphs, nodes, and edges.", nameof(query));
+            if (query != null && query.Ordering == EnumerationOrderEnum.Relevance)
+                throw new ArgumentException("Relevance ordering is supported only when enumerating graphs, nodes, and edges with a DataQuery.", nameof(query));
             if (query == null) query = new EnumerationRequest();
             return await _Repo.Tag.Enumerate(query, token).ConfigureAwait(false);
         }

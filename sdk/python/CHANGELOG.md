@@ -2,6 +2,14 @@
 
 ## Current Version
 
+v10.1.0
+
+- Added `data_query` (alias `DataQuery`) to `SearchRequest` and `SearchRequestGraph`: a full-text query over the `Data` property of graphs, nodes, and edges (LiteGraph Server 10.3 or later); None means no text filter. `Graph.search`, `Node.search`, and `Edge.search` pass `DataQuery` through in the request body
+- `Admin.health_live` and `Admin.health_ready` document `DataTextSearch` (True when the server supports `DataQuery`; absent on older servers)
+- Added `EnumerationOrder_Enum.Relevance`: with a non-empty `DataQuery`, search results are ranked by TF-IDF score (highest first, ties by GUID ascending); the server returns 400 for `Relevance` without a `DataQuery`
+- Added `text_score` (alias `TextScore`, `Optional[float]`, default None) to `GraphModel`, `NodeModel`, and `EdgeModel`; set only on results of a `Relevance`-ordered request
+- Added the missing `MostConnected` and `LeastConnected` values to `EnumerationOrder_Enum` (supported by the server since earlier releases)
+
 v10.0.0
 
 - Added cluster administration on `Admin`: `read_cluster_nodes`, `read_cluster_node`, `restart_cluster`, `restart_cluster_node`, and `delete_cluster_node`; `restart_server` returns the restart result

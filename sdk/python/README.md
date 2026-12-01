@@ -381,6 +381,32 @@ search_request = {
 results = Graph.search(**search_request)
 ```
 
+#### Full-text search over Data (Server 10.3+)
+
+`Graph.search`, `Node.search`, and `Edge.search` accept an optional `DataQuery` (`data_query` on `SearchRequest` and `SearchRequestGraph`) that matches text in the JSON string values of the `Data` property (keys, numbers, and booleans are not searched). Words are ANDed (`alpha beta`), double quotes match a phrase (`"new york"`), a trailing `*` matches a prefix of at least 2 characters (`eng*`), and uppercase `OR` between two terms matches either and binds tighter than the implicit AND. Matching is case-insensitive; diacritics are not folded (`café` does not match `cafe`), and any character that is not a letter or digit separates words (`foo-bar` is the phrase "foo bar"). Queries are limited to 1024 characters and 32 terms; an invalid query is rejected with HTTP 400. `DataQuery` combines with `Labels`, `Tags`, and `Expr`. `Admin.health_live()` and `Admin.health_ready()` report `DataTextSearch: True` on servers that support it.
+
+```python
+from litegraph_sdk import Node
+from litegraph_sdk.models.search_node_edge import SearchRequest
+
+request = SearchRequest(data_query='"new york" eng* alpha OR beta')
+node_results = Node.search(
+    graph_id="graph-guid",
+    **request.model_dump(mode="json", by_alias=True, exclude_none=True),
+)
+
+# or pass the wire name directly
+node_results = Node.search(graph_id="graph-guid", Ordering="CreatedDescending", DataQuery="eng*")
+```
+
+To rank matches by relevance, set the ordering to `Relevance` (`EnumerationOrder_Enum.Relevance`) together with a non-empty `DataQuery`. Results come back highest score first (ties by GUID ascending) and each object carries `text_score` (`TextScore`). The score is Lucene ClassicSimilarity TF-IDF: `(1 / sqrt(L)) * sum over query terms of sqrt(tf) * idf^2`, with `idf = 1 + ln((N + 1) / (df + 1))`, where `N` and `df` are counted within the graph (nodes and edges) or the tenant (graphs). `Relevance` without a `DataQuery`, or with more matches than the server ranks (10,000 by default), returns HTTP 400. `text_score` is None on results of any other ordering.
+
+```python
+ranked = Node.search(graph_id="graph-guid", Ordering="Relevance", DataQuery='eng* "new york"')
+for node in ranked.nodes:
+    print(node.guid, node.text_score)
+```
+
 ### Retries and Load Balancers (v10.0)
 
 Connection failures and 502, 503, and 504 responses are retried with exponential backoff and jitter. GET, HEAD, PUT, and DELETE are retried; POST only when `retry_post` is `True`, because a retried POST can apply twice if the first attempt reached the server. Streaming chat responses are never retried once any of the body has been read.

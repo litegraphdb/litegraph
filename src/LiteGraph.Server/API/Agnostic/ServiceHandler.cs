@@ -1377,7 +1377,7 @@
         internal async Task<ResponseContext> GraphSearch(RequestContext req, CancellationToken token = default)
         {
             if (req == null) throw new ArgumentNullException(nameof(req));
-            if (req.SearchRequest == null) throw new ArgumentNullException(nameof(req.ExistenceRequest));
+            if (req.SearchRequest == null) throw new ArgumentNullException(nameof(req.SearchRequest));
             SearchResult sresp = new SearchResult();
             List<Graph> graphs = new List<Graph>();
             await foreach (Graph graph in _LiteGraph.Graph.ReadMany(
@@ -1386,6 +1386,7 @@
                 req.SearchRequest.Labels,
                 req.SearchRequest.Tags,
                 req.SearchRequest.Expr,
+                req.SearchRequest.DataQuery,
                 req.SearchRequest.Ordering,
                 req.SearchRequest.Skip,
                 req.SearchRequest.IncludeData,
@@ -1408,6 +1409,7 @@
                 req.SearchRequest.Labels,
                 req.SearchRequest.Tags,
                 req.SearchRequest.Expr,
+                req.SearchRequest.DataQuery,
                 req.SearchRequest.Ordering,
                 req.SearchRequest.IncludeData,
                 req.SearchRequest.IncludeSubordinates,
@@ -1641,6 +1643,7 @@
                 req.SearchRequest.Labels,
                 req.SearchRequest.Tags,
                 req.SearchRequest.Expr,
+                req.SearchRequest.DataQuery,
                 req.SearchRequest.Ordering,
                 req.SearchRequest.Skip,
                 req.SearchRequest.IncludeData,
@@ -1664,6 +1667,7 @@
                 req.SearchRequest.Labels,
                 req.SearchRequest.Tags,
                 req.SearchRequest.Expr,
+                req.SearchRequest.DataQuery,
                 req.SearchRequest.Ordering,
                 req.SearchRequest.IncludeData,
                 req.SearchRequest.IncludeSubordinates,
@@ -1910,6 +1914,7 @@
                 req.SearchRequest.Labels,
                 req.SearchRequest.Tags,
                 req.SearchRequest.Expr,
+                req.SearchRequest.DataQuery,
                 req.SearchRequest.Ordering,
                 req.SearchRequest.Skip,
                 req.SearchRequest.IncludeData,
@@ -1934,6 +1939,7 @@
                 req.SearchRequest.Labels,
                 req.SearchRequest.Tags,
                 req.SearchRequest.Expr,
+                req.SearchRequest.DataQuery,
                 req.SearchRequest.Ordering,
                 req.SearchRequest.IncludeData,
                 req.SearchRequest.IncludeSubordinates,
@@ -2093,6 +2099,8 @@
         {
             if (req == null) throw new ArgumentNullException(nameof(req));
             SearchRequest search = req.SearchRequest;
+            if (!String.IsNullOrWhiteSpace(search?.DataQuery))
+                return ResponseContext.FromError(req, ApiErrorEnum.BadRequest, null, "DataQuery is not supported when reading a node's edges; use the edge search or enumerate APIs.");
             List<Edge> allEdges = new List<Edge>();
             await foreach (Edge edge in _LiteGraph.Edge.ReadNodeEdges(
                 req.TenantGUID.Value,

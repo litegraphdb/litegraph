@@ -171,6 +171,13 @@ namespace LiteGraph
         public object Data { get; set; } = null;
 
         /// <summary>
+        /// TF-IDF relevance score for the request's DataQuery, set only on results of a request ordered by
+        /// <see cref="EnumerationOrderEnum.Relevance"/>; null otherwise and never stored.  Higher is more relevant.
+        /// Scores are comparable within one request, not across requests or collections.
+        /// </summary>
+        public double? TextScore { get; set; } = null;
+
+        /// <summary>
         /// Vectors.
         /// </summary>
         public List<VectorMetadata> Vectors { get; set; } = null;

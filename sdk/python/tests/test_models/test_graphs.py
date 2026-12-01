@@ -258,3 +258,19 @@ def test_existence_result_accepts_vector_fields():
     )
     assert result.existing_vectors == ["550e8400-e29b-41d4-a716-446655440000"]
     assert result.missing_vectors == ["550e8400-e29b-41d4-a716-446655440001"]
+
+
+def test_text_score_defaults_to_none():
+    """Test that TextScore is None when the server does not send it"""
+    model = GraphModel()
+    assert model.text_score is None
+
+
+def test_text_score_parses_from_json():
+    """Test that TextScore from a Relevance-ordered response parses onto the model"""
+    model = GraphModel.model_validate_json(
+        '{"GUID": "00000000-0000-0000-0000-000000000001", "TextScore": 1.234}'
+    )
+    assert model.text_score == 1.234
+    assert model.model_dump(by_alias=True)["TextScore"] == 1.234
+    assert GraphModel(text_score=0.5).text_score == 0.5

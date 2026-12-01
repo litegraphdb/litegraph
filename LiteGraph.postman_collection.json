@@ -11246,6 +11246,116 @@
 							"response": []
 						},
 						{
+							"name": "Search by text in data",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "content-type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"Ordering\": \"CreatedDescending\",\n  \"IncludeData\": true,\n  \"DataQuery\": \"\\\"new york\\\" engineer*\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{protocol}}://{{hostname}}:{{port}}/v1.0/tenants/{{tenant}}/graphs/search",
+									"protocol": "{{protocol}}",
+									"host": [
+										"{{hostname}}"
+									],
+									"port": "{{port}}",
+									"path": [
+										"v1.0",
+										"tenants",
+										"{{tenant}}",
+										"graphs",
+										"search"
+									]
+								},
+								"description": "Full-text search over the string values in Data (v10.3). Words are ANDed, double quotes match a phrase, a trailing * matches a prefix of at least two characters, and uppercase OR matches either term. Combine with Name, Labels, Tags, and Expr. See docs/SEARCH.md."
+							},
+							"response": []
+						},
+						{
+							"name": "Search by relevance (TF-IDF)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "content-type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"Ordering\": \"Relevance\",\n  \"IncludeData\": true,\n  \"DataQuery\": \"graph OR knowledge\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{protocol}}://{{hostname}}:{{port}}/v1.0/tenants/{{tenant}}/graphs/search",
+									"protocol": "{{protocol}}",
+									"host": [
+										"{{hostname}}"
+									],
+									"port": "{{port}}",
+									"path": [
+										"v1.0",
+										"tenants",
+										"{{tenant}}",
+										"graphs",
+										"search"
+									]
+								},
+								"description": "Ranks the objects matching DataQuery by TF-IDF (v10.3): highest score first, ties by GUID, and each returned object carries its score in TextScore. Requires a non-empty DataQuery (400 otherwise); at most MaxRelevanceCandidates matches (default 10,000) can be ranked in one request. Paging and continuation tokens follow the ranked order. See docs/SEARCH.md#relevance-ranking-tf-idf."
+							},
+							"response": []
+						},
+						{
+							"name": "Enumerate by text in data",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"Ordering\": \"CreatedDescending\",\n    \"IncludeData\": false,\n    \"IncludeSubordinates\": false,\n    \"MaxResults\": 5,\n    \"Skip\": 0,\n    \"ContinuationToken\": null,\n    \"Labels\": [],\n    \"Tags\": {},\n    \"Expr\": {},\n    \"DataQuery\": \"alpha OR beta\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{protocol}}://{{hostname}}:{{port}}/v2.0/tenants/{{tenant}}/graphs",
+									"protocol": "{{protocol}}",
+									"host": [
+										"{{hostname}}"
+									],
+									"port": "{{port}}",
+									"path": [
+										"v2.0",
+										"tenants",
+										"{{tenant}}",
+										"graphs"
+									]
+								},
+								"description": "Enumeration filtered by a full-text query over Data (v10.3). TotalRecords, RecordsRemaining, and continuation tokens count only matching objects."
+							},
+							"response": []
+						},
+						{
 							"name": "Read first",
 							"request": {
 								"method": "POST",
@@ -12203,6 +12313,163 @@
 							"response": []
 						},
 						{
+							"name": "Search by text in data",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "content-type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"Ordering\": \"CreatedDescending\",\n  \"IncludeData\": true,\n  \"DataQuery\": \"\\\"new york\\\" engineer*\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{protocol}}://{{hostname}}:{{port}}/v1.0/tenants/{{tenant}}/graphs/{{graph}}/nodes/search",
+									"protocol": "{{protocol}}",
+									"host": [
+										"{{hostname}}"
+									],
+									"port": "{{port}}",
+									"path": [
+										"v1.0",
+										"tenants",
+										"{{tenant}}",
+										"graphs",
+										"{{graph}}",
+										"nodes",
+										"search"
+									]
+								},
+								"description": "Full-text search over the string values in Data (v10.3). Words are ANDed, double quotes match a phrase, a trailing * matches a prefix of at least two characters, and uppercase OR matches either term. Combine with Name, Labels, Tags, and Expr. See docs/SEARCH.md."
+							},
+							"response": []
+						},
+						{
+							"name": "Search by relevance (TF-IDF)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "content-type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"Ordering\": \"Relevance\",\n  \"IncludeData\": true,\n  \"DataQuery\": \"noise cancelling headphones\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{protocol}}://{{hostname}}:{{port}}/v1.0/tenants/{{tenant}}/graphs/{{graph}}/nodes/search",
+									"protocol": "{{protocol}}",
+									"host": [
+										"{{hostname}}"
+									],
+									"port": "{{port}}",
+									"path": [
+										"v1.0",
+										"tenants",
+										"{{tenant}}",
+										"graphs",
+										"{{graph}}",
+										"nodes",
+										"search"
+									]
+								},
+								"description": "Ranks the objects matching DataQuery by TF-IDF (v10.3): highest score first, ties by GUID, and each returned object carries its score in TextScore. Requires a non-empty DataQuery (400 otherwise); at most MaxRelevanceCandidates matches (default 10,000) can be ranked in one request. Paging and continuation tokens follow the ranked order. See docs/SEARCH.md#relevance-ranking-tf-idf."
+							},
+							"response": []
+						},
+						{
+							"name": "Enumerate by text in data",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"Ordering\": \"CreatedDescending\",\n    \"IncludeData\": true,\n    \"IncludeSubordinates\": true,\n    \"MaxResults\": 5,\n    \"Skip\": 0,\n    \"ContinuationToken\": null,\n    \"Labels\": [],\n    \"Tags\": {},\n    \"Expr\": {},\n    \"DataQuery\": \"alpha OR beta\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{protocol}}://{{hostname}}:{{port}}/v2.0/tenants/{{tenant}}/graphs/{{graph}}/nodes",
+									"protocol": "{{protocol}}",
+									"host": [
+										"{{hostname}}"
+									],
+									"port": "{{port}}",
+									"path": [
+										"v2.0",
+										"tenants",
+										"{{tenant}}",
+										"graphs",
+										"{{graph}}",
+										"nodes"
+									]
+								},
+								"description": "Enumeration filtered by a full-text query over Data (v10.3). TotalRecords, RecordsRemaining, and continuation tokens count only matching objects."
+							},
+							"response": []
+						},
+						{
+							"name": "Search by text in data (invalid query, 400)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "content-type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"DataQuery\": \"\\\"unterminated\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{protocol}}://{{hostname}}:{{port}}/v1.0/tenants/{{tenant}}/graphs/{{graph}}/nodes/search",
+									"protocol": "{{protocol}}",
+									"host": [
+										"{{hostname}}"
+									],
+									"port": "{{port}}",
+									"path": [
+										"v1.0",
+										"tenants",
+										"{{tenant}}",
+										"graphs",
+										"{{graph}}",
+										"nodes",
+										"search"
+									]
+								},
+								"description": "An invalid DataQuery returns 400 Bad Request with a message naming the problem (here, an unterminated quote)."
+							},
+							"response": []
+						},
+						{
 							"name": "Read first",
 							"request": {
 								"method": "POST",
@@ -12970,6 +13237,122 @@
 										"search"
 									]
 								}
+							},
+							"response": []
+						},
+						{
+							"name": "Search by text in data",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "content-type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"Ordering\": \"CreatedDescending\",\n  \"IncludeData\": true,\n  \"DataQuery\": \"\\\"new york\\\" engineer*\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{protocol}}://{{hostname}}:{{port}}/v1.0/tenants/{{tenant}}/graphs/{{graph}}/edges/search",
+									"protocol": "{{protocol}}",
+									"host": [
+										"{{hostname}}"
+									],
+									"port": "{{port}}",
+									"path": [
+										"v1.0",
+										"tenants",
+										"{{tenant}}",
+										"graphs",
+										"{{graph}}",
+										"edges",
+										"search"
+									]
+								},
+								"description": "Full-text search over the string values in Data (v10.3). Words are ANDed, double quotes match a phrase, a trailing * matches a prefix of at least two characters, and uppercase OR matches either term. Combine with Name, Labels, Tags, and Expr. See docs/SEARCH.md."
+							},
+							"response": []
+						},
+						{
+							"name": "Search by relevance (TF-IDF)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "content-type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"Ordering\": \"Relevance\",\n  \"IncludeData\": true,\n  \"DataQuery\": \"reports OR manages\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{protocol}}://{{hostname}}:{{port}}/v1.0/tenants/{{tenant}}/graphs/{{graph}}/edges/search",
+									"protocol": "{{protocol}}",
+									"host": [
+										"{{hostname}}"
+									],
+									"port": "{{port}}",
+									"path": [
+										"v1.0",
+										"tenants",
+										"{{tenant}}",
+										"graphs",
+										"{{graph}}",
+										"edges",
+										"search"
+									]
+								},
+								"description": "Ranks the objects matching DataQuery by TF-IDF (v10.3): highest score first, ties by GUID, and each returned object carries its score in TextScore. Requires a non-empty DataQuery (400 otherwise); at most MaxRelevanceCandidates matches (default 10,000) can be ranked in one request. Paging and continuation tokens follow the ranked order. See docs/SEARCH.md#relevance-ranking-tf-idf."
+							},
+							"response": []
+						},
+						{
+							"name": "Enumerate by text in data",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"Ordering\": \"CreatedDescending\",\n    \"IncludeData\": false,\n    \"IncludeSubordinates\": false,\n    \"MaxResults\": 5,\n    \"Skip\": 0,\n    \"ContinuationToken\": null,\n    \"Labels\": [],\n    \"Tags\": {},\n    \"Expr\": {},\n    \"DataQuery\": \"alpha OR beta\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{protocol}}://{{hostname}}:{{port}}/v2.0/tenants/{{tenant}}/graphs/{{graph}}/edges",
+									"protocol": "{{protocol}}",
+									"host": [
+										"{{hostname}}"
+									],
+									"port": "{{port}}",
+									"path": [
+										"v2.0",
+										"tenants",
+										"{{tenant}}",
+										"graphs",
+										"{{graph}}",
+										"edges"
+									]
+								},
+								"description": "Enumeration filtered by a full-text query over Data (v10.3). TotalRecords, RecordsRemaining, and continuation tokens count only matching objects."
 							},
 							"response": []
 						},

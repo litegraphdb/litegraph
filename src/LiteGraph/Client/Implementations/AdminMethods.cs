@@ -145,6 +145,10 @@
         /// <inheritdoc />
         public Task<EnumerationResult<BackupFile>> BackupEnumerate(EnumerationRequest query = null, CancellationToken token = default)
         {
+            if (!String.IsNullOrWhiteSpace(query?.DataQuery))
+                throw new ArgumentException("DataQuery is supported only when enumerating graphs, nodes, and edges.", nameof(query));
+            if (query != null && query.Ordering == EnumerationOrderEnum.Relevance)
+                throw new ArgumentException("Relevance ordering is supported only when enumerating graphs, nodes, and edges with a DataQuery.", nameof(query));
             if (query == null) query = new EnumerationRequest();
             token.ThrowIfCancellationRequested();
             throw new NotImplementedException();

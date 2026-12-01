@@ -1,5 +1,6 @@
 import { CredentialMetadata } from 'litegraphdb/dist/types/types';
 import { Edge } from 'litegraphdb/dist/types/types';
+import { EnumerateAndSearchRequest } from 'litegraphdb/dist/types/types';
 import { Graph } from 'litegraphdb/dist/types/types';
 import { Node } from 'litegraphdb/dist/types/types';
 import { TagMetaData } from 'litegraphdb/dist/types/types';
@@ -25,6 +26,16 @@ export type FlaggedUserWriteRequest = {
   Active: boolean;
   IsSystemAdmin?: boolean;
   IsTenantAdmin?: boolean;
+};
+
+/**
+ * Enumeration/search request extended with the v10.3 full-text filter over the
+ * Data property. The packaged SDK type does not yet declare DataQuery, but the
+ * SDK posts the request object as the JSON body, so the server receives it.
+ * Null, absent, or empty means no text filter.
+ */
+export type DataQueryEnumerateAndSearchRequest = EnumerateAndSearchRequest & {
+  DataQuery?: string;
 };
 
 export type VectorType = VectorMetadata & {

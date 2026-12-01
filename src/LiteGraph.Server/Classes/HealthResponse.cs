@@ -25,6 +25,13 @@ namespace LiteGraph.Server.Classes
         public string VectorIndexProvider { get; set; } = null;
 
         /// <summary>
+        /// True when this node can evaluate DataQuery (full-text search over Data) on search and enumerate requests.
+        /// Clients should check every node reports true before sending DataQuery during a rolling upgrade, because a node
+        /// running an older version ignores the property.  Null when unknown.
+        /// </summary>
+        public bool? DataTextSearch { get; set; } = null;
+
+        /// <summary>
         /// Node that answered.
         /// </summary>
         public string NodeId { get; set; } = null;

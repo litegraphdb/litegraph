@@ -126,6 +126,8 @@
       "createdUtcDesc": "以 UTC 表示的创建日期和时间",
       "score": "得分",
       "scoreDesc": "搜索的相关性得分",
+      "relevance": "相关性",
+      "relevanceDesc": "数据中文本搜索的全文相关性得分 (TF-IDF)",
       "distance": "距离",
       "distanceDesc": "与搜索查询的向量距离",
       "actions": "操作",
@@ -408,6 +410,8 @@
       "createdUtcDesc": "以 UTC 表示的创建日期和时间",
       "score": "得分",
       "scoreDesc": "搜索的相关性得分",
+      "relevance": "相关性",
+      "relevanceDesc": "数据中文本搜索的全文相关性得分 (TF-IDF)",
       "distance": "距离",
       "distanceDesc": "与搜索查询的向量距离",
       "actions": "操作",
@@ -560,7 +564,10 @@
     "expression": "表达式",
     "expressionTooltip": "使用表达式语法筛选",
     "example": "示例：",
-    "atLeastOneRequired": "至少需要填写一个字段。"
+    "atLeastOneRequired": "至少需要填写一个字段。",
+    "dataQuery": "数据中的文本",
+    "dataQueryTooltip": "对 Data 属性进行全文搜索。多个词按 AND 组合 (alpha beta)；双引号匹配短语 (\"new york\")；末尾的 * 匹配至少 2 个字符的前缀 (eng*)；大写 OR 匹配任一词。不区分大小写；不搜索 JSON 键、数字和布尔值。需要 LiteGraph Server 10.3。",
+    "dataQueryPlaceholder": "alpha \"new york\" eng*"
   },
   "nodes": {
     "title": "节点",
@@ -590,6 +597,8 @@
       "createdUtcDesc": "以 UTC 表示的创建日期和时间",
       "score": "得分",
       "scoreDesc": "搜索的相关性得分",
+      "relevance": "相关性",
+      "relevanceDesc": "数据中文本搜索的全文相关性得分 (TF-IDF)",
       "distance": "距离",
       "distanceDesc": "与搜索查询的向量距离",
       "actions": "操作",

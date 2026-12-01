@@ -8,7 +8,26 @@ This SDK is part of the [LiteGraph monorepo](../../README.md). For other languag
 
 LiteGraph is a property graph database with support for graph relationships, tags, labels, metadata, data, and vectors.  LiteGraph is intended to be a unified database for providing persistence and retrieval for knowledge and artificial intelligence applications.
 
-Current release: v10.2.0.
+Current release: v10.3.0.
+
+## New in v10.3.0
+
+- Full-text search over `Data`: `SearchRequest.DataQuery` and `EnumerationRequest.DataQuery` filter graphs, nodes, and edges by the words in their JSON string values (`"new york" engineer*`, `alpha OR beta`). See [Full-text search over Data](../../docs/SEARCH.md).
+- `EnumerationOrderEnum.Relevance` ranks text matches by TF-IDF; each returned `Graph`, `Node`, or `Edge` carries its score in `TextScore` (null for other orderings). `EnumerationOrderEnum` also gains `MostConnected` and `LeastConnected`, which the server already accepted.
+- `HealthResponse.DataTextSearch` reports whether the server can evaluate `DataQuery`.
+
+```csharp
+SearchRequest req = new SearchRequest
+{
+    TenantGUID = tenantGuid,
+    GraphGUID = graphGuid,
+    DataQuery = "noise cancelling headphones",
+    Ordering = EnumerationOrderEnum.Relevance
+};
+
+SearchResult result = await sdk.Node.Search(req);
+foreach (Node node in result.Nodes) Console.WriteLine(node.Name + " " + node.TextScore);
+```
 
 ## New in v10.2.0
 

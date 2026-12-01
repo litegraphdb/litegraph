@@ -1,4 +1,4 @@
-import { EnumerateAndSearchRequest } from 'litegraphdb/dist/types/types';
+import { DataQueryEnumerateAndSearchRequest } from '@/types/types';
 import React from 'react';
 import LitegraphButton from '../base/button/Button';
 import LitegraphText from '../base/typograpghy/Text';
@@ -15,7 +15,7 @@ const AppliedFilter = ({
   entityName = 'record(s)',
   onClear,
 }: {
-  searchParams: EnumerateAndSearchRequest;
+  searchParams: DataQueryEnumerateAndSearchRequest;
   totalRecords: number;
   entityName?: string;
   onClear: () => void;
@@ -53,6 +53,16 @@ const AppliedFilter = ({
               <LitegraphText>
                 <strong>Expr: </strong>
                 <LitegraphTag label={JSON.stringify(searchParams?.Expr)} />
+              </LitegraphText>
+              <LitegraphDivider type="vertical" className="ant-divider-vertical" />
+            </>
+          )}
+          {Boolean(searchParams?.DataQuery) && (
+            <>
+              <LitegraphText>
+                <strong>Text in data: </strong>
+                <LitegraphTag label={searchParams.DataQuery || ''} />
+                {searchParams.Ordering === 'Relevance' && <span>(by relevance)</span>}
               </LitegraphText>
               <LitegraphDivider type="vertical" className="ant-divider-vertical" />
             </>

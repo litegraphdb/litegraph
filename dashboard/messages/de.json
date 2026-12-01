@@ -126,6 +126,8 @@
       "createdUtcDesc": "Datum und Uhrzeit der Erstellung in UTC",
       "score": "Bewertung",
       "scoreDesc": "Relevanzbewertung aus der Suche",
+      "relevance": "Relevanz",
+      "relevanceDesc": "Volltext-Relevanzbewertung (TF-IDF) für die Suche „Text in Daten“",
       "distance": "Distanz",
       "distanceDesc": "Vector-Distanz zur Suchanfrage",
       "actions": "Aktionen",
@@ -408,6 +410,8 @@
       "createdUtcDesc": "Datum und Uhrzeit der Erstellung in UTC",
       "score": "Bewertung",
       "scoreDesc": "Relevanzbewertung aus der Suche",
+      "relevance": "Relevanz",
+      "relevanceDesc": "Volltext-Relevanzbewertung (TF-IDF) für die Suche „Text in Daten“",
       "distance": "Distanz",
       "distanceDesc": "Vector-Distanz zur Suchanfrage",
       "actions": "Aktionen",
@@ -560,7 +564,10 @@
     "expression": "Ausdruck",
     "expressionTooltip": "Mit Ausdruckssyntax filtern",
     "example": "Beispiel:",
-    "atLeastOneRequired": "Mindestens ein Feld ist erforderlich."
+    "atLeastOneRequired": "Mindestens ein Feld ist erforderlich.",
+    "dataQuery": "Text in Daten",
+    "dataQueryTooltip": "Volltextsuche in der Eigenschaft Data. Wörter werden UND-verknüpft (alpha beta); doppelte Anführungszeichen suchen eine Phrase (\"new york\"); ein abschließendes * sucht ein Präfix mit mindestens 2 Zeichen (eng*); großgeschriebenes OR findet einen der beiden Begriffe. Groß-/Kleinschreibung wird ignoriert; JSON-Schlüssel, Zahlen und boolesche Werte werden nicht durchsucht. Erfordert LiteGraph Server 10.3.",
+    "dataQueryPlaceholder": "alpha \"new york\" eng*"
   },
   "nodes": {
     "title": "Knoten",
@@ -590,6 +597,8 @@
       "createdUtcDesc": "Datum und Uhrzeit der Erstellung in UTC",
       "score": "Bewertung",
       "scoreDesc": "Relevanzbewertung aus der Suche",
+      "relevance": "Relevanz",
+      "relevanceDesc": "Volltext-Relevanzbewertung (TF-IDF) für die Suche „Text in Daten“",
       "distance": "Distanz",
       "distanceDesc": "Vector-Distanz zur Suchanfrage",
       "actions": "Aktionen",

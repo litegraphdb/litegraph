@@ -7,7 +7,7 @@ import { RootState } from '@/lib/store/store';
 import LitegraphTable from '@/components/base/table/Table';
 import LitegraphButton from '@/components/base/button/Button';
 import FallBack from '@/components/base/fallback/FallBack';
-import { EdgeType } from '@/types/types';
+import { EdgeType, DataQueryEnumerateAndSearchRequest } from '@/types/types';
 import { tableColumns } from './constant';
 import AddEditEdge from './components/AddEditEdge';
 import DeleteEdge from './components/DeleteEdge';
@@ -18,11 +18,14 @@ import LitegraphText from '@/components/base/typograpghy/Text';
 import { SearchData } from '@/components/search/type';
 import { convertTagsToRecord } from '@/components/inputs/tags-input/utils';
 import SearchByTLDModal from '@/components/search/SearchModal';
-import { getNodeAndEdgeGUIDsByEntityList, hasScoreOrDistanceInData } from '@/utils/dataUtils';
+import {
+  getNodeAndEdgeGUIDsByEntityList,
+  hasScoreOrDistanceInData,
+  hasTextScoreInData,
+} from '@/utils/dataUtils';
 import { usePagination } from '@/hooks/appHooks';
 import { tablePaginationConfig } from '@/constants/pagination';
 import { useEnumerateAndSearchEdgeQuery, useGetManyNodesQuery } from '@/lib/store/slice/slice';
-import { EnumerateAndSearchRequest } from 'litegraphdb/dist/types/types';
 import AppliedFilter from '@/components/table-filter/AppliedFilter';
 import LitegraphTooltip from '@/components/base/tooltip/Tooltip';
 import ViewJsonModal from '@/components/base/view-json-modal/ViewJsonModal';
@@ -31,7 +34,7 @@ const EdgePage = () => {
   const t = useTranslations('edges');
   const tCommon = useTranslations('common');
   // Redux state for the list of graphs
-  const [searchParams, setSearchParams] = useState<EnumerateAndSearchRequest>({});
+  const [searchParams, setSearchParams] = useState<DataQueryEnumerateAndSearchRequest>({});
   const selectedGraphRedux = useAppSelector((state: RootState) => state.liteGraph.selectedGraph);
   const { page, pageSize, skip, handlePageChange } = usePagination();
 
@@ -86,6 +89,10 @@ const EdgePage = () => {
     () => hasScoreOrDistanceInData(transformedEdgesList),
     [transformedEdgesList]
   );
+  const hasTextScore = useMemo(
+    () => hasTextScoreInData(transformedEdgesList),
+    [transformedEdgesList]
+  );
 
   const handleCreateEdge = () => {
     setSelectedEdge(null);
@@ -103,9 +110,11 @@ const EdgePage = () => {
   };
   const onSearch = async (values: SearchData) => {
     setSearchParams({
+      Ordering: values.dataQuery ? 'Relevance' : undefined,
       Labels: values.labels,
       Expr: values.expr,
       Tags: convertTagsToRecord(values.tags),
+      DataQuery: values.dataQuery,
     });
   };
 
@@ -167,7 +176,8 @@ const EdgePage = () => {
               handleDelete,
               hasScoreOrDistance,
               isNodesLoading,
-              setJsonViewRecord
+              setJsonViewRecord,
+              hasTextScore
             )}
             dataSource={transformedEdgesList}
             loading={isEdgesLoading}

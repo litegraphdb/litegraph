@@ -21,6 +21,16 @@ namespace LiteGraph.GraphRepositories.Postgresql
         /// </summary>
         internal const int MigrationIntegrityConstraints = 2;
 
+        /// <summary>
+        /// Schema migration version that adds the litegraph_data_tsv function and GIN expression indexes for data text search.
+        /// </summary>
+        internal const int MigrationDataTextIndex = 3;
+
+        /// <summary>
+        /// Tables whose Data column is indexed for data text search.
+        /// </summary>
+        internal static readonly string[] DataTextTables = { "graphs", "nodes", "edges" };
+
         private async Task EnsureVectorExtensionAsync(CancellationToken token)
         {
             DataTable existing = await ExecuteNativeQueryAsync(
@@ -224,6 +234,111 @@ namespace LiteGraph.GraphRepositories.Postgresql
                 + RecordMigrationSql(MigrationIntegrityConstraints, "unique built-in role names and unique chat turn sequences"),
                 true,
                 token).ConfigureAwait(false);
+        }
+
+        private async Task EnsureDataTextIndexAsync(CancellationToken token)
+        {
+            if (await IsMigrationAppliedAsync(MigrationDataTextIndex, token).ConfigureAwait(false)) return;
+
+            Logging.Log(SeverityEnum.Info, "creating data text search indexes in schema " + Schema + "; this runs once and builds without blocking writes");
+
+            // Extract every JSON string value, replace each run of non-alphanumeric characters with a space (so the parser
+            // sees plain words, matching SQLite FTS5 unicode61 tokenization), lowercase, and build a 'simple' tsvector (no
+            // stemming, no stop words, no diacritic folding).  Character classes and lowercasing use a Unicode-aware collation
+            // so results do not depend on the database's LC_CTYPE (in a C-locale database the default regex treats every
+            // non-ASCII letter as a separator).  Invalid JSON yields an empty vector instead of failing the write.
+            // COST 10000 tells the planner that calling the function per row is expensive, so it uses the GIN index even
+            // when statistics are stale (for example right after a bulk load) instead of filtering rows one by one.
+            string collation = await SelectDataTextCollationAsync(token).ConfigureAwait(false);
+            string collate = collation == null ? "" : " COLLATE " + QuoteIdentifier(collation);
+            if (collation == null)
+                Logging.Log(SeverityEnum.Warn, "neither pg_c_utf8 nor und-x-icu collation is available; data text search uses the database locale, so non-ASCII letters match SQLite only when LC_CTYPE is a UTF-8 locale");
+
+            await ExecuteNativeQueryAsync(
+                "CREATE OR REPLACE FUNCTION " + QuoteIdentifier(Schema) + ".litegraph_data_tsv(d TEXT) RETURNS tsvector "
+                + "LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE COST 10000 SET search_path = pg_catalog, pg_temp AS $litegraph$ "
+                + "DECLARE t TEXT; "
+                + "BEGIN "
+                + "IF d IS NULL THEN RETURN ''::tsvector; END IF; "
+                + "SELECT string_agg(v #>> '{}', ' ') INTO t FROM jsonb_path_query(d::jsonb, 'strict $.**') AS v WHERE jsonb_typeof(v) = 'string'; "
+                + "IF t IS NULL THEN RETURN ''::tsvector; END IF; "
+                + "RETURN to_tsvector('simple'::regconfig, lower(regexp_replace(t" + collate + ", '[^[:alnum:]]+', ' ', 'g'))); "
+                + "EXCEPTION WHEN others THEN RETURN ''::tsvector; "
+                + "END $litegraph$;",
+                false,
+                token).ConfigureAwait(false);
+
+            foreach (string table in DataTextTables)
+            {
+                token.ThrowIfCancellationRequested();
+                string indexName = "idx_" + table + "_data_tsv";
+
+                // A failed CREATE INDEX CONCURRENTLY leaves an INVALID index behind; drop it so it is rebuilt.
+                DataTable invalid = await ExecuteNativeQueryAsync(
+                    "SELECT c.relname FROM pg_index i "
+                    + "INNER JOIN pg_class c ON c.oid = i.indexrelid "
+                    + "INNER JOIN pg_namespace n ON n.oid = c.relnamespace "
+                    + "WHERE n.nspname = '" + Sanitizer.Sanitize(Schema) + "' "
+                    + "AND c.relname = '" + indexName + "' "
+                    + "AND NOT i.indisvalid;",
+                    false,
+                    token).ConfigureAwait(false);
+
+                if (invalid != null && invalid.Rows.Count > 0)
+                {
+                    Logging.Log(SeverityEnum.Warn, "dropping invalid index " + indexName + " left by an interrupted build; it will be rebuilt");
+                    await ExecuteUntimedStatementAsync(
+                        "DROP INDEX CONCURRENTLY IF EXISTS " + QuoteIdentifier(Schema) + "." + QuoteIdentifier(indexName) + ";",
+                        token).ConfigureAwait(false);
+                }
+
+                DateTime started = DateTime.UtcNow;
+
+                // CONCURRENTLY must run as its own statement outside a transaction block.  No new column, no table rewrite.
+                await ExecuteUntimedStatementAsync(
+                    "CREATE INDEX CONCURRENTLY IF NOT EXISTS " + QuoteIdentifier(indexName) + " "
+                    + "ON " + QualifiedTable(table) + " USING GIN (" + QuoteIdentifier(Schema) + ".litegraph_data_tsv(data));",
+                    token).ConfigureAwait(false);
+
+                // Gather statistics for the new index expression so the first searches are planned well.
+                await ExecuteUntimedStatementAsync("ANALYZE " + QualifiedTable(table) + ";", token).ConfigureAwait(false);
+
+                Logging.Log(SeverityEnum.Info, "data text index " + indexName + " ready in " + (long)(DateTime.UtcNow - started).TotalMilliseconds + "ms");
+            }
+
+            await ExecuteNativeQueryAsync(
+                RecordMigrationSql(MigrationDataTextIndex, "litegraph_data_tsv function and GIN indexes for data text search"),
+                false,
+                token).ConfigureAwait(false);
+        }
+
+        private async Task<string> SelectDataTextCollationAsync(CancellationToken token)
+        {
+            // pg_c_utf8 (PostgreSQL 17+) uses simple Unicode case mapping, the same as .NET ToLowerInvariant and SQLite
+            // unicode61; und-x-icu is the fallback on older servers built with ICU.
+            DataTable result = await ExecuteNativeQueryAsync(
+                "SELECT collname FROM pg_collation WHERE collname IN ('pg_c_utf8', 'und-x-icu') "
+                + "AND collencoding IN (-1, pg_char_to_encoding('UTF8')) "
+                + "ORDER BY CASE collname WHEN 'pg_c_utf8' THEN 0 ELSE 1 END LIMIT 1;",
+                false,
+                token).ConfigureAwait(false);
+
+            if (result == null || result.Rows.Count < 1) return null;
+            return result.Rows[0]["collname"].ToString();
+        }
+
+        private async Task ExecuteUntimedStatementAsync(string statement, CancellationToken token)
+        {
+            // Index builds on large tables can run far longer than CommandTimeoutSeconds; a client-side timeout would cancel
+            // the build and leave an INVALID index.  Runs one native statement on its own connection with no command timeout.
+            if (Logging.LogQueries) Logging.Log(SeverityEnum.Debug, "query: " + statement);
+
+            await using (NpgsqlConnection conn = await _DataSource.OpenConnectionAsync(token).ConfigureAwait(false))
+            await using (NpgsqlCommand cmd = new NpgsqlCommand(statement, conn))
+            {
+                cmd.CommandTimeout = 0;
+                await cmd.ExecuteNonQueryAsync(token).ConfigureAwait(false);
+            }
         }
 
         private async Task<string> GetColumnTypeAsync(string table, string column, CancellationToken token)

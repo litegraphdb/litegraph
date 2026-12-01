@@ -38,6 +38,11 @@ namespace LiteGraph.Server.Services.Cluster
         /// </summary>
         public string StorageProvider { get; set; } = null;
 
+        /// <summary>
+        /// Whether the repository can evaluate DataQuery; reported in health responses.  Null when unknown.
+        /// </summary>
+        public bool? DataTextSearch { get; set; } = null;
+
         #endregion
 
         #region Private-Members
@@ -86,6 +91,7 @@ namespace LiteGraph.Server.Services.Cluster
                 StartedUtc = _Cluster.StartedUtc,
                 StorageProvider = StorageProvider,
                 VectorIndexProvider = StorageProvider == null ? null : (String.Equals(StorageProvider, "Postgresql", StringComparison.OrdinalIgnoreCase) ? "pgvector" : "HnswLite"),
+                DataTextSearch = DataTextSearch,
                 Utc = DateTime.UtcNow
             };
         }

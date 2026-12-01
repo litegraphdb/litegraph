@@ -108,7 +108,7 @@ Navigate to the graph you created to see all five nodes and their edges visualiz
 |----------|-------------|
 | `tenant/*` | Multi-tenant management |
 | `graph/*` | Graph CRUD, search, export (GEXF and streaming JSONL), JSONL import, subgraph extraction, vector indexing, graph transactions |
-| `node/*` | Node CRUD, search, traversal, routing |
+| `node/*` | Node CRUD, search (including full-text search over `Data` with `dataQuery`), traversal, routing |
 | `edge/*` | Edge CRUD, search, traversal |
 | `label/*` | Label metadata on graphs, nodes, and edges |
 | `tag/*` | Tag metadata on graphs, nodes, and edges |

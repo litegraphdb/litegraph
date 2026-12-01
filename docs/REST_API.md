@@ -243,9 +243,12 @@ The body accepted by the v2.0 enumeration `POST` routes. `MaxResults` and `Conti
     "ContinuationToken": null,
     "Labels": [ ],
     "Tags": { },
-    "Expr": { }
+    "Expr": { },
+    "DataQuery": null
 }
 ```
+
+`DataQuery` (v10.3) is a full-text query over the string values in `Data`, for example `"\"new york\" engineer*"`. It applies to the graph, node, and edge enumeration routes; the other enumeration routes reject it with 400. With `"Ordering": "Relevance"` the results are ranked by TF-IDF score, with continuation tokens following the ranked order, and each object carries `TextScore`. See [Full-text search over Data](SEARCH.md).
 
 ### Enumeration Result
 ```
@@ -834,6 +837,7 @@ The health routes (v10.0) require no authentication and are not recorded in requ
     "Status": "Healthy",
     "StorageProvider": "Postgresql",
     "VectorIndexProvider": "pgvector",
+    "DataTextSearch": true,
     "NodeId": "litegraph-1",
     "ClusterName": "litegraph",
     "Version": "10.0.0",
@@ -848,7 +852,7 @@ The health routes (v10.0) require no authentication and are not recorded in requ
 }
 ```
 
-`StorageProvider` is `Sqlite` or `Postgresql`, and `VectorIndexProvider` the vector index that goes with it (`HnswLite` or `pgvector`). `Checks.Database` is true when the database answered a query. `Checks.Clutch` and `Checks.Redis` are null on a single node and, on a cluster node, true when the node has an open lock connection to Clutch and can reach Redis. `Checks.Draining` is true once the node has been asked to stop or is taking its turn in a rolling restart. `Status` is `Unavailable` and the status code 503 when the database check fails or the node is draining. When only Clutch or Redis is unreachable, `Status` is `Degraded` and the status code stays 200: the node still serves reads, writes, and searches, and only coordinated work (vector index builds, retention jobs, starting new nodes, the node registry, settings signals, and restarts) waits. The liveness body has the same shape without `Checks`.
+`StorageProvider` is `Sqlite` or `Postgresql`, and `VectorIndexProvider` the vector index that goes with it (`HnswLite` or `pgvector`). `DataTextSearch` (v10.3) is true when the node can evaluate `DataQuery`; a node older than 10.3 omits it. `Checks.Database` is true when the database answered a query. `Checks.Clutch` and `Checks.Redis` are null on a single node and, on a cluster node, true when the node has an open lock connection to Clutch and can reach Redis. `Checks.Draining` is true once the node has been asked to stop or is taking its turn in a rolling restart. `Status` is `Unavailable` and the status code 503 when the database check fails or the node is draining. When only Clutch or Redis is unreachable, `Status` is `Degraded` and the status code stays 200: the node still serves reads, writes, and searches, and only coordinated work (vector index builds, retention jobs, starting new nodes, the node registry, settings signals, and restarts) waits. The liveness body has the same shape without `Checks`.
 
 Every response carries an `x-litegraph-node` header naming the node that answered (the configured `NodeId`, or the host name), alongside the existing `x-hostname` header.
 
@@ -1214,6 +1218,19 @@ Both vector search `POST` routes return the [enumeration envelope](#enumeration-
 Native graph query and graph transaction endpoints are graph scoped. They cannot cross tenants or graphs.
 
 The graph `Read many` and `Read all in tenant` routes return the [enumeration envelope](#enumeration-and-pagination). The `search` route (like node and edge `search`) returns a `SearchResult`-shaped object (`Graphs`/`Nodes`/`Edges` arrays inside an object) and is intentionally not enveloped; the statistics, GEXF, and JSONL export routes likewise keep their own shapes.
+
+The graph, node, and edge `search` and `first` routes take a search request body: `Name`, `Labels`, `Tags`, `Expr`, `Ordering`, `Skip`, `IncludeData`, `IncludeSubordinates`, and (v10.3) `DataQuery`, a full-text query over the string values in `Data`:
+
+```
+POST /v1.0/tenants/[guid]/graphs/[guid]/nodes/search
+{
+    "Labels": [ "person" ],
+    "DataQuery": "\"new york\" engineer*",
+    "Ordering": "NameAscending"
+}
+```
+
+Words are ANDed, double quotes match a phrase, a trailing `*` matches a prefix of at least two characters, and uppercase `OR` matches either term. An invalid query returns 400 with a message naming the problem. Set `"Ordering": "Relevance"` to rank the matches by TF-IDF: each returned object then carries a `TextScore` (omitted otherwise). `Relevance` without a `DataQuery` returns 400. `POST .../nodes/[guid]/edges` rejects `DataQuery` with 400. See [Full-text search over Data](SEARCH.md).
 
 The four JSONL endpoints move a graph (or a slice of one) as newline-delimited JSON. Export needs read scope; import needs write scope. Both directions stream: exports send a chunked `application/x-ndjson` body so the server never buffers the whole graph in memory, and imports read the request body line by line. `GET .../export/jsonl` renders an entire graph and doubles as a provider-agnostic per-graph backup; `incldata` and `inclsub` are valueless flags that pull in the `Data` object and subordinate labels, tags, and vectors. `POST .../export/jsonl` takes a `SubgraphExtractionRequest` body and streams only the traversed subgraph. The `.../import/jsonl` endpoints accept a raw JSONL body and return a `GraphImportResult`; the graph-scoped form merges into an existing graph, and the tenant-scoped `graphs/import/jsonl` form creates a new graph. A missing graph returns `404`; a malformed request or JSONL line under `onerror=abort` returns `400`; a GUID collision under the `preserve` strategy returns `409`.
 

@@ -126,6 +126,8 @@
       "createdUtcDesc": "Data e ora di creazione in UTC",
       "score": "Punteggio",
       "scoreDesc": "Punteggio di pertinenza dalla ricerca",
+      "relevance": "Pertinenza",
+      "relevanceDesc": "Punteggio di pertinenza full-text (TF-IDF) per la ricerca di testo nei dati",
       "distance": "Distanza",
       "distanceDesc": "Distanza vector dalla query di ricerca",
       "actions": "Azioni",
@@ -408,6 +410,8 @@
       "createdUtcDesc": "Data e ora di creazione in UTC",
       "score": "Punteggio",
       "scoreDesc": "Punteggio di pertinenza dalla ricerca",
+      "relevance": "Pertinenza",
+      "relevanceDesc": "Punteggio di pertinenza full-text (TF-IDF) per la ricerca di testo nei dati",
       "distance": "Distanza",
       "distanceDesc": "Distanza vector dalla query di ricerca",
       "actions": "Azioni",
@@ -560,7 +564,10 @@
     "expression": "Espressione",
     "expressionTooltip": "Filtra usando la sintassi delle espressioni",
     "example": "Esempio:",
-    "atLeastOneRequired": "È richiesto almeno un campo."
+    "atLeastOneRequired": "È richiesto almeno un campo.",
+    "dataQuery": "Testo nei dati",
+    "dataQueryTooltip": "Ricerca full-text nella proprietà Data. Le parole sono combinate in AND (alpha beta); le virgolette doppie cercano una frase (\"new york\"); un * finale cerca un prefisso di almeno 2 caratteri (eng*); OR maiuscolo trova uno dei due termini. Non distingue maiuscole e minuscole; chiavi JSON, numeri e booleani non vengono cercati. Richiede LiteGraph Server 10.3.",
+    "dataQueryPlaceholder": "alpha \"new york\" eng*"
   },
   "nodes": {
     "title": "Nodi",
@@ -590,6 +597,8 @@
       "createdUtcDesc": "Data e ora di creazione in UTC",
       "score": "Punteggio",
       "scoreDesc": "Punteggio di pertinenza dalla ricerca",
+      "relevance": "Pertinenza",
+      "relevanceDesc": "Punteggio di pertinenza full-text (TF-IDF) per la ricerca di testo nei dati",
       "distance": "Distanza",
       "distanceDesc": "Distanza vector dalla query di ricerca",
       "actions": "Azioni",

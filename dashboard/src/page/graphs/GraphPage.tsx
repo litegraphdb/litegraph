@@ -13,7 +13,7 @@ import { useAppDynamicNavigation } from '@/hooks/hooks';
 import { useAppDispatch } from '@/lib/store/hooks';
 import { storeSelectedGraph } from '@/lib/store/litegraph/actions';
 import { paths } from '@/constants/constant';
-import { GraphData } from '@/types/types';
+import { GraphData, DataQueryEnumerateAndSearchRequest } from '@/types/types';
 import toast from 'react-hot-toast';
 import FallBack from '@/components/base/fallback/FallBack';
 import LitegraphButton from '@/components/base/button/Button';
@@ -28,7 +28,7 @@ import LitegraphFlex from '@/components/base/flex/Flex';
 import SearchByTLDModal from '@/components/search/SearchModal';
 import { convertTagsToRecord } from '@/components/inputs/tags-input/utils';
 import { SearchData } from '@/components/search/type';
-import { hasScoreOrDistanceInData } from '@/utils/dataUtils';
+import { hasScoreOrDistanceInData, hasTextScoreInData } from '@/utils/dataUtils';
 import { usePagination } from '@/hooks/appHooks';
 import {
   useDeleteGraphMutation,
@@ -36,7 +36,6 @@ import {
   useSearchAndEnumerateGraphQuery,
 } from '@/lib/store/slice/slice';
 import { tablePaginationConfig } from '@/constants/pagination';
-import { EnumerateAndSearchRequest } from 'litegraphdb/dist/types/types';
 import AddEditGraph from './components/AddEditGraph';
 import AppliedFilter from '@/components/table-filter/AppliedFilter';
 import LitegraphTooltip from '@/components/base/tooltip/Tooltip';
@@ -53,13 +52,14 @@ const GraphPage = () => {
   const tImportExport = useTranslations('importExport');
   const tenant = useCurrentTenant();
   const { page, pageSize, skip, handlePageChange } = usePagination();
-  const [searchParams, setSearchParams] = useState<EnumerateAndSearchRequest>({});
+  const [searchParams, setSearchParams] = useState<DataQueryEnumerateAndSearchRequest>({});
   const {
     data,
     isLoading,
     isFetching,
     refetch: refetchGraphs,
     isError: graphError,
+    error: graphErrorDetail,
   } = useSearchAndEnumerateGraphQuery({
     ...searchParams,
     MaxResults: pageSize,
@@ -97,10 +97,11 @@ const GraphPage = () => {
   };
   const onSearch = async (values: SearchData) => {
     setSearchParams({
-      Ordering: 'CreatedDescending',
+      Ordering: values.dataQuery ? 'Relevance' : 'CreatedDescending',
       Labels: values.labels,
       Expr: values.expr,
       Tags: convertTagsToRecord(values.tags),
+      DataQuery: values.dataQuery,
     });
   };
   const handleEdit = async (data: GraphData) => {
@@ -232,13 +233,18 @@ const GraphPage = () => {
     () => hasScoreOrDistanceInData(graphDataSource),
     [graphDataSource]
   );
+  const hasTextScore = useMemo(() => hasTextScoreInData(graphDataSource), [graphDataSource]);
 
   if (graphError) {
+    // A rejected search (e.g. 400 for an invalid DataQuery) would fail again on retry, so
+    // Retry clears the active search filter and reloads the unfiltered list instead.
+    const hasSearchFilter = Object.keys(searchParams).length > 0;
     return (
-      <FallBack retry={refetchGraphs}>
-        {graphError
-          ? tCommon('states.somethingWentWrong')
-          : tCommon('states.cantViewDetails')}
+      <FallBack retry={hasSearchFilter ? () => setSearchParams({}) : refetchGraphs}>
+        {(graphErrorDetail as any)?.data?.Description ||
+          (graphErrorDetail as any)?.Description ||
+          (graphErrorDetail as any)?.Message ||
+          (graphError ? tCommon('states.somethingWentWrong') : tCommon('states.cantViewDetails'))}
       </FallBack>
     );
   }
@@ -310,7 +316,8 @@ const GraphPage = () => {
             handleDeleteVectorIndex,
             hasScoreOrDistance,
             setJsonViewRecord,
-            handleViewTab
+            handleViewTab,
+            hasTextScore
           )}
           dataSource={graphDataSource}
           loading={isGraphsLoading || isFetchGexfByGraphIdLoading}

@@ -4,7 +4,7 @@
 
 [![NuGet Version](https://img.shields.io/nuget/v/LiteGraph.svg?style=flat)](https://www.nuget.org/packages/LiteGraph/) [![NuGet](https://img.shields.io/nuget/dt/LiteGraph.svg)](https://www.nuget.org/packages/LiteGraph) [![Documentation](https://img.shields.io/badge/docs-litegraph.readme.io-blue)](https://litegraph.readme.io/)
 
-Current release: `v10.2.0`.
+Current release: `v10.3.0`.
 
 LiteGraph is a property graph database for applications that need graph relationships, tags, labels, JSON data, and vector search in one persistence layer. It can be embedded in a .NET process with `LiteGraphClient`, run as a standalone REST server, used through official SDKs, managed through the dashboard, or controlled by AI agents through the Model Context Protocol (MCP).
 
@@ -65,6 +65,18 @@ Authorization — built-in and custom roles (including the delegable Chat Admin)
 ![3D graph view](assets/ss6.png)
 
 </details>
+
+## New In v10.3
+
+v10.3 adds full-text search over the `Data` property of graphs, nodes, and edges. Send `DataQuery` with any graph, node, or edge search, read-first, or enumeration request (`"DataQuery": "\"new york\" engineer*"`) and only objects whose JSON string values contain those words are returned, combined with the existing name, label, tag, and expression filters. Words are ANDed, double quotes match a phrase, `*` matches a prefix, and uppercase `OR` matches either term.
+
+- **Relevance ranking**: `"Ordering": "Relevance"` ranks matches by TF-IDF (Lucene's classic formula, statistics per graph) and returns each object's `TextScore`. Scores are computed in .NET, so both providers return identical scores and order.
+- **Both providers, same answers**: SQLite uses an FTS5 index kept in sync by triggers; PostgreSQL uses a GIN index over a `tsvector` expression. Both split text into the same words, and a parity suite checks that every query returns the same objects on both.
+- **Existing deployments upgrade in place**: the index is created and filled on the first start of 10.3 (SQLite at startup; PostgreSQL as schema migration 3, built without blocking writes). No new settings.
+- **Everywhere search is**: REST, the library, MCP tools (`dataQuery` argument), chat tools, the C#, JavaScript, and Python SDKs, and the dashboard's search dialogs. Health responses report `DataTextSearch`.
+- **Additive API**: one optional request property and new overloads; existing calls and JSON are unchanged.
+
+See [Full-text search over Data](docs/SEARCH.md).
 
 ## New In v10.2
 
@@ -152,6 +164,7 @@ See [Chat](docs/CHAT.md) for the chat architecture and [REST API](docs/REST_API.
 - [Clustering and multi-node deployment](docs/CLUSTERING.md)
 - [Docker deployments](docker/README.md)
 - [Native graph query language](docs/DSL.md)
+- [Full-text search over Data](docs/SEARCH.md)
 - [Graph algorithms and external-compute projection](docs/ALGORITHMS.md)
 - [Graph transactions](docs/TRANSACTIONS.md)
 - [RBAC and scoped credentials](docs/RBAC.md)
@@ -273,11 +286,11 @@ At startup, LiteGraph warns through the console and configured logging/syslog wh
 
 ## Docker Images
 
-The Compose deployments use these images, selected by `LITEGRAPH_IMAGE_TAG` (default `v10.2.0`):
+The Compose deployments use these images, selected by `LITEGRAPH_IMAGE_TAG` (default `v10.3.0`):
 
-- `jchristn77/litegraph:v10.2.0`
-- `jchristn77/litegraph-mcp:v10.2.0`
-- `jchristn77/litegraph-ui:v10.2.0`
+- `jchristn77/litegraph:v10.3.0`
+- `jchristn77/litegraph-mcp:v10.3.0`
+- `jchristn77/litegraph-ui:v10.3.0`
 
 These run the server and MCP server on the .NET runtime. Smaller Native AOT images can be built from `Dockerfile.native` and started with each deployment's `compose.native.yaml`; see [docker/README.md](docker/README.md#native-aot-images). Building a release tag (a plain `vMAJOR.MINOR.PATCH`) also moves `:latest`; any other tag leaves `:latest` alone. To run a build of your own, build and tag it with `build-all.bat <tag>` and start a deployment with `LITEGRAPH_IMAGE_TAG=<tag>`. PostgreSQL deployments use `pgvector/pgvector:0.8.6-pg17-trixie`; the cluster adds `jchristn77/clutch-server:v0.2.0`, `redis:7.4.9-alpine`, `nginx:1.27-alpine`, and optionally `jchristn77/switchboard:v5.2.2`.
 

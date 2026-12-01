@@ -72,6 +72,47 @@
             CancellationToken token = default);
 
         /// <summary>
+        /// Read graphs.
+        /// The default implementation supports only a null or whitespace dataQuery; implementations override it.
+        /// </summary>
+        /// <param name="tenantGuid">Tenant GUID.</param>
+        /// <param name="name">Name on which to search.</param>
+        /// <param name="labels">Labels.</param>
+        /// <param name="tags">Tags on which to match.</param>
+        /// <param name="graphFilter">
+        /// Graph filter expression for Data JSON body.
+        /// Expression left terms use LiteGraph JSON data paths relative to the Data object.
+        /// For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+        /// <param name="dataQuery">
+        /// Full-text query over the string values in Data, or null for no text filter (see <see cref="LiteGraph.DataQuery"/> for syntax).
+        /// Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+        /// <param name="order">Enumeration order.</param>
+        /// <param name="skip">The number of records to skip.</param>
+        /// <param name="includeData">Boolean indicating whether the object's data property should be included.</param>
+        /// <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Graphs.</returns>
+        /// <exception cref="ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+        /// <exception cref="NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        IAsyncEnumerable<Graph> ReadMany(
+            Guid tenantGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr graphFilter,
+            string dataQuery,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            int skip = 0,
+            bool includeData = false,
+            bool includeSubordinates = false,
+            CancellationToken token = default)
+        {
+            if (!String.IsNullOrWhiteSpace(dataQuery))
+                throw new NotSupportedException("This implementation of ReadMany does not support DataQuery.");
+            return ReadMany(tenantGuid, name, labels, tags, graphFilter, order, skip, includeData, includeSubordinates, token);
+        }
+
+        /// <summary>
         /// Read first.
         /// </summary>
         /// <param name="tenantGuid">Tenant GUID.</param>
@@ -97,6 +138,45 @@
             bool includeData = false,
             bool includeSubordinates = false,
             CancellationToken token = default);
+
+        /// <summary>
+        /// Read first.
+        /// The default implementation supports only a null or whitespace dataQuery; implementations override it.
+        /// </summary>
+        /// <param name="tenantGuid">Tenant GUID.</param>
+        /// <param name="name">Name on which to search.</param>
+        /// <param name="labels">Labels.</param>
+        /// <param name="tags">Tags on which to match.</param>
+        /// <param name="graphFilter">
+        /// Graph filter expression for Data JSON body.
+        /// Expression left terms use LiteGraph JSON data paths relative to the Data object.
+        /// For example, to retrieve the 'Name' property, use 'Name', OperatorEnum.Equals, '[name here]'.</param>
+        /// <param name="dataQuery">
+        /// Full-text query over the string values in Data, or null for no text filter (see <see cref="LiteGraph.DataQuery"/> for syntax).
+        /// Words are ANDed, "quoted phrases" match adjacent words, a trailing * matches a prefix, and uppercase OR matches either term.</param>
+        /// <param name="order">Enumeration order.</param>
+        /// <param name="includeData">Boolean indicating whether the object's data property should be included.</param>
+        /// <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Graph.</returns>
+        /// <exception cref="ArgumentException">Thrown when dataQuery is not a valid query.</exception>
+        /// <exception cref="NotSupportedException">Thrown when dataQuery is not empty and the implementation cannot evaluate it.</exception>
+        Task<Graph> ReadFirst(
+            Guid tenantGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr graphFilter,
+            string dataQuery,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            bool includeData = false,
+            bool includeSubordinates = false,
+            CancellationToken token = default)
+        {
+            if (!String.IsNullOrWhiteSpace(dataQuery))
+                throw new NotSupportedException("This implementation of ReadFirst does not support DataQuery.");
+            return ReadFirst(tenantGuid, name, labels, tags, graphFilter, order, includeData, includeSubordinates, token);
+        }
 
         /// <summary>
         /// Read a graph by GUID.

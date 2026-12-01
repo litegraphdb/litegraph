@@ -42,6 +42,17 @@ Each provider comes with its own vector search, and the pairing decides how Lite
 
 SQLite keeps vectors next to the data and indexes them in memory, which suits embedded use and single servers; after a restart an in-memory index is rebuilt from the database the first time it is used. PostgreSQL keeps the index in the database itself, so it is always consistent with the stored vectors and every node of a cluster searches the same index. See [CLUSTERING.md](CLUSTERING.md).
 
+## Data Text Search Index (v10.3)
+
+`DataQuery` (full-text search over the string values in `Data`, see [SEARCH.md](SEARCH.md)) is backed by an index on each provider. Both are created automatically on startup and need no settings.
+
+| Provider | Objects | Maintained by | Cost |
+|---|---|---|---|
+| SQLite | `graphs_ftsmap`/`graphs_fts`, `nodes_ftsmap`/`nodes_fts`, `edges_ftsmap`/`edges_fts`: a map table with a stable integer id per object and a contentless FTS5 table | `AFTER INSERT`, `AFTER UPDATE OF data`, and `AFTER DELETE` triggers named `<table>_fts_insert/_update/_delete` | The FTS5 index stores positions, not a copy of the text; see [PERF_SCALE_TESTING.md](../PERF_SCALE_TESTING.md#data-text-search-v103) for measured size and write overhead |
+| PostgreSQL | function `<schema>.litegraph_data_tsv(text)` and GIN indexes `idx_graphs_data_tsv`, `idx_nodes_data_tsv`, `idx_edges_data_tsv` (schema migration 3) | PostgreSQL, as for any index | GIN index size and maintenance on writes; no new column |
+
+On SQLite the triggers run for every writer, including other tools and older LiteGraph versions, so the index stays consistent after a downgrade. Dropping the `<table>_fts` table makes the next start rebuild the index from the base table. On PostgreSQL an interrupted index build leaves an invalid index; the next start drops and rebuilds it. `VACUUM`, `VACUUM INTO` backups, and `StorageMigrationManager` need no extra steps: backups copy the index tables, and migration writes through the repository, so the destination indexes as it is filled.
+
 ## SQLite
 
 SQLite is the default backend:

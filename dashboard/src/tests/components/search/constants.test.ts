@@ -34,7 +34,12 @@ describe('Search Constants', () => {
         tags: [],
         labels: [],
         embeddings: null,
+        dataQuery: '',
       });
+    });
+
+    it('should have dataQuery as empty string', () => {
+      expect(initialSearchData.dataQuery).toBe('');
     });
 
     it('should have expr as null', () => {
@@ -105,6 +110,32 @@ describe('Search Constants', () => {
       });
 
       await expect(validator(undefined, undefined)).resolves.toBeUndefined();
+    });
+
+    it('should resolve when dataQuery has content', async () => {
+      (mockForm.getFieldsValue as jest.Mock).mockReturnValue({
+        expr: null,
+        tags: [],
+        labels: [],
+        embeddings: null,
+        dataQuery: '"new york" eng*',
+      });
+
+      await expect(validator(undefined, undefined)).resolves.toBeUndefined();
+    });
+
+    it('should reject when dataQuery is only whitespace', async () => {
+      (mockForm.getFieldsValue as jest.Mock).mockReturnValue({
+        expr: null,
+        tags: [],
+        labels: [],
+        embeddings: null,
+        dataQuery: '   ',
+      });
+
+      await expect(validator(undefined, undefined)).rejects.toThrow(
+        'At least one field is required.'
+      );
     });
 
     it('should resolve when multiple fields have content', async () => {

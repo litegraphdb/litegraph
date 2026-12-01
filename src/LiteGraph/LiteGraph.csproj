@@ -3,9 +3,9 @@
 	<PropertyGroup>
 		<TargetFrameworks>net8.0;net10.0</TargetFrameworks>
 		<IsAotCompatible>true</IsAotCompatible>
-		<Version>10.2.1</Version>
+		<Version>10.3.0</Version>
 		<Description>LiteGraph is a property graph database with support for graph relationships, tags, labels, metadata, data, and vectors.</Description>
-		<PackageReleaseNotes>v10.2.0: Native AOT and trimming support (IsAotCompatible). Source-generated JSON metadata (LiteGraphJsonContext), Serializer.AddTypeInfoResolver for application types stored in Data, DeserializeJson and ConvertData overloads that take JsonTypeInfo, and GEXF export without XmlSerializer. SyslogLogging 2.4.0. JSON output and storage are unchanged; no breaking changes.</PackageReleaseNotes>
+		<PackageReleaseNotes>v10.3.0: Full-text search over the Data property of graphs, nodes, and edges (SearchRequest.DataQuery, EnumerationRequest.DataQuery, DataQuery parser, new ReadMany/ReadFirst/ReadMostConnected/ReadLeastConnected overloads). SQLite uses an FTS5 index maintained by triggers; PostgreSQL uses schema migration 3 (litegraph_data_tsv function and GIN indexes). Existing databases are indexed automatically on first start. Additive API; no breaking changes.</PackageReleaseNotes>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<Authors>Joel Christner</Authors>
 		<Company>Joel Christner</Company>

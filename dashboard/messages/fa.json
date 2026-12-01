@@ -126,6 +126,8 @@
       "createdUtcDesc": "تاریخ و زمان ایجاد به وقت UTC",
       "score": "امتیاز",
       "scoreDesc": "امتیاز مرتبط بودن از جستجو",
+      "relevance": "ارتباط",
+      "relevanceDesc": "امتیاز ارتباط تمام‌متن (TF-IDF) برای جستجوی متن در داده‌ها",
       "distance": "فاصله",
       "distanceDesc": "فاصله برداری از عبارت جستجو",
       "actions": "عملیات",
@@ -408,6 +410,8 @@
       "createdUtcDesc": "تاریخ و زمان ایجاد به وقت UTC",
       "score": "امتیاز",
       "scoreDesc": "امتیاز مرتبط بودن از جستجو",
+      "relevance": "ارتباط",
+      "relevanceDesc": "امتیاز ارتباط تمام‌متن (TF-IDF) برای جستجوی متن در داده‌ها",
       "distance": "فاصله",
       "distanceDesc": "فاصله برداری از عبارت جستجو",
       "actions": "عملیات",
@@ -560,7 +564,10 @@
     "expression": "عبارت",
     "expressionTooltip": "فیلتر با استفاده از نحو عبارت",
     "example": "مثال:",
-    "atLeastOneRequired": "حداقل یک فیلد الزامی است."
+    "atLeastOneRequired": "حداقل یک فیلد الزامی است.",
+    "dataQuery": "متن در داده‌ها",
+    "dataQueryTooltip": "جستجوی تمام‌متن در ویژگی Data. واژه‌ها با AND ترکیب می‌شوند (alpha beta)؛ گیومه‌های دوتایی یک عبارت را پیدا می‌کنند (\"new york\")؛ یک * در انتها پیشوندی با دست‌کم ۲ نویسه را پیدا می‌کند (eng*)؛ OR با حروف بزرگ هر یک از دو واژه را پیدا می‌کند. به بزرگی و کوچکی حروف حساس نیست؛ کلیدهای JSON، اعداد و مقادیر بولی جستجو نمی‌شوند. به LiteGraph Server 10.3 نیاز دارد.",
+    "dataQueryPlaceholder": "alpha \"new york\" eng*"
   },
   "nodes": {
     "title": "گره‌ها",
@@ -590,6 +597,8 @@
       "createdUtcDesc": "تاریخ و زمان ایجاد به وقت UTC",
       "score": "امتیاز",
       "scoreDesc": "امتیاز مرتبط بودن از جستجو",
+      "relevance": "ارتباط",
+      "relevanceDesc": "امتیاز ارتباط تمام‌متن (TF-IDF) برای جستجوی متن در داده‌ها",
       "distance": "فاصله",
       "distanceDesc": "فاصله برداری از عبارت جستجو",
       "actions": "عملیات",

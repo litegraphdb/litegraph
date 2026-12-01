@@ -431,6 +431,30 @@ namespace Test.Aot
                 await foreach (Node node in client.Node.ReadMany(tenant.GUID, graph.GUID, labels: new List<string> { "Person" }, tags: Tags("team", "graph")).ConfigureAwait(false))
                     tagged.Add(node);
                 Expect(tagged.Count == 1 && tagged[0].GUID == ada.GUID, "label and tag filter");
+
+                List<Node> textMatches = new List<Node>();
+                await foreach (Node node in client.Node.ReadMany(tenant.GUID, graph.GUID, null, null, null, null, "engineer OR designer").ConfigureAwait(false))
+                    textMatches.Add(node);
+                Expect(textMatches.Select(n => n.Name).OrderBy(n => n).SequenceEqual(new[] { "Ada", "Bob", "Carol" }), "data text search: " + String.Join(",", textMatches.Select(n => n.Name)));
+
+                EnumerationResult<Node> textPage = await client.Node.Enumerate(new EnumerationRequest
+                {
+                    TenantGUID = tenant.GUID,
+                    GraphGUID = graph.GUID,
+                    DataQuery = "designer"
+                }).ConfigureAwait(false);
+                Expect(textPage.TotalRecords == 1 && textPage.Objects[0].GUID == bob.GUID, "data text search enumeration");
+                Expect(DataQuery.Parse("\"New York\" eng*").ToString() == "\"new york\" eng*", "data query parser");
+
+                EnumerationResult<Node> ranked = await client.Node.Enumerate(new EnumerationRequest
+                {
+                    TenantGUID = tenant.GUID,
+                    GraphGUID = graph.GUID,
+                    DataQuery = "engineer OR designer",
+                    Ordering = EnumerationOrderEnum.Relevance
+                }).ConfigureAwait(false);
+                Expect(ranked.Objects.Count == 3 && ranked.Objects.All(n => n.TextScore > 0), "relevance ordering scores every match");
+                Expect(ranked.Objects.Zip(ranked.Objects.Skip(1), (a, b) => a.TextScore >= b.TextScore).All(x => x), "relevance ordering is by descending score");
             }).ConfigureAwait(false);
 
             await Check(provider + ": graph query language", async () =>

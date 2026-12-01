@@ -86,6 +86,17 @@
         /// </summary>
         public Expr Expr { get; set; } = null;
 
+        /// <summary>
+        /// Full-text query over the string values in the Data property, or null for no text filter.
+        /// Words are ANDed (alpha beta), double quotes match a phrase ("new york"), a trailing asterisk matches a prefix of
+        /// at least two characters (eng*), and uppercase OR between two terms matches either (alpha OR beta).  Matching is
+        /// case-insensitive, does not fold diacritics, and treats every character that is not a letter or digit as a word
+        /// separator.  JSON keys, numbers, and booleans are not indexed.  Maximum 1024 characters and 32 terms; an invalid
+        /// query returns 400 Bad Request.  Requires LiteGraph Server 10.3 or later (see HealthResponse.DataTextSearch).
+        /// Default: null.
+        /// </summary>
+        public string DataQuery { get; set; } = null;
+
         #endregion
 
         #region Private-Members

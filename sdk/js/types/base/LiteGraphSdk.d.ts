@@ -56,6 +56,13 @@ export default class LiteGraphSdk extends SdkBase {
      * @param {string} searchReq.GraphGUID - Globally unique identifier for the graph (defaults to an empty GUID).
      * @param {string} searchReq.Ordering - Ordering of the search results (default is CreatedDescending).
      * @param {Object} searchReq.Expr - Expression used for the search (default is null).
+     * @param {string} [searchReq.DataQuery] - Full-text query over the Data property (default is null, no text filter).
+     *   Words are ANDed (alpha beta); "double quotes" match a phrase; a trailing * matches a prefix of at least 2 characters (eng*);
+     *   uppercase OR between two terms matches either and binds tighter than AND. Case-insensitive; only JSON string values are
+     *   searched. Maximum 1024 characters / 32 terms; an invalid query returns HTTP 400. Requires LiteGraph Server 10.3 or later.
+     * @param {string} [searchReq.Ordering] - Use 'Relevance' together with a non-empty DataQuery to rank by TF-IDF score
+     *   (highest first, ties by GUID ascending); each returned object then carries TextScore. Relevance without a DataQuery,
+     *   or with more matches than the server ranks (default 10,000), returns HTTP 400. Requires LiteGraph Server 10.3 or later.
      * @param {AbortController} [cancellationToken] - Optional cancellation token for cancelling the request.
      * @returns {Promise<SearchResult>} - The search result.
      */
@@ -63,6 +70,7 @@ export default class LiteGraphSdk extends SdkBase {
         GraphGUID: string;
         Ordering: string;
         Expr: any;
+        DataQuery?: string;
     }, cancellationToken?: AbortController): Promise<SearchResult>;
     /**
      * Read a specific graph.
@@ -474,6 +482,13 @@ export default class LiteGraphSdk extends SdkBase {
      * @param {string} searchReq.GraphGUID - Globally unique identifier for the graph (defaults to an empty GUID).
      * @param {string} searchReq.Ordering - Ordering of the search results (default is CreatedDescending).
      * @param {Object} searchReq.Expr - Expression used for the search (default is null).
+     * @param {string} [searchReq.DataQuery] - Full-text query over the Data property (default is null, no text filter).
+     *   Words are ANDed (alpha beta); "double quotes" match a phrase; a trailing * matches a prefix of at least 2 characters (eng*);
+     *   uppercase OR between two terms matches either and binds tighter than AND. Case-insensitive; only JSON string values are
+     *   searched. Maximum 1024 characters / 32 terms; an invalid query returns HTTP 400. Requires LiteGraph Server 10.3 or later.
+     * @param {string} [searchReq.Ordering] - Use 'Relevance' together with a non-empty DataQuery to rank by TF-IDF score
+     *   (highest first, ties by GUID ascending); each returned object then carries TextScore. Relevance without a DataQuery,
+     *   or with more matches than the server ranks (default 10,000), returns HTTP 400. Requires LiteGraph Server 10.3 or later.
      * @param {string} graphGuid - The GUID of the graph.
      * @param {AbortController} [cancellationToken] - Optional cancellation token for cancelling the request.
      * @returns {Promise<SearchResult>} - The search result.
@@ -482,6 +497,7 @@ export default class LiteGraphSdk extends SdkBase {
         GraphGUID: string;
         Ordering: string;
         Expr: any;
+        DataQuery?: string;
     }, cancellationToken?: AbortController): Promise<SearchResult>;
     /**
      * Read a specific node.
@@ -590,6 +606,13 @@ export default class LiteGraphSdk extends SdkBase {
      * @param {string} searchReq.GraphGUID - Globally unique identifier for the graph (defaults to an empty GUID).
      * @param {string} searchReq.Ordering - Ordering of the search results (default is CreatedDescending).
      * @param {Object} searchReq.Expr - Expression used for the search (default is null).
+     * @param {string} [searchReq.DataQuery] - Full-text query over the Data property (default is null, no text filter).
+     *   Words are ANDed (alpha beta); "double quotes" match a phrase; a trailing * matches a prefix of at least 2 characters (eng*);
+     *   uppercase OR between two terms matches either and binds tighter than AND. Case-insensitive; only JSON string values are
+     *   searched. Maximum 1024 characters / 32 terms; an invalid query returns HTTP 400. Requires LiteGraph Server 10.3 or later.
+     * @param {string} [searchReq.Ordering] - Use 'Relevance' together with a non-empty DataQuery to rank by TF-IDF score
+     *   (highest first, ties by GUID ascending); each returned object then carries TextScore. Relevance without a DataQuery,
+     *   or with more matches than the server ranks (default 10,000), returns HTTP 400. Requires LiteGraph Server 10.3 or later.
      * @param {AbortController} [cancellationToken] - Optional cancellation token for cancelling the request.
      * @returns {Promise<SearchResult>} - The search result.
      */
@@ -597,6 +620,7 @@ export default class LiteGraphSdk extends SdkBase {
         GraphGUID: string;
         Ordering: string;
         Expr: any;
+        DataQuery?: string;
     }, cancellationToken?: AbortController): Promise<SearchResult>;
     /**
      * Read an edge.
@@ -1306,7 +1330,8 @@ export default class LiteGraphSdk extends SdkBase {
     /**
      * Liveness check (GET /v1.0/health/live). Needs no authentication.
      * @param {AbortController} [cancellationToken] - Optional cancellation token.
-     * @returns {Promise<Object|null>} Health body ({ Status, StorageProvider, VectorIndexProvider, NodeId, ClusterName, Version, StartedUtc, Utc }).
+     * @returns {Promise<Object|null>} Health body ({ Status, StorageProvider, VectorIndexProvider, NodeId, ClusterName, Version, StartedUtc, DataTextSearch, Utc }).
+     *   DataTextSearch is true when the server supports DataQuery full-text search (absent on servers older than 10.3).
      *   StorageProvider is Sqlite or Postgresql; VectorIndexProvider is HnswLite or pgvector.
      */
     healthLive(cancellationToken?: AbortController): Promise<any | null>;
@@ -1315,7 +1340,8 @@ export default class LiteGraphSdk extends SdkBase {
      * so a node that is not ready reports why; Status is Healthy, Degraded, or Unavailable.
      * @param {AbortController} [cancellationToken] - Optional cancellation token.
      * @returns {Promise<Object|null>} Health body ({ Status, StorageProvider, VectorIndexProvider, NodeId, ClusterName, Version, StartedUtc,
-     *   Checks: { Database, Clutch, Redis, Draining }, Utc }). Clutch and Redis are null on a single node.
+     *   DataTextSearch, Checks: { Database, Clutch, Redis, Draining }, Utc }). Clutch and Redis are null on a single node.
+     *   DataTextSearch is true when the server supports DataQuery full-text search (absent on servers older than 10.3).
      */
     healthReady(cancellationToken?: AbortController): Promise<any | null>;
     /**

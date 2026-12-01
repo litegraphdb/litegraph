@@ -13,6 +13,7 @@ export default class Node {
      * @param {string[]} node.Labels - Array of labels associated with the node.
      * @param {Object} node.Tags - Key-value pairs of tags.
      * @param {[]} node.Vectors - Array of vector embeddings.
+     * @param {number|null} [node.TextScore] - TextScore - DataQuery TF-IDF relevance score; set only on results of a request with Ordering 'Relevance' (default is null).
      */
     constructor(node?: {
         GUID: string;
@@ -24,6 +25,7 @@ export default class Node {
         Labels: string[];
         Tags: any;
         Vectors: [];
+        TextScore?: number | null;
     });
     GUID: string;
     GraphGUID: string;
@@ -34,4 +36,5 @@ export default class Node {
     labels: string[];
     tags: any;
     vectors: [];
+    TextScore: number | null;
 }

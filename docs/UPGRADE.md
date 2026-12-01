@@ -1,5 +1,25 @@
 # LiteGraph Upgrade Guide
 
+## Upgrading From v10.2 To v10.3 (In-Place)
+
+v10.3 adds full-text search over `Data` with TF-IDF relevance ranking ([SEARCH.md](SEARCH.md)). The API change is additive: one optional `DataQuery` request property, a new `Relevance` ordering, a nullable `TextScore` on returned graphs, nodes, and edges (present only on relevance-ordered results), new library overloads, and an optional `dataQuery` MCP argument. Existing requests, responses, and settings are unchanged. Deploy the new binaries or bump the image tags to `v10.3.0`.
+
+On the first start, each provider builds its text index from existing data, once:
+
+- **SQLite**: creates `graphs_ftsmap`/`graphs_fts`, `nodes_ftsmap`/`nodes_fts`, `edges_ftsmap`/`edges_fts` and their triggers, and fills them in one transaction per table. The server logs `created data text index for <table> (<n> existing rows indexed in <ms>ms)`. Startup waits for it; see [PERF_SCALE_TESTING.md](../PERF_SCALE_TESTING.md#data-text-search-v103) for measured rates. The database file grows by the size of the index.
+- **PostgreSQL**: runs schema migration 3 under the `schema` lock: creates `<schema>.litegraph_data_tsv(text)` and builds `idx_graphs_data_tsv`, `idx_nodes_data_tsv`, and `idx_edges_data_tsv` with `CREATE INDEX CONCURRENTLY`, so reads and writes continue during the build. The build has no command timeout. If it is interrupted, the next start drops the invalid index and builds it again. The role LiteGraph connects with needs permission to create functions and indexes in its schema, which it already has if it created the tables.
+
+**Clusters.** Until every node runs 10.3, a request with `DataQuery` that reaches a 10.2 node is answered without the text filter, because 10.2 ignores the unknown property. Finish the rolling upgrade before clients send `DataQuery`, and check that each node reports `"DataTextSearch": true` in `GET /v1.0/health/ready`. The first node to start builds the indexes while the others wait for the `schema` lock (up to `SchemaLockTimeoutMs`, 10 minutes by default); on very large tables, start one node first or raise the timeout.
+
+**Rolling back to 10.2** needs no restore. 10.2 ignores the new tables, function, and indexes. On SQLite the triggers keep running, so the index stays correct if you upgrade again. To remove the objects anyway:
+
+- SQLite: `DROP TRIGGER <table>_fts_insert; DROP TRIGGER <table>_fts_update; DROP TRIGGER <table>_fts_delete; DROP TABLE <table>_fts; DROP TABLE <table>_ftsmap;` for `graphs`, `nodes`, and `edges`.
+- PostgreSQL: `DROP INDEX <schema>.idx_graphs_data_tsv, <schema>.idx_nodes_data_tsv, <schema>.idx_edges_data_tsv; DROP FUNCTION <schema>.litegraph_data_tsv(text); DELETE FROM <schema>.schemamigrations WHERE version = 3;`
+
+Code that implements LiteGraph's repository or client interfaces (`INodeMethods` and so on) keeps compiling: the new `dataQuery` overloads and the repository methods `CountDataTextMatches` and `ReadDataTextMatches` have default implementations. Code that switches over `EnumerationOrderEnum` should handle (or reject) the new `Relevance` value.
+
+---
+
 ## Upgrading From v10.1 To v10.2 (In-Place)
 
 v10.2 makes all of LiteGraph available as Native AOT (see [Native AOT](AOT.md)). Storage, settings files, JSON output, REST and MCP behavior, and the public API are unchanged, so this is a routine in-place upgrade on SQLite and PostgreSQL: deploy the new binaries or bump the Docker image tags to `v10.2.0`. No migration runs, and rolling back to 10.1 is a matter of restoring the previous binaries.

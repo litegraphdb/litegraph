@@ -13,3 +13,6 @@ class EnumerationOrder_Enum(str, Enum):
     GuidDescending = "GuidDescending"
     CostAscending = "CostAscending"
     CostDescending = "CostDescending"
+    MostConnected = "MostConnected"
+    LeastConnected = "LeastConnected"
+    Relevance = "Relevance"  # Requires a non-empty DataQuery (LiteGraph Server 10.3+); ranks by TF-IDF score

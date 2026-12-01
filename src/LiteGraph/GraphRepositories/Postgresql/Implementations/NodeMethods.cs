@@ -129,7 +129,7 @@
         }
 
         /// <inheritdoc />
-        public async IAsyncEnumerable<Node> ReadMany(
+        public IAsyncEnumerable<Node> ReadMany(
             Guid tenantGuid,
             Guid graphGuid,
             string name = null,
@@ -138,8 +138,25 @@
             Expr nodeFilter = null,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
             int skip = 0,
+            CancellationToken token = default)
+        {
+            return ReadMany(tenantGuid, graphGuid, name, labels, tags, nodeFilter, (string)null, order, skip, token);
+        }
+
+        /// <inheritdoc />
+        public async IAsyncEnumerable<Node> ReadMany(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr nodeFilter,
+            string dataQuery,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            int skip = 0,
             [EnumeratorCancellation] CancellationToken token = default)
         {
+            DataQuery parsedDataQuery = _Repo.ParseDataQuery(dataQuery, order);
             if (skip < 0) throw new ArgumentOutOfRangeException(nameof(skip));
 
             while (true)
@@ -154,7 +171,7 @@
                     nodeFilter,
                     _Repo.SelectBatchSize,
                     skip,
-                    order), false, token).ConfigureAwait(false);
+                    order, dataQuery: parsedDataQuery), false, token).ConfigureAwait(false);
 
                 if (result == null || result.Rows.Count < 1) break;
 
@@ -171,7 +188,7 @@
         }
 
         /// <inheritdoc />
-        public async Task<Node> ReadFirst(
+        public Task<Node> ReadFirst(
             Guid tenantGuid,
             Guid graphGuid,
             string name = null,
@@ -181,6 +198,22 @@
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
             CancellationToken token = default)
         {
+            return ReadFirst(tenantGuid, graphGuid, name, labels, tags, nodeFilter, (string)null, order, token);
+        }
+
+        /// <inheritdoc />
+        public async Task<Node> ReadFirst(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr nodeFilter,
+            string dataQuery,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            CancellationToken token = default)
+        {
+            DataQuery parsedDataQuery = _Repo.ParseDataQuery(dataQuery, order);
             token.ThrowIfCancellationRequested();
             DataTable result = await _Repo.ExecuteQueryAsync(NodeQueries.SelectMany(
                 tenantGuid,
@@ -191,7 +224,7 @@
                 nodeFilter,
                 1,
                 0,
-                order), false, token).ConfigureAwait(false);
+                order, dataQuery: parsedDataQuery), false, token).ConfigureAwait(false);
 
             if (result == null || result.Rows.Count < 1) return null;
 
@@ -204,21 +237,36 @@
         }
 
         /// <inheritdoc />
-        public async IAsyncEnumerable<Node> ReadMostConnected(
+        public IAsyncEnumerable<Node> ReadMostConnected(
             Guid tenantGuid,
             Guid graphGuid,
             List<string> labels = null,
             NameValueCollection tags = null,
             Expr nodeFilter = null,
             int skip = 0,
+            CancellationToken token = default)
+        {
+            return ReadMostConnected(tenantGuid, graphGuid, labels, tags, nodeFilter, (string)null, skip, token);
+        }
+
+        /// <inheritdoc />
+        public async IAsyncEnumerable<Node> ReadMostConnected(
+            Guid tenantGuid,
+            Guid graphGuid,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr nodeFilter,
+            string dataQuery,
+            int skip = 0,
             [EnumeratorCancellation] CancellationToken token = default)
         {
+            DataQuery parsedDataQuery = _Repo.ParseDataQuery(dataQuery);
             if (skip < 0) throw new ArgumentOutOfRangeException(nameof(skip));
 
             while (true)
             {
                 token.ThrowIfCancellationRequested();
-                DataTable result = await _Repo.ExecuteQueryAsync(NodeQueries.SelectMostConnected(tenantGuid, graphGuid, labels, tags, nodeFilter, _Repo.SelectBatchSize, skip), false, token).ConfigureAwait(false);
+                DataTable result = await _Repo.ExecuteQueryAsync(NodeQueries.SelectMostConnected(tenantGuid, graphGuid, labels, tags, nodeFilter, _Repo.SelectBatchSize, skip, dataQuery: parsedDataQuery), false, token).ConfigureAwait(false);
                 if (result == null || result.Rows.Count < 1) break;
 
                 for (int i = 0; i < result.Rows.Count; i++)
@@ -234,21 +282,36 @@
         }
 
         /// <inheritdoc />
-        public async IAsyncEnumerable<Node> ReadLeastConnected(
+        public IAsyncEnumerable<Node> ReadLeastConnected(
             Guid tenantGuid,
             Guid graphGuid,
             List<string> labels = null,
             NameValueCollection tags = null,
             Expr nodeFilter = null,
             int skip = 0,
+            CancellationToken token = default)
+        {
+            return ReadLeastConnected(tenantGuid, graphGuid, labels, tags, nodeFilter, (string)null, skip, token);
+        }
+
+        /// <inheritdoc />
+        public async IAsyncEnumerable<Node> ReadLeastConnected(
+            Guid tenantGuid,
+            Guid graphGuid,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr nodeFilter,
+            string dataQuery,
+            int skip = 0,
             [EnumeratorCancellation] CancellationToken token = default)
         {
+            DataQuery parsedDataQuery = _Repo.ParseDataQuery(dataQuery);
             if (skip < 0) throw new ArgumentOutOfRangeException(nameof(skip));
 
             while (true)
             {
                 token.ThrowIfCancellationRequested();
-                DataTable result = await _Repo.ExecuteQueryAsync(NodeQueries.SelectLeastConnected(tenantGuid, graphGuid, labels, tags, nodeFilter, _Repo.SelectBatchSize, skip), false, token).ConfigureAwait(false);
+                DataTable result = await _Repo.ExecuteQueryAsync(NodeQueries.SelectLeastConnected(tenantGuid, graphGuid, labels, tags, nodeFilter, _Repo.SelectBatchSize, skip, dataQuery: parsedDataQuery), false, token).ConfigureAwait(false);
                 if (result == null || result.Rows.Count < 1) break;
 
                 for (int i = 0; i < result.Rows.Count; i++)
@@ -293,10 +356,61 @@
         }
 
         /// <inheritdoc />
+        public async Task<long> CountDataTextMatches(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string dataQuery,
+            CancellationToken token = default)
+        {
+            DataQuery parsed = _Repo.ParseDataQuery(dataQuery);
+            if (parsed == null) throw new ArgumentException("A DataQuery is required.", nameof(dataQuery));
+            return await GetRecordCount(tenantGuid, graphGuid, null, null, null, EnumerationOrderEnum.CreatedDescending, null, parsed, token).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc />
+        public async IAsyncEnumerable<Node> ReadDataTextMatches(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr nodeFilter,
+            string dataQuery,
+            int maxResults,
+            [EnumeratorCancellation] CancellationToken token = default)
+        {
+            DataQuery parsed = _Repo.ParseDataQuery(dataQuery);
+            if (parsed == null) throw new ArgumentException("A DataQuery is required.", nameof(dataQuery));
+            if (maxResults < 1) throw new ArgumentOutOfRangeException(nameof(maxResults));
+            token.ThrowIfCancellationRequested();
+
+            // One statement with LIMIT instead of OFFSET paging: ranking reads every match, and paging would re-run the text
+            // match once per batch.
+            DataTable result = await _Repo.ExecuteQueryAsync(NodeQueries.SelectMany(
+                tenantGuid, graphGuid,
+                name,
+                labels,
+                tags,
+                nodeFilter,
+                maxResults,
+                0,
+                EnumerationOrderEnum.GuidAscending,
+                dataQuery: parsed), false, token).ConfigureAwait(false);
+
+            if (result == null || result.Rows.Count < 1) yield break;
+            for (int i = 0; i < result.Rows.Count; i++)
+            {
+                token.ThrowIfCancellationRequested();
+                yield return Converters.NodeFromDataRow(result.Rows[i]);
+            }
+        }
+
+        /// <inheritdoc />
         public async Task<EnumerationResult<Node>> Enumerate(EnumerationRequest query, CancellationToken token = default)
         {
             if (query == null) throw new ArgumentNullException(nameof(query));
             token.ThrowIfCancellationRequested();
+            DataQuery parsedDataQuery = _Repo.ParseDataQuery(query.DataQuery, query.Ordering);
 
             Node marker = null;
 
@@ -312,7 +426,7 @@
             };
 
             ret.Timestamp.Start = DateTime.UtcNow;
-            ret.TotalRecords = await GetRecordCount(query.TenantGUID, query.GraphGUID, query.Labels, query.Tags, query.Expr, query.Ordering, null, token).ConfigureAwait(false);
+            ret.TotalRecords = await GetRecordCount(query.TenantGUID, query.GraphGUID, query.Labels, query.Tags, query.Expr, query.Ordering, null, parsedDataQuery, token).ConfigureAwait(false);
 
             if (ret.TotalRecords < 1)
             {
@@ -333,7 +447,7 @@
                     query.MaxResults,
                     query.Skip,
                     query.Ordering,
-                    marker), false, token).ConfigureAwait(false);
+                    marker, dataQuery: parsedDataQuery), false, token).ConfigureAwait(false);
 
                 if (result == null || result.Rows.Count < 1)
                 {
@@ -349,7 +463,7 @@
 
                     Node lastItem = ret.Objects.Last();
 
-                    ret.RecordsRemaining = await GetRecordCount(query.TenantGUID, query.GraphGUID, query.Labels, query.Tags, query.Expr, query.Ordering, lastItem.GUID, token).ConfigureAwait(false);
+                    ret.RecordsRemaining = await GetRecordCount(query.TenantGUID, query.GraphGUID, query.Labels, query.Tags, query.Expr, query.Ordering, lastItem.GUID, parsedDataQuery, token).ConfigureAwait(false);
 
                     if (ret.RecordsRemaining > 0)
                     {
@@ -370,7 +484,7 @@
         }
 
         /// <inheritdoc />
-        public async Task<int> GetRecordCount(
+        public Task<int> GetRecordCount(
             Guid? tenantGuid,
             Guid? graphGuid,
             List<string> labels = null,
@@ -380,36 +494,9 @@
             Guid? markerGuid = null,
             CancellationToken token = default)
         {
-            token.ThrowIfCancellationRequested();
-            Node marker = null;
-            if (tenantGuid != null && graphGuid != null && markerGuid != null)
-            {
-                marker = await ReadByGuid(tenantGuid.Value, markerGuid.Value, token).ConfigureAwait(false);
-                if (marker == null) throw new KeyNotFoundException("The object associated with the supplied marker GUID " + markerGuid.Value + " could not be found.");
-            }
-
-            string query = NodeQueries.GetRecordCount(
-                tenantGuid,
-                graphGuid,
-                labels,
-                tags,
-                filter,
-                order,
-                marker);
-
-            DataTable result = await _Repo.ExecuteQueryAsync(query, false, token).ConfigureAwait(false);
-
-            if (result != null && result.Rows != null && result.Rows.Count > 0)
-            {
-                if (result.Columns.Contains("record_count"))
-                {
-                    int ret = Convert.ToInt32(result.Rows[0]["record_count"]);
-                    return ret;
-                }
-            }
-
-            return 0;
+            return GetRecordCount(tenantGuid, graphGuid, labels, tags, filter, order, markerGuid, (DataQuery)null, token);
         }
+
 
         /// <inheritdoc />
         public async Task<Node> Update(Node node, CancellationToken token = default)
@@ -662,6 +749,48 @@
         #endregion
 
         #region Private-Methods
+
+        private async Task<int> GetRecordCount(
+            Guid? tenantGuid,
+            Guid? graphGuid,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr filter,
+            EnumerationOrderEnum order,
+            Guid? markerGuid,
+            DataQuery dataQuery,
+            CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            Node marker = null;
+            if (tenantGuid != null && graphGuid != null && markerGuid != null)
+            {
+                marker = await ReadByGuid(tenantGuid.Value, markerGuid.Value, token).ConfigureAwait(false);
+                if (marker == null) throw new KeyNotFoundException("The object associated with the supplied marker GUID " + markerGuid.Value + " could not be found.");
+            }
+
+            string query = NodeQueries.GetRecordCount(
+                tenantGuid,
+                graphGuid,
+                labels,
+                tags,
+                filter,
+                order,
+                marker, dataQuery: dataQuery);
+
+            DataTable result = await _Repo.ExecuteQueryAsync(query, false, token).ConfigureAwait(false);
+
+            if (result != null && result.Rows != null && result.Rows.Count > 0)
+            {
+                if (result.Columns.Contains("record_count"))
+                {
+                    int ret = Convert.ToInt32(result.Rows[0]["record_count"]);
+                    return ret;
+                }
+            }
+
+            return 0;
+        }
 
         private async IAsyncEnumerable<RouteDetail> GetRoutesDfs(
            Guid tenantGuid,

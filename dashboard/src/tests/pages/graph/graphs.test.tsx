@@ -43,6 +43,7 @@ describe('GraphPage', () => {
       tags: [{ key: 'priority', value: 'high' }],
       labels: ['important', 'urgent'],
       embeddings: { vector: [1, 2, 3, 4] },
+      dataQuery: '"new york" eng*',
     };
 
     const menuItem: MenuItemProps = {
@@ -56,6 +57,7 @@ describe('GraphPage', () => {
 
     expect(searchData.expr.field).toBe('name');
     expect(searchData.tags).toHaveLength(1);
+    expect(searchData.dataQuery).toBe('"new york" eng*');
     expect(menuItem.key).toBe('test-menu-item');
     expect(menuItem.label).toBe('Test Menu Item');
   });
@@ -298,6 +300,78 @@ describe('GraphPage', () => {
     expect(rows.length).toBeGreaterThan(1); // Header + at least one data row
 
     expect(container).toMatchSnapshot('after name column sort');
+  }, 8000);
+
+  // The litegraphdb SDK is a global jest mock (jest.setup.js); these tests swap the
+  // Graph.enumerateAndSearch implementation and put the default one back afterwards.
+  const withGraphEnumerate = async (
+    impl: (request: any, defaultImpl: (...args: any[]) => any) => any,
+    run: (enumerateMock: jest.Mock) => Promise<void>
+  ) => {
+    const enumerateMock = sdk.Graph.enumerateAndSearch as unknown as jest.Mock;
+    const defaultImpl = enumerateMock.getMockImplementation() as (...args: any[]) => any;
+    enumerateMock.mockImplementation((request: any) => impl(request, defaultImpl));
+    try {
+      await run(enumerateMock);
+    } finally {
+      enumerateMock.mockImplementation(defaultImpl);
+    }
+  };
+
+  const searchByText = async (text: string) => {
+    fireEvent.click(await screen.findByRole('img', { name: 'search' }));
+    const input = await screen.findByTestId('search-data-query-input');
+    fireEvent.change(input, { target: { value: text } });
+    const searchButtons = screen.getAllByRole('button', { name: /^search$/i });
+    fireEvent.click(searchButtons[searchButtons.length - 1]);
+  };
+
+  it('sends DataQuery with Relevance ordering and shows the applied filter chip', async () => {
+    renderWithRedux(<GraphPage />, initialState, true);
+    await screen.findByText(/Total records/);
+
+    await searchByText('"new york" OR eng*');
+
+    await waitFor(() => {
+      expect(sdk.Graph.enumerateAndSearch).toHaveBeenCalledWith(
+        expect.objectContaining({ DataQuery: '"new york" OR eng*', Ordering: 'Relevance' })
+      );
+    });
+    expect(await screen.findByText('Text in data:')).toBeInTheDocument();
+    expect(screen.getByText('"new york" OR eng*')).toBeInTheDocument();
+    expect(screen.getByText('(by relevance)')).toBeInTheDocument();
+  }, 8000);
+
+  it('shows the server message for an invalid DataQuery and recovers on retry', async () => {
+    const serverMessage = 'Invalid DataQuery: unterminated quoted phrase.';
+    await withGraphEnumerate(
+      (request, defaultImpl) =>
+        request?.DataQuery
+          ? Promise.reject({ Error: 'BadRequest', StatusCode: 400, Description: serverMessage })
+          : defaultImpl(request),
+      async (enumerateMock) => {
+        renderWithRedux(<GraphPage />, initialState, true);
+        await screen.findByText(/Total records/);
+
+        await searchByText('"new york');
+
+        expect(await screen.findByText(serverMessage)).toBeInTheDocument();
+        const countTextRequests = () =>
+          enumerateMock.mock.calls.filter(([request]) => request?.DataQuery).length;
+        const textRequestsBeforeRetry = countTextRequests();
+
+        fireEvent.click(screen.getByText('Retry'));
+
+        await waitFor(() => {
+          expect(screen.queryByText(serverMessage)).not.toBeInTheDocument();
+          expect(screen.getByText(/Total records/)).toBeInTheDocument();
+        });
+        expect(screen.getByRole('img', { name: 'search' })).toBeInTheDocument();
+        expect(screen.queryByText('Text in data:')).not.toBeInTheDocument();
+        // Retry cleared the filter instead of re-sending the rejected query.
+        expect(countTextRequests()).toBe(textRequestsBeforeRetry);
+      }
+    );
   }, 8000);
 
   it('renders fallback on API failure', async () => {

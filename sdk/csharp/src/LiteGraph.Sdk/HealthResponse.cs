@@ -40,6 +40,12 @@ namespace LiteGraph.Sdk
         public string VectorIndexProvider { get; set; } = null;
 
         /// <summary>
+        /// True when the server can evaluate DataQuery (full-text search over Data) on search and enumerate requests.
+        /// Null when the server predates LiteGraph 10.3 and ignores DataQuery.
+        /// </summary>
+        public bool? DataTextSearch { get; set; } = null;
+
+        /// <summary>
         /// UTC timestamp at which the server process started.
         /// </summary>
         public DateTime StartedUtc { get; set; } = DateTime.UtcNow;

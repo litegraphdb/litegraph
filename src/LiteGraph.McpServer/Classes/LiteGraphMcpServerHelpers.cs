@@ -29,6 +29,24 @@ namespace LiteGraph.McpServer.Classes
         }
 
         /// <summary>
+        /// Resolves the optional dataQuery tool argument (full-text search over Data) for search, read-first, and enumerate tools.
+        /// A non-empty dataQuery argument overrides the DataQuery value inside the serialized request.
+        /// </summary>
+        /// <param name="args">Tool arguments; may be null.</param>
+        /// <param name="current">DataQuery value from the deserialized request; may be null.</param>
+        /// <returns>The DataQuery to send, or null for no text filter.</returns>
+        /// <exception cref="ArgumentException">Thrown when dataQuery is present and is not a string.</exception>
+        public static string? ResolveDataQuery(JsonElement? args, string? current)
+        {
+            if (!args.HasValue || args.Value.ValueKind != JsonValueKind.Object) return current;
+            if (!args.Value.TryGetProperty("dataQuery", out JsonElement prop)) return current;
+            if (prop.ValueKind == JsonValueKind.Null) return current;
+            if (prop.ValueKind != JsonValueKind.String) throw new ArgumentException("dataQuery must be a string.");
+            string? value = prop.GetString();
+            return String.IsNullOrWhiteSpace(value) ? current : value;
+        }
+
+        /// <summary>
         /// Gets a GUID from JSON element, throwing if not present.
         /// </summary>
         public static Guid GetGuidRequired(JsonElement element, string propertyName)

@@ -2,6 +2,14 @@
 
 ## Current Version
 
+v10.3.0
+
+- Added search by text in Data (DataQuery): a "Text in data" field in the graph, node, and edge search dialog runs a full-text search over the Data property and appears as an applied-filter chip (requires LiteGraph Server 10.3)
+- Text searches are ranked by relevance (`Ordering: Relevance`, TF-IDF); the graphs, nodes, and edges tables show a Relevance column with the returned `TextScore`, and the chip notes "(by relevance)" (requires LiteGraph Server 10.3)
+- A failed graph search (for example an invalid DataQuery) shows the server's error message, and Retry clears the search filter to reload the list
+
+## Previous Versions
+
 v9.0.0
 
 - Added a Graph Algorithms page (Data section): run degree/closeness/eigenvector centrality, PageRank, weakly/strongly connected components, and label propagation over the selected graph
@@ -9,8 +17,6 @@ v9.0.0
 - Added graph projection export (node-link JSON, edge list, GraphML; None/Meta/Full attribute levels) as a download, for external computation in rustworkx/NetworkX
 - Added import of externally computed per-node results back onto nodes
 - Algorithm API calls are implemented directly in the dashboard (no dependency on a published SDK package)
-
-## Previous Versions
 
 v7.0.0
 

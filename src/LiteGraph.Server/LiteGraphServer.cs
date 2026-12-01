@@ -712,6 +712,7 @@ namespace LiteGraph.Server
 
             _NodeHealth = new NodeHealthService(_LiteGraph, _Cluster, _Logging);
             _NodeHealth.StorageProvider = _Settings.LiteGraph.Database.Type.ToString();
+            _NodeHealth.DataTextSearch = _Repo.SupportsDataTextSearch;
             _SettingsFile = new SettingsFileService(Constants.SettingsFile, _Serializer, _Settings);
             if (_SettingsFile.OverriddenPaths.Count > 0)
                 _Logging.Info(_Header + "settings not taken from the settings file (kept out of settings saves): " + String.Join(", ", _SettingsFile.OverriddenPaths));

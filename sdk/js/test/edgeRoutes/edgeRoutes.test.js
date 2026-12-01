@@ -1,9 +1,12 @@
 import { mockEdgeGuid, mockGraphGuid, edgeData, searchEdgeData, mockEdgeGuids, mockEmptyEdgeGuids, edgeMockApiResponse, edgeMockSearchApiResponse } from './mockData';
-import { api } from '../setupTest'; // Adjust paths as needed
+import { http, HttpResponse } from 'msw';
+import { api, mockEndpoint, mockTenantId } from '../setupTest'; // Adjust paths as needed
 import { handlers } from './handlers';
 import { getServer } from '../server';
 import Edge from '../../src/models/Edge';
+import { EnumerationOrderEnum } from '../../src/enums/EnumerationOrderEnum';
 import SearchResult from '../../src/models/SearchResult';
+import SearchRequest from '../../src/models/SearchRequest';
 
 const server = getServer(handlers);
 
@@ -72,6 +75,58 @@ describe('EdgeRoute Tests', () => {
       };
       const response = await api.searchEdges(mockGraphGuid, searchRequest);
       expect(JSON.stringify(response)).toEqual(JSON.stringify(new SearchResult(searchEdgeData[mockGraphGuid])));
+    });
+
+    test('should send DataQuery in the edge search request body', async () => {
+      let capturedBody = null;
+      server.use(
+        http.post(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/${mockGraphGuid}/edges/search`, async ({ request }) => {
+          capturedBody = await request.json();
+          return HttpResponse.json(searchEdgeData[mockGraphGuid]);
+        })
+      );
+      const searchRequest = new SearchRequest({
+        Ordering: 'CreatedDescending',
+        DataQuery: '"new york" eng* alpha OR beta',
+      });
+      const response = await api.searchEdges(mockGraphGuid, searchRequest);
+      expect(capturedBody.DataQuery).toBe('"new york" eng* alpha OR beta');
+      expect(JSON.stringify(response)).toEqual(JSON.stringify(new SearchResult(searchEdgeData[mockGraphGuid])));
+    });
+
+    test('should send a null DataQuery by default in the edge search request body', async () => {
+      let capturedBody = null;
+      server.use(
+        http.post(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/${mockGraphGuid}/edges/search`, async ({ request }) => {
+          capturedBody = await request.json();
+          return HttpResponse.json(searchEdgeData[mockGraphGuid]);
+        })
+      );
+      await api.searchEdges(mockGraphGuid, new SearchRequest({ Ordering: 'CreatedDescending' }));
+      expect(capturedBody).toHaveProperty('DataQuery', null);
+    });
+
+    test('should send Relevance ordering with DataQuery and parse TextScore for edge search', async () => {
+      let capturedBody = null;
+      const scored = {
+        ...searchEdgeData[mockGraphGuid],
+        Edges: searchEdgeData[mockGraphGuid].Edges.map((obj, i) => ({ ...obj, TextScore: 1.5 - i * 0.25 })),
+      };
+      server.use(
+        http.post(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/${mockGraphGuid}/edges/search`, async ({ request }) => {
+          capturedBody = await request.json();
+          return HttpResponse.json(scored);
+        })
+      );
+      const response = await api.searchEdges(mockGraphGuid, {
+        Ordering: EnumerationOrderEnum.Relevance,
+        DataQuery: 'alpha beta',
+      });
+      expect(capturedBody.Ordering).toBe('Relevance');
+      expect(capturedBody.DataQuery).toBe('alpha beta');
+      const first = new Edge(response.edges[0]);
+      expect(first.TextScore).toBe(1.5);
+      expect(new Edge({}).TextScore).toBeNull();
     });
 
     test('should read a specific edge by GUID', async () => {

@@ -407,6 +407,40 @@ The runs are not a controlled comparison: each run's writes grew the graph (abou
 
 To repeat the measurement, bring up `docker/multi-node`, then run any HTTP load tool from a container on the `litegraph-cluster_default` network against `http://litegraph-1:8701` and `http://litegraph-lb:8701`.
 
+## Data Text Search (v10.3)
+
+Measured with a standalone benchmark against the library on one machine (Apple M5 Max, 18 cores; PostgreSQL 17 with pgvector in a local Docker container). Each run loads 100,000 nodes into one graph with `CreateMany` in batches of 1,000. Each node's `Data` has a name, one of 50 cities, a 12-word bio drawn from a 5,000-word vocabulary, two tags, and a number. Query times are the median of five `Enumerate` calls with `MaxResults` 100, which include the `TotalRecords` and `RecordsRemaining` counts.
+
+| Measurement | SQLite | PostgreSQL |
+|---|---|---|
+| Create rate without the text index (10.2 behavior) | 9,500 nodes/s | 19,900 nodes/s |
+| Create rate with the text index | 8,600 nodes/s (10% slower) | 17,700 nodes/s (12–16% slower) |
+| Indexing an existing database on the first 10.3 start | 1.6 s for 100,000 nodes (about 62,000 nodes/s, blocks startup) | 2.1 s for 100,000 nodes (about 47,000 nodes/s, including `ANALYZE`; writes continue during the build) |
+| Index size | database file grows 26% (74 MB to 93 MB) | GIN index 12 MB next to 67 MB of node table |
+| Query, rare word (100 matches) | 303 ms | 5–6 ms |
+| Query, common word (1,968 matches) | 327 ms | 14 ms |
+| Query, prefix (273 matches) | 310 ms | 6–7 ms |
+| Query, phrase (1 match) | 282 ms | 4–5 ms |
+| Query, `OR` (544 matches) | 315 ms | 6–7 ms |
+| Same enumeration without `DataQuery` | 336 ms | 16–17 ms |
+
+Relevance ordering (`"Ordering": "Relevance"`) on the same 100,000 nodes, median of five `Enumerate` calls with `MaxResults` 100. It reads every match in one query, scores them in .NET, and counts each term's document frequency with one indexed count:
+
+| Matches | SQLite | PostgreSQL |
+|---|---|---|
+| 100 (`needle`) | 181 ms | 6 ms |
+| 273 (a prefix) | 182 ms | 7 ms |
+| 1,968 (`city7`) | 200 ms | 19 ms |
+| 7,905 (four cities ORed) | 340 ms | 68 ms |
+
+Ranking adds little up to the default cap of 10,000 matches; on SQLite most of the time is the collection count it shares with every enumeration at this size. Raising `MaxRelevanceCandidates` far beyond that trades memory and time per request (all matches and their Data are loaded to be scored).
+
+On SQLite the text filter adds nothing measurable: the enumeration's time goes to the record counts it already runs at this graph size, with or without `DataQuery`. The PostgreSQL text queries are faster than the unfiltered enumeration because the GIN index narrows the rows before they are counted.
+
+**PostgreSQL right after a bulk load.** The planner uses the GIN index when its statistics are current. If a large graph is loaded into a table whose statistics were gathered before the load (for example a fresh database followed by an import), the planner can underestimate the graph's size and evaluate `litegraph_data_tsv` row by row instead. That costs about 11 µs per node in the graph, about 1.1 s per 100,000 nodes, until autovacuum analyzes the table, normally within a minute. Two of three benchmark runs hit this window; after `ANALYZE` every query above took under 15 ms. After a large import, run `ANALYZE <schema>.nodes;` (and `edges`, `graphs` if they changed) to avoid it. The function is declared with a high cost so that, when statistics are only partly stale, the planner still prefers the index.
+
+The 10.3 numbers can be reproduced with any program that creates the corpus above and times `Enumerate` with `DataQuery`; the benchmark used for this table drops the text index objects to measure the 10.2 baseline on the same machine.
+
 ## Troubleshooting
 
 Unsupported provider:

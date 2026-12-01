@@ -95,6 +95,7 @@ namespace LiteGraph.GraphRepositories.Postgresql
             ret = TranslateQuotedColumns(ret, placeholderPattern, literals);
             ret = TranslateJsonExtract(ret, placeholderPattern, literals);
             ret = TranslateJsonComparisons(ret);
+            ret = QualifyDataTextFunction(ret, quotedSchema);
 
             return UnmaskStringLiterals(ret, placeholderPattern, literals);
         }
@@ -288,6 +289,13 @@ namespace LiteGraph.GraphRepositories.Postgresql
                         .Select(p => p.Replace("\"", "\"\"").Replace("'", "''"));
                     return "(" + target + "::jsonb #>> '{" + String.Join(",", parts) + "}')";
                 });
+        }
+
+        private static string QualifyDataTextFunction(string sql, string quotedSchema)
+        {
+            // Data text search calls the schema's litegraph_data_tsv function (created by migration 3).  The call must be
+            // schema-qualified so it resolves regardless of search_path and matches the GIN index expression.
+            return Regex.Replace(sql, @"(?<![\w.""])litegraph_data_tsv\(", quotedSchema + ".litegraph_data_tsv(");
         }
 
         private static string TranslateJsonComparisons(string sql)

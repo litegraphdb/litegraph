@@ -176,6 +176,34 @@ namespace LiteGraph.GraphRepositories.Sqlite
         public override IChatFeedbackMethods ChatFeedback { get; }
 
         /// <summary>
+        /// True when the database has the FTS5 data text index (created at initialization), so
+        /// <see cref="SearchRequest.DataQuery"/> and <see cref="EnumerationRequest.DataQuery"/> can be evaluated.
+        /// False only when the SQLite library in use lacks FTS5.  Detected once per repository instance and cached.
+        /// </summary>
+        public override bool SupportsDataTextSearch
+        {
+            get
+            {
+                int cached = Volatile.Read(ref _DataTextSearchState);
+                if (cached != 0) return cached > 0;
+
+                bool available;
+                try
+                {
+                    DataTable result = ExecuteQuery(SetupQueries.DataTextTableExists("nodes"));
+                    available = result != null && result.Rows.Count > 0;
+                }
+                catch (SqliteException)
+                {
+                    available = false;
+                }
+
+                if (available) Interlocked.Exchange(ref _DataTextSearchState, 1);
+                return available;
+            }
+        }
+
+        /// <summary>
         /// Chat settings methods.
         /// </summary>
         public override IChatSettingsMethods ChatSettings { get; }
@@ -242,6 +270,8 @@ namespace LiteGraph.GraphRepositories.Sqlite
         private bool _OwnsVectorIndexManager = true;
         private int _BeginTransactionMaxAttempts = 3;
         private int _BeginTransactionRetryDelayMs = 25;
+
+        private int _DataTextSearchState = 0;
 
         private int _SelectBatchSize = 100;
         private int _MaxStatementLength = 1000000000; // https://www.sqlite.org/limits.html
@@ -354,6 +384,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
             EnsureGraphVectorIndexConsistencyColumns();
             EnsureBuiltInAuthorizationRoles();
             EnsureRequestHistoryCorrelationColumns();
+            EnsureDataTextIndex();
         }
 
         /// <summary>
@@ -1534,6 +1565,42 @@ namespace LiteGraph.GraphRepositories.Sqlite
             public Graph Graph { get; }
             public string DirtyReason { get; }
             public Func<IVectorIndex, Task> Mutation { get; }
+        }
+
+        private void EnsureDataTextIndex()
+        {
+            foreach (string table in SetupQueries.DataTextTables)
+            {
+                DataTable existing = ExecuteQuery(SetupQueries.DataTextTableExists(table));
+                bool created = existing == null || existing.Rows.Count < 1;
+
+                if (!created)
+                {
+                    // Re-create any missing trigger (statements are IF NOT EXISTS); the index itself is already populated.
+                    ExecuteQuery(SetupQueries.CreateDataTextIndex(table));
+                    continue;
+                }
+
+                Stopwatch stopwatch = Stopwatch.StartNew();
+
+                try
+                {
+                    ExecuteQuery(SetupQueries.CreateDataTextIndex(table) + SetupQueries.BackfillDataTextIndex(table), true);
+                }
+                catch (SqliteException e) when (e.Message.IndexOf("fts5", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    Interlocked.Exchange(ref _DataTextSearchState, -1);
+                    Logging.Log(SeverityEnum.Warn, "data text search is unavailable: the SQLite library in use does not include FTS5 (" + e.Message + "); DataQuery requests will be rejected");
+                    return;
+                }
+
+                stopwatch.Stop();
+                DataTable count = ExecuteQuery("SELECT COUNT(*) AS record_count FROM " + table + "_ftsmap;");
+                string rows = (count != null && count.Rows.Count > 0) ? count.Rows[0]["record_count"].ToString() : "0";
+                Logging.Log(SeverityEnum.Info, "created data text index for " + table + " (" + rows + " existing rows indexed in " + stopwatch.ElapsedMilliseconds + "ms)");
+            }
+
+            Interlocked.Exchange(ref _DataTextSearchState, 1);
         }
 
         private void EnsureCredentialScopeColumns()

@@ -193,6 +193,7 @@ class Admin:
         """Liveness check (GET /v1.0/health/live). Returns the health body.
 
         The body includes StorageProvider (Sqlite or Postgresql) and VectorIndexProvider (HnswLite or pgvector).
+        DataTextSearch is True when the server supports DataQuery full-text search (absent on servers older than 10.3).
         """
         client = get_client()
         return client.request("GET", "v1.0/health/live", accepted_status_codes=[503])
@@ -204,6 +205,7 @@ class Admin:
         Returns the health body for both 200 and 503, so a node that is not ready reports why. Status is Healthy,
         Degraded, or Unavailable. A 503 is returned, not retried. Checks holds Database, Clutch, Redis, and Draining;
         Clutch and Redis are None on a single node.
+        DataTextSearch is True when the server supports DataQuery full-text search (absent on servers older than 10.3).
         """
         client = get_client()
         return client.request("GET", "v1.0/health/ready", accepted_status_codes=[503])

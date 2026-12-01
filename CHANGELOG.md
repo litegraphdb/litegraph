@@ -2,6 +2,54 @@
 
 ## Current Version
 
+v10.3.0
+
+v10.3 adds full-text search over the `Data` property of graphs, nodes, and edges. It is an additive release: one optional request property (`DataQuery`), new library overloads, and an optional MCP argument; existing requests, JSON output, and settings are unchanged. SQLite and PostgreSQL deployments upgrade in place and index existing data automatically on first start. See [docs/SEARCH.md](docs/SEARCH.md) and [UPGRADE.md](docs/UPGRADE.md#upgrading-from-v102-to-v103-in-place).
+
+### Full-text search over Data
+
+- **`DataQuery`** on `SearchRequest` and `EnumerationRequest` filters graphs, nodes, and edges by the words in the string values of their `Data` JSON, ANDed with the name, label, tag, and expression filters. Syntax: words are ANDed, `"double quotes"` match a phrase, a trailing `*` matches a prefix (at least two characters), and uppercase `OR` between two terms matches either (binding tighter than AND). Matching is case-insensitive, keeps diacritics, and treats every character that is not a letter or digit as a separator. Keys, numbers, and booleans are not indexed. Limits: 1024 characters, 32 terms, 16 words per phrase; an invalid query fails with `ArgumentException` (400 over REST).
+- **TF-IDF relevance ranking**: the new `EnumerationOrderEnum.Relevance` ordering ranks `DataQuery` matches by Lucene's classic TF-IDF (`score = (1/sqrt(L)) * sum of sqrt(tf) * idf^2`, `idf = 1 + ln((N+1)/(df+1))`, with N and df counted per graph, or per tenant for graphs) and sets the new nullable `TextScore` on each returned graph, node, and edge. Scores are computed in .NET (`LiteGraph.Helpers.DataTextScorer`, public), so they are identical on SQLite and PostgreSQL; ties break by GUID. `LiteGraphClient.MaxRelevanceCandidates` (default 10,000) caps how many matches one request ranks. Relevance without a `DataQuery`, or on other object types, is rejected with 400.
+- Ordering, skip, continuation tokens, `TotalRecords`, and `RecordsRemaining` apply to the matching objects; `MostConnected` and `LeastConnected` orders rank only matching nodes.
+- **Same results on both providers**: the query is parsed in C# (`DataQuery.Parse`) and emitted as FTS5 or tsquery syntax, and both providers index the same words. A parity suite compares hundreds of queries across SQLite and PostgreSQL.
+- **SQLite**: per table, a map table with a stable integer id (`<table>_ftsmap`) and a contentless FTS5 table (`<table>_fts`, `unicode61 remove_diacritics 0`), kept in sync by `AFTER INSERT`/`UPDATE OF data`/`DELETE` triggers that also cover other writers and downgrades. Created and back-filled once at startup. If the SQLite library lacks FTS5, search reports unsupported and everything else works.
+- **PostgreSQL**: schema migration 3 creates `<schema>.litegraph_data_tsv(text)` (string values, Unicode-aware collation so results do not depend on `LC_CTYPE`) and GIN expression indexes `idx_<table>_data_tsv`, built with `CREATE INDEX CONCURRENTLY` and no command timeout; an interrupted build is repaired on the next start.
+- `DataQuery` sent where it does not apply (enumerating tenants, users, credentials, labels, tags, vectors, backups, or chat objects, and reading a node's edges) is rejected with 400 instead of being ignored.
+
+### Library and C# SDK
+
+- New public `DataQuery`, `DataQueryClause`, and `DataQueryTerm` (parser, canonical form, `SplitWords`).
+- New: `EnumerationOrderEnum.Relevance`, `TextScore` on `Graph`, `Node`, and `Edge`, `LiteGraphClient.MaxRelevanceCandidates`, `DataTextScorer`, and repository `CountDataTextMatches` and `ReadDataTextMatches` (default interface implementations provided).
+- New overloads with a `dataQuery` parameter: `Graph/Node/Edge.ReadMany` and `ReadFirst`, `Node.ReadMostConnected` and `ReadLeastConnected`, on both the client and repository interfaces. The interface overloads have default implementations, so existing implementations keep compiling. Existing signatures are unchanged.
+- `GraphRepositoryBase.SupportsDataTextSearch`.
+- C# SDK: `SearchRequest.DataQuery`, `EnumerationRequest.DataQuery`, `HealthResponse.DataTextSearch`, `TextScore` on `Graph`, `Node`, and `Edge`, and `EnumerationOrderEnum.Relevance`, `MostConnected`, and `LeastConnected` (the last two were missing, so those orderings failed through the SDK and MCP).
+
+### REST server, MCP server, and chat
+
+- The graph, node, and edge `search` and `first` routes and v2.0 enumeration routes accept `DataQuery`. Health responses include `DataTextSearch`.
+- MCP: optional `dataQuery` argument on `graph_search`, `graph_readfirst`, `graph_enumerate`, `node_search`, `node_readfirst`, `node_enumerate`, `edge_search`, `edge_readfirst`, `edge_enumerate`.
+- Chat tools: optional `dataQuery` on `graph_search`, `node_search`, `edge_search`; text searches are ranked by relevance.
+- `GraphSearch` reported the wrong argument name when the search request was missing.
+
+### SDKs and dashboard
+
+- JavaScript SDK 10.1.0 and Python SDK 10.1.0: `DataQuery` on search requests, the `Relevance` ordering (plus the missing `MostConnected` and `LeastConnected`), `TextScore` on graphs, nodes, and edges; `DataTextSearch` documented on health responses.
+- Dashboard: text searches are ranked by relevance, with a Relevance score column shown when results carry scores. A "Text in data" field (with a syntax tooltip) in the graph, node, and edge search dialogs, shown as an applied-filter chip. Fixed: a search that set only some filters crashed with `tags.forEach is not a function`.
+
+### Postman, Docker, and docs
+
+- Postman: "Search by text in data", "Enumerate by text in data", and "Search by relevance (TF-IDF)" for graphs, nodes, and edges, plus an invalid-query (400) example.
+- Docker Compose deployments, `.env.example` files, and the Docker Hub README default to the `v10.3.0` images.
+- New [docs/SEARCH.md](docs/SEARCH.md); REST, MCP, storage, clustering, upgrade, and test-coverage docs updated.
+
+### Tests
+
+- New `DataTextSearch` Touchstone suite (parser, matching rules, combined filters, edges and graphs, paging and counts, index synchronization on every write path including transactions, tenant and graph isolation, invalid data, injection, SQLite and PostgreSQL upgrade, concurrent PostgreSQL initialization, cross-provider parity, REST, and MCP). `Test.Aot` exercises `DataQuery` on both providers.
+- Relevance: `Ranking.Sqlite`/`.Postgresql` (TF-IDF properties, exact scores against an independent oracle, ties, paging, filters, the candidate cap, edges and graphs), `Corpus.Sqlite`/`.Postgresql` (a hand-written 120-document corpus of products, support tickets, recipes, employee profiles, and articles in `Test.Shared/Corpora`: judged relevance for 10 queries, and exact match sets and TF-IDF scores against the oracle for 637 queries), `Corpus.Parity` (identical scores and order on both providers), and `Ranking.Rest` (REST and MCP).
+- Baselines updated for the intended additions only: `Graph`, `Node`, `Edge` and the types that contain them (`TextScore`), `SearchRequest`/`EnumerationRequest` (`DataQuery`), `HealthResponse` (`DataTextSearch`), the nine MCP tool schemas, the chat tool schemas, and the version strings.
+
+## Previous Versions
+
 v10.2.0
 
 v10.2 makes all of LiteGraph available as Native AOT. The library and the C# SDK work in Native AOT and trimmed applications, and the REST server, MCP server, and console tools publish as native executables and native container images. It is an additive release: JSON output, storage, settings, the REST and MCP APIs, and the public .NET API are unchanged, the default builds and Docker images still run on the .NET runtime, and SQLite and PostgreSQL deployments upgrade in place. See [docs/AOT.md](docs/AOT.md).
@@ -57,8 +105,6 @@ v10.2 makes all of LiteGraph available as Native AOT. The library and the C# SDK
 - `LITEGRAPH_TEST_SERVER_EXECUTABLE` and `LITEGRAPH_TEST_MCP_EXECUTABLE` run every server-backed Touchstone case against other builds of the servers, such as native executables.
 - The C# SDK suite uses dictionaries instead of anonymous objects for test data, so it also runs as a native binary.
 - CI runs every test on every commit to any branch, on Linux, macOS, and Windows: the Touchstone suites (console, xUnit, and NUnit runners; net10.0 and net8.0; PostgreSQL and Redis on Linux), `Test.Aot`, native publishes of every executable with the suites run again against the native servers, the C# SDK suite (JIT and native), the JavaScript and Python SDKs, the dashboard, and, on Linux, all three Docker deployments with default and native images, including smoke and failover.
-
-## Previous Versions
 
 v10.1.0
 

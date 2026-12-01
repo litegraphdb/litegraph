@@ -11,6 +11,7 @@
     using ExpressionTree;
     using LiteGraph.Client.Interfaces;
     using LiteGraph.GraphRepositories;
+    using LiteGraph.Helpers;
 
     /// <summary>
     /// Node methods.
@@ -179,13 +180,31 @@
         }
 
         /// <inheritdoc />
-        public async IAsyncEnumerable<Node> ReadMany(
+        public IAsyncEnumerable<Node> ReadMany(
             Guid tenantGuid,
             Guid graphGuid,
             string name = null,
             List<string> labels = null,
             NameValueCollection tags = null,
             Expr expr = null,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            int skip = 0,
+            bool includeData = false,
+            bool includeSubordinates = false,
+            CancellationToken token = default)
+        {
+            return ReadMany(tenantGuid, graphGuid, name, labels, tags, expr, (string)null, order, skip, includeData, includeSubordinates, token);
+        }
+
+        /// <inheritdoc />
+        public async IAsyncEnumerable<Node> ReadMany(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr expr,
+            string dataQuery,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
             int skip = 0,
             bool includeData = false,
@@ -198,23 +217,31 @@
 
             await _Client.ValidateGraphExists(tenantGuid, graphGuid, token).ConfigureAwait(false);
 
+            if (order == EnumerationOrderEnum.Relevance)
+            {
+                List<Node> ranked = await RankNodes(tenantGuid, graphGuid, name, labels, tags, expr, dataQuery, token).ConfigureAwait(false);
+                foreach (Node rankedNode in ranked.Skip(skip))
+                    yield return await PopulateNode(rankedNode, includeSubordinates, includeData, token).ConfigureAwait(false);
+                yield break;
+            }
+
             if (order == EnumerationOrderEnum.MostConnected)
             {
-                await foreach (Node node in ReadMostConnected(tenantGuid, graphGuid, labels, tags, expr, skip, includeData, includeSubordinates, token).WithCancellation(token).ConfigureAwait(false))
+                await foreach (Node node in ReadMostConnected(tenantGuid, graphGuid, labels, tags, expr, dataQuery, skip, includeData, includeSubordinates, token).WithCancellation(token).ConfigureAwait(false))
                 {
                     yield return node;
                 }
             }
             else if (order == EnumerationOrderEnum.LeastConnected)
             {
-                await foreach (Node node in ReadLeastConnected(tenantGuid, graphGuid, labels, tags, expr, skip, includeData, includeSubordinates, token).WithCancellation(token).ConfigureAwait(false))
+                await foreach (Node node in ReadLeastConnected(tenantGuid, graphGuid, labels, tags, expr, dataQuery, skip, includeData, includeSubordinates, token).WithCancellation(token).ConfigureAwait(false))
                 {
                     yield return node;
                 }
             }
             else
             {
-                await foreach (Node obj in _Repo.Node.ReadMany(tenantGuid, graphGuid, name, labels, tags, expr, order, skip, token).WithCancellation(token).ConfigureAwait(false))
+                await foreach (Node obj in _Repo.Node.ReadMany(tenantGuid, graphGuid, name, labels, tags, expr, dataQuery, order, skip, token).WithCancellation(token).ConfigureAwait(false))
                 {
                     yield return await PopulateNode(obj, includeSubordinates, includeData, token).ConfigureAwait(false);
                 }
@@ -222,7 +249,7 @@
         }
 
         /// <inheritdoc />
-        public async Task<Node> ReadFirst(
+        public Task<Node> ReadFirst(
             Guid tenantGuid,
             Guid graphGuid,
             string name = null,
@@ -234,14 +261,37 @@
             bool includeSubordinates = false,
             CancellationToken token = default)
         {
+            return ReadFirst(tenantGuid, graphGuid, name, labels, tags, expr, (string)null, order, includeData, includeSubordinates, token);
+        }
+
+        /// <inheritdoc />
+        public async Task<Node> ReadFirst(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr expr,
+            string dataQuery,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            bool includeData = false,
+            bool includeSubordinates = false,
+            CancellationToken token = default)
+        {
             if (order == EnumerationOrderEnum.CostAscending
                 || order == EnumerationOrderEnum.CostDescending)
                 throw new ArgumentException("Cost-based enumeration orders are only available to edge APIs.");
 
             await _Client.ValidateGraphExists(tenantGuid, graphGuid, token).ConfigureAwait(false);
+
+            if (order == EnumerationOrderEnum.Relevance)
+            {
+                Node best = (await RankNodes(tenantGuid, graphGuid, name, labels, tags, expr, dataQuery, token).ConfigureAwait(false)).FirstOrDefault();
+                return best == null ? null : await PopulateNode(best, includeSubordinates, includeData, token).ConfigureAwait(false);
+            }
             token.ThrowIfCancellationRequested();
 
-            Node obj = await _Repo.Node.ReadFirst(tenantGuid, graphGuid, name, labels, tags, expr, order, token).ConfigureAwait(false);
+            Node obj = await _Repo.Node.ReadFirst(tenantGuid, graphGuid, name, labels, tags, expr, dataQuery, order, token).ConfigureAwait(false);
 
             if (obj != null)
             {
@@ -252,7 +302,7 @@
         }
 
         /// <inheritdoc />
-        public async IAsyncEnumerable<Node> ReadMostConnected(
+        public IAsyncEnumerable<Node> ReadMostConnected(
             Guid tenantGuid,
             Guid graphGuid,
             List<string> labels = null,
@@ -261,18 +311,34 @@
             int skip = 0,
             bool includeData = false,
             bool includeSubordinates = false,
+            CancellationToken token = default)
+        {
+            return ReadMostConnected(tenantGuid, graphGuid, labels, tags, expr, (string)null, skip, includeData, includeSubordinates, token);
+        }
+
+        /// <inheritdoc />
+        public async IAsyncEnumerable<Node> ReadMostConnected(
+            Guid tenantGuid,
+            Guid graphGuid,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr expr,
+            string dataQuery,
+            int skip = 0,
+            bool includeData = false,
+            bool includeSubordinates = false,
             [EnumeratorCancellation] CancellationToken token = default)
         {
             await _Client.ValidateGraphExists(tenantGuid, graphGuid, token).ConfigureAwait(false);
 
-            await foreach (Node obj in _Repo.Node.ReadMostConnected(tenantGuid, graphGuid, labels, tags, expr, skip, token).WithCancellation(token).ConfigureAwait(false))
+            await foreach (Node obj in _Repo.Node.ReadMostConnected(tenantGuid, graphGuid, labels, tags, expr, dataQuery, skip, token).WithCancellation(token).ConfigureAwait(false))
             {
                 yield return await PopulateNode(obj, includeSubordinates, includeData, token).ConfigureAwait(false);
             }
         }
 
         /// <inheritdoc />
-        public async IAsyncEnumerable<Node> ReadLeastConnected(
+        public IAsyncEnumerable<Node> ReadLeastConnected(
             Guid tenantGuid,
             Guid graphGuid,
             List<string> labels = null,
@@ -281,11 +347,27 @@
             int skip = 0,
             bool includeData = false,
             bool includeSubordinates = false,
+            CancellationToken token = default)
+        {
+            return ReadLeastConnected(tenantGuid, graphGuid, labels, tags, expr, (string)null, skip, includeData, includeSubordinates, token);
+        }
+
+        /// <inheritdoc />
+        public async IAsyncEnumerable<Node> ReadLeastConnected(
+            Guid tenantGuid,
+            Guid graphGuid,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr expr,
+            string dataQuery,
+            int skip = 0,
+            bool includeData = false,
+            bool includeSubordinates = false,
             [EnumeratorCancellation] CancellationToken token = default)
         {
             await _Client.ValidateGraphExists(tenantGuid, graphGuid, token).ConfigureAwait(false);
 
-            await foreach (Node obj in _Repo.Node.ReadLeastConnected(tenantGuid, graphGuid, labels, tags, expr, skip, token).WithCancellation(token).ConfigureAwait(false))
+            await foreach (Node obj in _Repo.Node.ReadLeastConnected(tenantGuid, graphGuid, labels, tags, expr, dataQuery, skip, token).WithCancellation(token).ConfigureAwait(false))
             {
                 yield return await PopulateNode(obj, includeSubordinates, includeData, token).ConfigureAwait(false);
             }
@@ -327,6 +409,7 @@
         public async Task<EnumerationResult<Node>> Enumerate(EnumerationRequest query, CancellationToken token = default)
         {
             if (query == null) query = new EnumerationRequest();
+            if (query.Ordering == EnumerationOrderEnum.Relevance) return await EnumerateNodesByRelevance(query, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             EnumerationResult<Node> er = await _Repo.Node.Enumerate(query, token).ConfigureAwait(false);
 
@@ -543,6 +626,42 @@
         #endregion
 
         #region Private-Methods
+
+        private async Task<List<Node>> RankNodes(
+            Guid tenantGuid, Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr expr,
+            string dataQuery,
+            CancellationToken token)
+        {
+            DataTextRanker.ValidateRelevanceRequest(dataQuery);
+            DataQuery parsed = DataQuery.Parse(dataQuery);
+            long collectionSize = await _Repo.Node.GetRecordCount(tenantGuid, graphGuid, null, null, null, EnumerationOrderEnum.CreatedDescending, null, token).ConfigureAwait(false);
+
+            return await DataTextRanker.RankAsync<Node>(
+                parsed,
+                _Repo.Node.ReadDataTextMatches(tenantGuid, graphGuid, name, labels, tags, expr, dataQuery, _Client.MaxRelevanceCandidates + 1, token),
+                o => o.Data,
+                o => o.GUID,
+                (o, score) => o.TextScore = score,
+                (term, ct) => _Repo.Node.CountDataTextMatches(tenantGuid, graphGuid, term, ct),
+                collectionSize,
+                _Client.MaxRelevanceCandidates,
+                _Client.Serializer,
+                token).ConfigureAwait(false);
+        }
+
+        private async Task<EnumerationResult<Node>> EnumerateNodesByRelevance(EnumerationRequest query, CancellationToken token)
+        {
+            if (query.TenantGUID == null || query.GraphGUID == null) throw new ArgumentException("Relevance ordering requires TenantGUID and GraphGUID.", nameof(query));
+            await _Client.ValidateGraphExists(query.TenantGUID.Value, query.GraphGUID.Value, token).ConfigureAwait(false);
+            List<Node> ranked = await RankNodes(query.TenantGUID.Value, query.GraphGUID.Value, null, query.Labels, query.Tags, query.Expr, query.DataQuery, token).ConfigureAwait(false);
+            List<Node> page = DataTextRanker.Page(ranked, query, o => o.GUID, out EnumerationResult<Node> result);
+            if (page.Count > 0) await PopulateNodes(page, query.IncludeSubordinates, query.IncludeData, token).ConfigureAwait(false);
+            return result;
+        }
 
         private async Task PopulateNodes(List<Node> nodes, bool includeSubordinates, bool includeData, CancellationToken token)
         {

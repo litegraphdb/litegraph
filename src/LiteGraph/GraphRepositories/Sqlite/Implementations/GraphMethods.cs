@@ -83,7 +83,7 @@ namespace LiteGraph.GraphRepositories.Sqlite.Implementations
         }
 
         /// <inheritdoc />
-        public async IAsyncEnumerable<Graph> ReadMany(
+        public IAsyncEnumerable<Graph> ReadMany(
             Guid tenantGuid,
             string name = null,
             List<string> labels = null,
@@ -91,8 +91,24 @@ namespace LiteGraph.GraphRepositories.Sqlite.Implementations
             Expr graphFilter = null,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
             int skip = 0,
+            CancellationToken token = default)
+        {
+            return ReadMany(tenantGuid, name, labels, tags, graphFilter, (string)null, order, skip, token);
+        }
+
+        /// <inheritdoc />
+        public async IAsyncEnumerable<Graph> ReadMany(
+            Guid tenantGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr graphFilter,
+            string dataQuery,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            int skip = 0,
             [EnumeratorCancellation] CancellationToken token = default)
         {
+            DataQuery parsedDataQuery = _Repo.ParseDataQuery(dataQuery, order);
             if (skip < 0) throw new ArgumentOutOfRangeException(nameof(skip));
 
             while (true)
@@ -106,7 +122,7 @@ namespace LiteGraph.GraphRepositories.Sqlite.Implementations
                     graphFilter,
                     _Repo.SelectBatchSize,
                     skip,
-                    order), false, token).ConfigureAwait(false);
+                    order, dataQuery: parsedDataQuery), false, token).ConfigureAwait(false);
 
                 if (result == null || result.Rows.Count < 1) break;
 
@@ -123,7 +139,7 @@ namespace LiteGraph.GraphRepositories.Sqlite.Implementations
         }
 
         /// <inheritdoc />
-        public async Task<Graph> ReadFirst(
+        public Task<Graph> ReadFirst(
             Guid tenantGuid,
             string name = null,
             List<string> labels = null,
@@ -132,6 +148,21 @@ namespace LiteGraph.GraphRepositories.Sqlite.Implementations
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
             CancellationToken token = default)
         {
+            return ReadFirst(tenantGuid, name, labels, tags, graphFilter, (string)null, order, token);
+        }
+
+        /// <inheritdoc />
+        public async Task<Graph> ReadFirst(
+            Guid tenantGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr graphFilter,
+            string dataQuery,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            CancellationToken token = default)
+        {
+            DataQuery parsedDataQuery = _Repo.ParseDataQuery(dataQuery, order);
             token.ThrowIfCancellationRequested();
             DataTable result = await _Repo.ExecuteQueryAsync(GraphQueries.SelectMany(
                 tenantGuid,
@@ -141,7 +172,7 @@ namespace LiteGraph.GraphRepositories.Sqlite.Implementations
                 graphFilter,
                 1,
                 0,
-                order), false, token).ConfigureAwait(false);
+                order, dataQuery: parsedDataQuery), false, token).ConfigureAwait(false);
 
             if (result == null || result.Rows.Count < 1) return null;
 
@@ -183,10 +214,59 @@ namespace LiteGraph.GraphRepositories.Sqlite.Implementations
         }
 
         /// <inheritdoc />
+        public async Task<long> CountDataTextMatches(
+            Guid tenantGuid,
+            string dataQuery,
+            CancellationToken token = default)
+        {
+            DataQuery parsed = _Repo.ParseDataQuery(dataQuery);
+            if (parsed == null) throw new ArgumentException("A DataQuery is required.", nameof(dataQuery));
+            return await GetRecordCount(tenantGuid, null, null, null, EnumerationOrderEnum.CreatedDescending, null, parsed, token).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc />
+        public async IAsyncEnumerable<Graph> ReadDataTextMatches(
+            Guid tenantGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr graphFilter,
+            string dataQuery,
+            int maxResults,
+            [EnumeratorCancellation] CancellationToken token = default)
+        {
+            DataQuery parsed = _Repo.ParseDataQuery(dataQuery);
+            if (parsed == null) throw new ArgumentException("A DataQuery is required.", nameof(dataQuery));
+            if (maxResults < 1) throw new ArgumentOutOfRangeException(nameof(maxResults));
+            token.ThrowIfCancellationRequested();
+
+            // One statement with LIMIT instead of OFFSET paging: ranking reads every match, and paging would re-run the text
+            // match once per batch.
+            DataTable result = await _Repo.ExecuteQueryAsync(GraphQueries.SelectMany(
+                tenantGuid,
+                name,
+                labels,
+                tags,
+                graphFilter,
+                maxResults,
+                0,
+                EnumerationOrderEnum.GuidAscending,
+                dataQuery: parsed), false, token).ConfigureAwait(false);
+
+            if (result == null || result.Rows.Count < 1) yield break;
+            for (int i = 0; i < result.Rows.Count; i++)
+            {
+                token.ThrowIfCancellationRequested();
+                yield return Converters.GraphFromDataRow(result.Rows[i]);
+            }
+        }
+
+        /// <inheritdoc />
         public async Task<EnumerationResult<Graph>> Enumerate(EnumerationRequest query, CancellationToken token = default)
         {
             if (query == null) throw new ArgumentNullException(nameof(query));
             token.ThrowIfCancellationRequested();
+            DataQuery parsedDataQuery = _Repo.ParseDataQuery(query.DataQuery, query.Ordering);
 
             Graph marker = null;
 
@@ -202,7 +282,7 @@ namespace LiteGraph.GraphRepositories.Sqlite.Implementations
             };
 
             ret.Timestamp.Start = DateTime.UtcNow;
-            ret.TotalRecords = await GetRecordCount(query.TenantGUID, query.Labels, query.Tags, query.Expr, query.Ordering, null, token).ConfigureAwait(false);
+            ret.TotalRecords = await GetRecordCount(query.TenantGUID, query.Labels, query.Tags, query.Expr, query.Ordering, null, parsedDataQuery, token).ConfigureAwait(false);
 
             if (ret.TotalRecords < 1)
             {
@@ -222,7 +302,7 @@ namespace LiteGraph.GraphRepositories.Sqlite.Implementations
                     query.MaxResults,
                     query.Skip,
                     query.Ordering,
-                    marker), false, token).ConfigureAwait(false);
+                    marker, dataQuery: parsedDataQuery), false, token).ConfigureAwait(false);
 
                 if (result == null || result.Rows.Count < 1)
                 {
@@ -238,7 +318,7 @@ namespace LiteGraph.GraphRepositories.Sqlite.Implementations
 
                     Graph lastItem = ret.Objects.Last();
 
-                    ret.RecordsRemaining = await GetRecordCount(query.TenantGUID, query.Labels, query.Tags, query.Expr, query.Ordering, lastItem.GUID, token).ConfigureAwait(false);
+                    ret.RecordsRemaining = await GetRecordCount(query.TenantGUID, query.Labels, query.Tags, query.Expr, query.Ordering, lastItem.GUID, parsedDataQuery, token).ConfigureAwait(false);
 
                     if (ret.RecordsRemaining > 0)
                     {
@@ -259,7 +339,7 @@ namespace LiteGraph.GraphRepositories.Sqlite.Implementations
         }
 
         /// <inheritdoc />
-        public async Task<int> GetRecordCount(
+        public Task<int> GetRecordCount(
             Guid? tenantGuid,
             List<string> labels = null,
             NameValueCollection tags = null,
@@ -268,31 +348,9 @@ namespace LiteGraph.GraphRepositories.Sqlite.Implementations
             Guid? markerGuid = null,
             CancellationToken token = default)
         {
-            token.ThrowIfCancellationRequested();
-            Graph marker = null;
-            if (tenantGuid != null && markerGuid != null)
-            {
-                marker = await ReadByGuid(tenantGuid.Value, markerGuid.Value, token).ConfigureAwait(false);
-                if (marker == null) throw new KeyNotFoundException("The object associated with the supplied marker GUID " + markerGuid.Value + " could not be found.");
-            }
-
-            DataTable result = await _Repo.ExecuteQueryAsync(GraphQueries.GetRecordCount(
-                tenantGuid,
-                labels,
-                tags,
-                filter,
-                order,
-                marker), false, token).ConfigureAwait(false);
-
-            if (result != null && result.Rows != null && result.Rows.Count > 0)
-            {
-                if (result.Columns.Contains("record_count"))
-                {
-                    return Convert.ToInt32(result.Rows[0]["record_count"]);
-                }
-            }
-            return 0;
+            return GetRecordCount(tenantGuid, labels, tags, filter, order, markerGuid, (DataQuery)null, token);
         }
+
 
         /// <inheritdoc />
         public async Task<Graph> Update(Graph graph, CancellationToken token = default)
@@ -850,6 +908,42 @@ namespace LiteGraph.GraphRepositories.Sqlite.Implementations
         #endregion
 
         #region Private-Methods
+
+        private async Task<int> GetRecordCount(
+            Guid? tenantGuid,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr filter,
+            EnumerationOrderEnum order,
+            Guid? markerGuid,
+            DataQuery dataQuery,
+            CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            Graph marker = null;
+            if (tenantGuid != null && markerGuid != null)
+            {
+                marker = await ReadByGuid(tenantGuid.Value, markerGuid.Value, token).ConfigureAwait(false);
+                if (marker == null) throw new KeyNotFoundException("The object associated with the supplied marker GUID " + markerGuid.Value + " could not be found.");
+            }
+
+            DataTable result = await _Repo.ExecuteQueryAsync(GraphQueries.GetRecordCount(
+                tenantGuid,
+                labels,
+                tags,
+                filter,
+                order,
+                marker, dataQuery: dataQuery), false, token).ConfigureAwait(false);
+
+            if (result != null && result.Rows != null && result.Rows.Count > 0)
+            {
+                if (result.Columns.Contains("record_count"))
+                {
+                    return Convert.ToInt32(result.Rows[0]["record_count"]);
+                }
+            }
+            return 0;
+        }
 
         #endregion
     }

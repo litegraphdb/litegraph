@@ -140,7 +140,7 @@
         }
 
         /// <inheritdoc />
-        public async IAsyncEnumerable<Edge> ReadMany(
+        public IAsyncEnumerable<Edge> ReadMany(
             Guid tenantGuid,
             Guid graphGuid,
             string name = null,
@@ -149,8 +149,25 @@
             Expr edgeFilter = null,
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
             int skip = 0,
+            CancellationToken token = default)
+        {
+            return ReadMany(tenantGuid, graphGuid, name, labels, tags, edgeFilter, (string)null, order, skip, token);
+        }
+
+        /// <inheritdoc />
+        public async IAsyncEnumerable<Edge> ReadMany(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr edgeFilter,
+            string dataQuery,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            int skip = 0,
             [EnumeratorCancellation] CancellationToken token = default)
         {
+            DataQuery parsedDataQuery = _Repo.ParseDataQuery(dataQuery, order);
             if (skip < 0) throw new ArgumentOutOfRangeException(nameof(skip));
             token.ThrowIfCancellationRequested();
 
@@ -166,7 +183,7 @@
                     edgeFilter, 
                     _Repo.SelectBatchSize, 
                     skip, 
-                    order), false, token).ConfigureAwait(false);
+                    order, dataQuery: parsedDataQuery), false, token).ConfigureAwait(false);
 
                 if (result == null || result.Rows.Count < 1) break;
 
@@ -182,7 +199,7 @@
         }
 
         /// <inheritdoc />
-        public async Task<Edge> ReadFirst(
+        public Task<Edge> ReadFirst(
             Guid tenantGuid,
             Guid graphGuid,
             string name = null,
@@ -192,6 +209,22 @@
             EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
             CancellationToken token = default)
         {
+            return ReadFirst(tenantGuid, graphGuid, name, labels, tags, edgeFilter, (string)null, order, token);
+        }
+
+        /// <inheritdoc />
+        public async Task<Edge> ReadFirst(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr edgeFilter,
+            string dataQuery,
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            CancellationToken token = default)
+        {
+            DataQuery parsedDataQuery = _Repo.ParseDataQuery(dataQuery, order);
             token.ThrowIfCancellationRequested();
 
             DataTable result = await _Repo.ExecuteQueryAsync(EdgeQueries.SelectMany(
@@ -203,7 +236,7 @@
                 edgeFilter, 
                 1, 
                 0, 
-                order), false, token).ConfigureAwait(false);
+                order, dataQuery: parsedDataQuery), false, token).ConfigureAwait(false);
 
             if (result == null || result.Rows.Count < 1) return null;
 
@@ -376,10 +409,61 @@
         }
 
         /// <inheritdoc />
+        public async Task<long> CountDataTextMatches(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string dataQuery,
+            CancellationToken token = default)
+        {
+            DataQuery parsed = _Repo.ParseDataQuery(dataQuery);
+            if (parsed == null) throw new ArgumentException("A DataQuery is required.", nameof(dataQuery));
+            return await GetRecordCount(tenantGuid, graphGuid, null, null, null, EnumerationOrderEnum.CreatedDescending, null, parsed, token).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc />
+        public async IAsyncEnumerable<Edge> ReadDataTextMatches(
+            Guid tenantGuid,
+            Guid graphGuid,
+            string name,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr edgeFilter,
+            string dataQuery,
+            int maxResults,
+            [EnumeratorCancellation] CancellationToken token = default)
+        {
+            DataQuery parsed = _Repo.ParseDataQuery(dataQuery);
+            if (parsed == null) throw new ArgumentException("A DataQuery is required.", nameof(dataQuery));
+            if (maxResults < 1) throw new ArgumentOutOfRangeException(nameof(maxResults));
+            token.ThrowIfCancellationRequested();
+
+            // One statement with LIMIT instead of OFFSET paging: ranking reads every match, and paging would re-run the text
+            // match once per batch.
+            DataTable result = await _Repo.ExecuteQueryAsync(EdgeQueries.SelectMany(
+                tenantGuid, graphGuid,
+                name,
+                labels,
+                tags,
+                edgeFilter,
+                maxResults,
+                0,
+                EnumerationOrderEnum.GuidAscending,
+                dataQuery: parsed), false, token).ConfigureAwait(false);
+
+            if (result == null || result.Rows.Count < 1) yield break;
+            for (int i = 0; i < result.Rows.Count; i++)
+            {
+                token.ThrowIfCancellationRequested();
+                yield return Converters.EdgeFromDataRow(result.Rows[i]);
+            }
+        }
+
+        /// <inheritdoc />
         public async Task<EnumerationResult<Edge>> Enumerate(EnumerationRequest query, CancellationToken token = default)
         {
             if (query == null) throw new ArgumentNullException(nameof(query));
             token.ThrowIfCancellationRequested();
+            DataQuery parsedDataQuery = _Repo.ParseDataQuery(query.DataQuery, query.Ordering);
 
             Edge marker = null;
 
@@ -395,7 +479,7 @@
             };
 
             ret.Timestamp.Start = DateTime.UtcNow;
-            ret.TotalRecords = await GetRecordCount(query.TenantGUID, query.GraphGUID, query.Labels, query.Tags, query.Expr, query.Ordering, null, token).ConfigureAwait(false);
+            ret.TotalRecords = await GetRecordCount(query.TenantGUID, query.GraphGUID, query.Labels, query.Tags, query.Expr, query.Ordering, null, parsedDataQuery, token).ConfigureAwait(false);
 
             if (ret.TotalRecords < 1)
             {
@@ -417,7 +501,7 @@
                     query.MaxResults,
                     query.Skip,
                     query.Ordering,
-                    marker), false, token).ConfigureAwait(false);
+                    marker, dataQuery: parsedDataQuery), false, token).ConfigureAwait(false);
 
                 if (result == null || result.Rows.Count < 1)
                 {
@@ -433,7 +517,7 @@
 
                     Edge lastItem = ret.Objects.Last();
 
-                    ret.RecordsRemaining = await GetRecordCount(query.TenantGUID, query.GraphGUID, query.Labels, query.Tags, query.Expr, query.Ordering, lastItem.GUID, token).ConfigureAwait(false);
+                    ret.RecordsRemaining = await GetRecordCount(query.TenantGUID, query.GraphGUID, query.Labels, query.Tags, query.Expr, query.Ordering, lastItem.GUID, parsedDataQuery, token).ConfigureAwait(false);
 
                     if (ret.RecordsRemaining > 0)
                     {
@@ -454,7 +538,7 @@
         }
 
         /// <inheritdoc />
-        public async Task<int> GetRecordCount(
+        public Task<int> GetRecordCount(
             Guid? tenantGuid,
             Guid? graphGuid,
             List<string> labels = null,
@@ -464,33 +548,9 @@
             Guid? markerGuid = null,
             CancellationToken token = default)
         {
-            token.ThrowIfCancellationRequested();
-
-            Edge marker = null;
-            if (tenantGuid != null && graphGuid != null && markerGuid != null)
-            {
-                marker = await ReadByGuid(tenantGuid.Value, markerGuid.Value, token).ConfigureAwait(false);
-                if (marker == null) throw new KeyNotFoundException("The object associated with the supplied marker GUID " + markerGuid.Value + " could not be found.");
-            }
-
-            DataTable result = await _Repo.ExecuteQueryAsync(EdgeQueries.GetRecordCount(
-                tenantGuid,
-                graphGuid,
-                labels,
-                tags,
-                filter,
-                order,
-                marker), false, token).ConfigureAwait(false);
-
-            if (result != null && result.Rows != null && result.Rows.Count > 0)
-            {
-                if (result.Columns.Contains("record_count"))
-                {
-                    return Convert.ToInt32(result.Rows[0]["record_count"]);
-                }
-            }
-            return 0;
+            return GetRecordCount(tenantGuid, graphGuid, labels, tags, filter, order, markerGuid, (DataQuery)null, token);
         }
+
 
         /// <inheritdoc />
         public async Task<Edge> Update(Edge edge, CancellationToken token = default)
@@ -557,6 +617,45 @@
         #endregion
 
         #region Private-Methods
+
+        private async Task<int> GetRecordCount(
+            Guid? tenantGuid,
+            Guid? graphGuid,
+            List<string> labels,
+            NameValueCollection tags,
+            Expr filter,
+            EnumerationOrderEnum order,
+            Guid? markerGuid,
+            DataQuery dataQuery,
+            CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+
+            Edge marker = null;
+            if (tenantGuid != null && graphGuid != null && markerGuid != null)
+            {
+                marker = await ReadByGuid(tenantGuid.Value, markerGuid.Value, token).ConfigureAwait(false);
+                if (marker == null) throw new KeyNotFoundException("The object associated with the supplied marker GUID " + markerGuid.Value + " could not be found.");
+            }
+
+            DataTable result = await _Repo.ExecuteQueryAsync(EdgeQueries.GetRecordCount(
+                tenantGuid,
+                graphGuid,
+                labels,
+                tags,
+                filter,
+                order,
+                marker, dataQuery: dataQuery), false, token).ConfigureAwait(false);
+
+            if (result != null && result.Rows != null && result.Rows.Count > 0)
+            {
+                if (result.Columns.Contains("record_count"))
+                {
+                    return Convert.ToInt32(result.Rows[0]["record_count"]);
+                }
+            }
+            return 0;
+        }
 
         #endregion
     }

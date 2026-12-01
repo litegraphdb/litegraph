@@ -130,6 +130,8 @@
       "createdUtcDesc": "Date and time of creation in UTC",
       "score": "Score",
       "scoreDesc": "Relevance score from search",
+      "relevance": "Relevance",
+      "relevanceDesc": "Full-text relevance score (TF-IDF) for the Text in data search",
       "distance": "Distance",
       "distanceDesc": "Vector distance from search query",
       "actions": "Actions",
@@ -412,6 +414,8 @@
       "createdUtcDesc": "Date and time of creation in UTC",
       "score": "Score",
       "scoreDesc": "Relevance score from search",
+      "relevance": "Relevance",
+      "relevanceDesc": "Full-text relevance score (TF-IDF) for the Text in data search",
       "distance": "Distance",
       "distanceDesc": "Vector distance from search query",
       "actions": "Actions",
@@ -594,7 +598,10 @@
     "expression": "Expression",
     "expressionTooltip": "Filter using expression syntax",
     "example": "Example:",
-    "atLeastOneRequired": "At least one field is required."
+    "atLeastOneRequired": "At least one field is required.",
+    "dataQuery": "Text in data",
+    "dataQueryTooltip": "Full-text search over the Data property. Words are ANDed (alpha beta); double quotes match a phrase (\"new york\"); a trailing * matches a prefix of at least 2 characters (eng*); uppercase OR matches either term. Case-insensitive; JSON keys, numbers, and booleans are not searched. Requires LiteGraph Server 10.3.",
+    "dataQueryPlaceholder": "alpha \"new york\" eng*"
   },
   "nodes": {
     "title": "Nodes",
@@ -624,6 +631,8 @@
       "createdUtcDesc": "Date and time of creation in UTC",
       "score": "Score",
       "scoreDesc": "Relevance score from search",
+      "relevance": "Relevance",
+      "relevanceDesc": "Full-text relevance score (TF-IDF) for the Text in data search",
       "distance": "Distance",
       "distanceDesc": "Vector distance from search query",
       "actions": "Actions",

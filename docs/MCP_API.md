@@ -161,6 +161,14 @@ Edge CRUD plus node-relative edge lookups.
 | `edge_fromnode`, `edge_tonode`, `edge_nodeedges` | Edges by endpoint |
 | `edge_deleteallingraph`, `edge_deleteallintenant`, `edge_deletemany`, `edge_deletenodeedges`, `edge_deletenodeedgesmany` | Bulk and node-scoped delete |
 
+### Searching by text in Data (v10.3)
+
+`graph_search`, `graph_readfirst`, `graph_enumerate`, `node_search`, `node_readfirst`, `node_enumerate`, `edge_search`, `edge_readfirst`, and `edge_enumerate` take an optional `dataQuery` string: a full-text query over the string values in `Data` (`"new york" engineer*`, `alpha OR beta`). It overrides any `DataQuery` inside the serialized request, which also works. Put `"Ordering": "Relevance"` in the serialized request to rank matches by TF-IDF; results then carry `TextScore`. An invalid query returns a tool error naming the problem. See [Full-text search over Data](SEARCH.md).
+
+```json
+{ "name": "node_search", "arguments": { "searchRequest": "{\"TenantGUID\":\"...\",\"GraphGUID\":\"...\"}", "dataQuery": "quarterly revenue" } }
+```
+
 ### label/*, tag/*, vector/*
 
 Metadata attached to graphs, nodes, and edges. The three families share a shape: create (single and `createmany`), read (`get`, `getmany`, `all`, `readallingraph`, `readallintenant`, `enumerate`, and per-parent `readmany*` reads), `update`, `exists`, and a set of scoped deletes (`delete`, `deletemany`, `deleteallingraph`, `deleteallintenant`, and per-parent deletes). `vector/*` adds `vector_search` for similarity search, which uses the graph's HNSW index when one is enabled and falls back to a linear scan otherwise.

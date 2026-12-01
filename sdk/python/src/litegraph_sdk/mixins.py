@@ -413,6 +413,10 @@ class SearchableAPIResource:
     def search(cls, graph_id: str = None, **data) -> BaseModel:
         """
         Search for resources based on the provided criteria.
+
+        The keyword arguments are sent as the request body using their wire names (for example Ordering, Expr,
+        Labels, Tags, and DataQuery, the full-text query over the Data property on LiteGraph Server 10.3 or later).
+        Ordering "Relevance" with a non-empty DataQuery ranks results by TF-IDF score and sets TextScore on each one.
         """
         client = get_client()
         if cls.REQUIRE_TENANT and client.tenant_guid is None:

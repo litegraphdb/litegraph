@@ -1675,6 +1675,11 @@
             Object data.
             </summary>
         </member>
+        <member name="P:LiteGraph.Sdk.Edge.TextScore">
+            <summary>
+            TF-IDF relevance score for the request's DataQuery when the request is ordered by Relevance; null otherwise.
+            </summary>
+        </member>
         <member name="P:LiteGraph.Sdk.Edge.Vectors">
             <summary>
             Vectors.
@@ -1750,6 +1755,22 @@
             Cost descending.
             </summary>
         </member>
+        <member name="F:LiteGraph.Sdk.EnumerationOrderEnum.MostConnected">
+            <summary>
+            Most connected (nodes only).
+            </summary>
+        </member>
+        <member name="F:LiteGraph.Sdk.EnumerationOrderEnum.LeastConnected">
+            <summary>
+            Least connected (nodes only).
+            </summary>
+        </member>
+        <member name="F:LiteGraph.Sdk.EnumerationOrderEnum.Relevance">
+            <summary>
+            Relevance to the request's DataQuery by TF-IDF score, highest first (LiteGraph Server 10.3+).  Requires a
+            DataQuery; sets TextScore on each returned graph, node, or edge.
+            </summary>
+        </member>
         <member name="T:LiteGraph.Sdk.EnumerationRequest">
             <summary>
             Object used to request enumeration.
@@ -1808,6 +1829,17 @@
         <member name="P:LiteGraph.Sdk.EnumerationRequest.Expr">
             <summary>
             Expression.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.Sdk.EnumerationRequest.DataQuery">
+            <summary>
+            Full-text query over the string values in the Data property, or null for no text filter.
+            Words are ANDed (alpha beta), double quotes match a phrase ("new york"), a trailing asterisk matches a prefix of
+            at least two characters (eng*), and uppercase OR between two terms matches either (alpha OR beta).  Matching is
+            case-insensitive, does not fold diacritics, and treats every character that is not a letter or digit as a word
+            separator.  JSON keys, numbers, and booleans are not indexed.  Maximum 1024 characters and 32 terms; an invalid
+            query returns 400 Bad Request.  Requires LiteGraph Server 10.3 or later (see HealthResponse.DataTextSearch).
+            Default: null.
             </summary>
         </member>
         <member name="M:LiteGraph.Sdk.EnumerationRequest.#ctor">
@@ -2054,6 +2086,11 @@
         <member name="P:LiteGraph.Sdk.Graph.Data">
             <summary>
             Object data.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.Sdk.Graph.TextScore">
+            <summary>
+            TF-IDF relevance score for the request's DataQuery when the request is ordered by Relevance; null otherwise.
             </summary>
         </member>
         <member name="P:LiteGraph.Sdk.Graph.Vectors">
@@ -2955,6 +2992,12 @@
         <member name="P:LiteGraph.Sdk.HealthResponse.VectorIndexProvider">
             <summary>
             Vector index implementation that goes with the storage provider: HnswLite (SQLite) or pgvector (PostgreSQL).
+            </summary>
+        </member>
+        <member name="P:LiteGraph.Sdk.HealthResponse.DataTextSearch">
+            <summary>
+            True when the server can evaluate DataQuery (full-text search over Data) on search and enumerate requests.
+            Null when the server predates LiteGraph 10.3 and ignores DataQuery.
             </summary>
         </member>
         <member name="P:LiteGraph.Sdk.HealthResponse.StartedUtc">
@@ -7375,6 +7418,11 @@
             Object data.
             </summary>
         </member>
+        <member name="P:LiteGraph.Sdk.Node.TextScore">
+            <summary>
+            TF-IDF relevance score for the request's DataQuery when the request is ordered by Relevance; null otherwise.
+            </summary>
+        </member>
         <member name="P:LiteGraph.Sdk.Node.Vectors">
             <summary>
             Vectors.
@@ -8156,6 +8204,17 @@
         <member name="P:LiteGraph.Sdk.SearchRequest.Expr">
             <summary>
             Expression.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.Sdk.SearchRequest.DataQuery">
+            <summary>
+            Full-text query over the string values in the Data property, or null for no text filter.
+            Words are ANDed (alpha beta), double quotes match a phrase ("new york"), a trailing asterisk matches a prefix of
+            at least two characters (eng*), and uppercase OR between two terms matches either (alpha OR beta).  Matching is
+            case-insensitive, does not fold diacritics, and treats every character that is not a letter or digit as a word
+            separator.  JSON keys, numbers, and booleans are not indexed.  Maximum 1024 characters and 32 terms; an invalid
+            query returns 400 Bad Request.  Requires LiteGraph Server 10.3 or later (see HealthResponse.DataTextSearch).
+            Default: null.
             </summary>
         </member>
         <member name="M:LiteGraph.Sdk.SearchRequest.#ctor">

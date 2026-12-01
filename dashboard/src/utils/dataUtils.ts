@@ -4,6 +4,10 @@ export function hasScoreOrDistanceInData<T extends Record<string, any>>(data: T[
   return data.some((item) => 'Score' in item || 'Distance' in item);
 }
 
+export function hasTextScoreInData<T extends Record<string, any>>(data: T[]): boolean {
+  return data.some((item) => typeof item.TextScore === 'number');
+}
+
 export function getNodeAndEdgeGUIDsByEntityList<T>(
   entityList: T[],
   nodeGUIDKey?: keyof T,

@@ -126,6 +126,8 @@
       "createdUtcDesc": "Date et heure de création en UTC",
       "score": "Score",
       "scoreDesc": "Score de pertinence issu de la recherche",
+      "relevance": "Pertinence",
+      "relevanceDesc": "Score de pertinence en texte intégral (TF-IDF) pour la recherche de texte dans les données",
       "distance": "Distance",
       "distanceDesc": "Distance vectorielle par rapport à la requête de recherche",
       "actions": "Actions",
@@ -408,6 +410,8 @@
       "createdUtcDesc": "Date et heure de création en UTC",
       "score": "Score",
       "scoreDesc": "Score de pertinence issu de la recherche",
+      "relevance": "Pertinence",
+      "relevanceDesc": "Score de pertinence en texte intégral (TF-IDF) pour la recherche de texte dans les données",
       "distance": "Distance",
       "distanceDesc": "Distance vectorielle par rapport à la requête de recherche",
       "actions": "Actions",
@@ -560,7 +564,10 @@
     "expression": "Expression",
     "expressionTooltip": "Filtrer à l'aide de la syntaxe d'expression",
     "example": "Exemple :",
-    "atLeastOneRequired": "Au moins un champ est obligatoire."
+    "atLeastOneRequired": "Au moins un champ est obligatoire.",
+    "dataQuery": "Texte dans les données",
+    "dataQueryTooltip": "Recherche en texte intégral dans la propriété Data. Les mots sont combinés avec ET (alpha beta) ; les guillemets doubles recherchent une expression (\"new york\") ; un * final recherche un préfixe d'au moins 2 caractères (eng*) ; OR en majuscules correspond à l'un ou l'autre terme. Insensible à la casse ; les clés JSON, les nombres et les booléens ne sont pas recherchés. Nécessite LiteGraph Server 10.3.",
+    "dataQueryPlaceholder": "alpha \"new york\" eng*"
   },
   "nodes": {
     "title": "Nœuds",
@@ -590,6 +597,8 @@
       "createdUtcDesc": "Date et heure de création en UTC",
       "score": "Score",
       "scoreDesc": "Score de pertinence issu de la recherche",
+      "relevance": "Pertinence",
+      "relevanceDesc": "Score de pertinence en texte intégral (TF-IDF) pour la recherche de texte dans les données",
       "distance": "Distance",
       "distanceDesc": "Distance vectorielle par rapport à la requête de recherche",
       "actions": "Actions",

@@ -57,6 +57,11 @@
         public object Data { get; set; } = null;
 
         /// <summary>
+        /// TF-IDF relevance score for the request's DataQuery when the request is ordered by Relevance; null otherwise.
+        /// </summary>
+        public double? TextScore { get; set; } = null;
+
+        /// <summary>
         /// Vectors.
         /// </summary>
         public List<VectorMetadata> Vectors { get; set; } = null;

@@ -2,6 +2,14 @@
 
 ## Current Version
 
+v10.1.0
+
+- Added `DataQuery` to `SearchRequest` and the `searchGraphs`, `searchNodes`, and `searchEdges` request shapes (JSDoc and TypeScript): a full-text query over the `Data` property (LiteGraph Server 10.3 or later); null or absent means no text filter
+- Health bodies from `healthLive` and `healthReady` document `DataTextSearch` (true when the server supports `DataQuery`; absent on older servers)
+- Added `Relevance` to `EnumerationOrderEnum`: with a non-empty `DataQuery`, search results are ranked by TF-IDF score (highest first, ties by GUID ascending); the server returns 400 for `Relevance` without a `DataQuery`
+- Added `TextScore` (nullable number, default null) to the `Graph`, `Node`, and `Edge` models and their TypeScript declarations; set only on results of a `Relevance`-ordered request
+- Added the missing `MostConnected` and `LeastConnected` values to `EnumerationOrderEnum` (supported by the server since earlier releases)
+
 v10.0.0
 
 - Added cluster administration: `readClusterNodes`, `readClusterNode`, `restartCluster`, `restartClusterNode`, and `deleteClusterNode`; `restartServer` returns the restart result

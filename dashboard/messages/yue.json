@@ -126,6 +126,8 @@
       "createdUtcDesc": "以 UTC 表示嘅建立日期同時間",
       "score": "分數",
       "scoreDesc": "搜尋嘅相關性分數",
+      "relevance": "相關性",
+      "relevanceDesc": "數據入面文字搜尋嘅全文相關性分數 (TF-IDF)",
       "distance": "距離",
       "distanceDesc": "同搜尋查詢嘅向量距離",
       "actions": "操作",
@@ -408,6 +410,8 @@
       "createdUtcDesc": "以 UTC 表示嘅建立日期同時間",
       "score": "分數",
       "scoreDesc": "搜尋嘅相關性分數",
+      "relevance": "相關性",
+      "relevanceDesc": "數據入面文字搜尋嘅全文相關性分數 (TF-IDF)",
       "distance": "距離",
       "distanceDesc": "同搜尋查詢嘅向量距離",
       "actions": "操作",
@@ -560,7 +564,10 @@
     "expression": "運算式",
     "expressionTooltip": "用運算式語法篩選",
     "example": "範例：",
-    "atLeastOneRequired": "最少要填一個欄位。"
+    "atLeastOneRequired": "最少要填一個欄位。",
+    "dataQuery": "數據入面嘅文字",
+    "dataQueryTooltip": "喺 Data 屬性做全文搜尋。多個詞會用 AND 組合 (alpha beta)；雙引號配對片語 (\"new york\")；結尾嘅 * 配對最少 2 個字元嘅前綴 (eng*)；大寫 OR 配對任何一個詞。唔分大細楷；唔會搜尋 JSON 鍵、數字同布林值。需要 LiteGraph Server 10.3。",
+    "dataQueryPlaceholder": "alpha \"new york\" eng*"
   },
   "nodes": {
     "title": "節點",
@@ -590,6 +597,8 @@
       "createdUtcDesc": "以 UTC 表示嘅建立日期同時間",
       "score": "分數",
       "scoreDesc": "搜尋嘅相關性分數",
+      "relevance": "相關性",
+      "relevanceDesc": "數據入面文字搜尋嘅全文相關性分數 (TF-IDF)",
       "distance": "距離",
       "distanceDesc": "同搜尋查詢嘅向量距離",
       "actions": "操作",

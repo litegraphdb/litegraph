@@ -185,6 +185,19 @@
         }
 
         /// <summary>
+        /// True when this repository can evaluate <see cref="SearchRequest.DataQuery"/> and <see cref="EnumerationRequest.DataQuery"/>
+        /// (full-text search over the string values in Data).  SQLite reports false only when its SQLite library lacks FTS5;
+        /// PostgreSQL always reports true.  Default: false.
+        /// </summary>
+        public virtual bool SupportsDataTextSearch
+        {
+            get
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
         /// Indicates whether a graph-scoped repository transaction is currently active.
         /// </summary>
         public virtual bool GraphTransactionActive
@@ -400,6 +413,21 @@
         #endregion
 
         #region Private-Methods
+
+        internal DataQuery ParseDataQuery(string text, EnumerationOrderEnum order)
+        {
+            if (order == EnumerationOrderEnum.Relevance)
+                throw new ArgumentException("Relevance ordering is evaluated by LiteGraphClient (Graph, Node, and Edge ReadMany, ReadFirst, and Enumerate), not by the repository.");
+            return ParseDataQuery(text);
+        }
+
+        internal DataQuery ParseDataQuery(string text)
+        {
+            DataQuery query = DataQuery.Parse(text);
+            if (query != null && !SupportsDataTextSearch)
+                throw new NotSupportedException("DataQuery is not supported by this repository: the SQLite library in use does not include FTS5.");
+            return query;
+        }
 
         #endregion
     }
