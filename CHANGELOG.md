@@ -1,5 +1,13 @@
 # Change Log
 
+## Unreleased
+
+- **Postman collection rebuilt by topic.** `LiteGraph.postman_collection.json` is organized by what you are doing (Getting Started, Search, Graphs, Nodes, Edges, Algorithms, Chat, RBAC, Cluster, and so on) instead of by API version, and covers all 256 REST routes, including full-text search (`DataQuery`, `Relevance` ordering) and vector search. Every request, path variable, and query parameter is documented, IDs are collection variables, a pre-request script creates whatever a request needs on an empty server, and every request has a saved example response. Bulk and tenant-wide deletes run only in tenants the collection created, and restarts only when `allowDestructive` is `true`.
+- **Collection generator** in [tools/postman](tools/postman/README.md): rebuilds the collection, fails when a registered route has no request, and refreshes example responses from a Newman run.
+- **Streaming chat** (`chat/completions` with `stream: true`, in both the LiteGraph and OpenAI-compatible formats) is sent with `Content-Type: text/event-stream` instead of `application/json`, so browser `EventSource` clients accept them.
+- **Streaming responses** (graph and subgraph JSONL export, projection exports): Watson updated from 7.3.0 to 7.3.3, which no longer writes the chunked-encoding terminator twice. Postman and Node.js clients rejected those responses.
+- `docs/REST_API.md`: the authorization role, user role assignment, and credential scope assignment examples now match the models (`DisplayName`, `BuiltInRole`, `InheritsToGraphs`, `ResourceScope`; no `Immutable` or `Active`).
+
 ## Current Version
 
 v10.3.0

@@ -781,14 +781,17 @@ Committed transactions return HTTP `200`. Request-shape validation failures retu
 {
     "GUID": "00000000-0000-0000-0000-000000000000",
     "TenantGUID": "00000000-0000-0000-0000-000000000000",
-    "Name": "GraphReader",
-    "Description": "Read-only graph access",
+    "Name": "graph-readers",
+    "DisplayName": "Graph readers",
+    "Description": "Read-only access to graph data",
     "BuiltIn": false,
-    "Immutable": false,
+    "BuiltInRole": "Custom",
+    "ResourceScope": "Tenant",
     "Permissions": [ "Read" ],
     "ResourceTypes": [ "Graph", "Node", "Edge", "Label", "Tag", "Vector", "Query" ],
-    "ResourceScope": "Graph",
-    "InheritToGraphs": false
+    "InheritsToGraphs": true,
+    "CreatedUtc": "2026-06-17T19:00:00.000000Z",
+    "LastUpdateUtc": "2026-06-17T19:00:00.000000Z"
 }
 ```
 
@@ -800,8 +803,10 @@ Committed transactions return HTTP `200`. Request-shape validation failures retu
     "TenantGUID": "00000000-0000-0000-0000-000000000000",
     "UserGUID": "00000000-0000-0000-0000-000000000000",
     "RoleGUID": "00000000-0000-0000-0000-000000000000",
+    "ResourceScope": "Graph",
     "GraphGUID": "00000000-0000-0000-0000-000000000000",
-    "Active": true
+    "CreatedUtc": "2026-06-17T19:00:00.000000Z",
+    "LastUpdateUtc": "2026-06-17T19:00:00.000000Z"
 }
 ```
 
@@ -813,10 +818,12 @@ Committed transactions return HTTP `200`. Request-shape validation failures retu
     "TenantGUID": "00000000-0000-0000-0000-000000000000",
     "CredentialGUID": "00000000-0000-0000-0000-000000000000",
     "RoleGUID": "00000000-0000-0000-0000-000000000000",
+    "ResourceScope": "Graph",
     "GraphGUID": "00000000-0000-0000-0000-000000000000",
     "Permissions": [ "Read" ],
     "ResourceTypes": [ "Graph", "Node", "Edge", "Query" ],
-    "Active": true
+    "CreatedUtc": "2026-06-17T19:00:00.000000Z",
+    "LastUpdateUtc": "2026-06-17T19:00:00.000000Z"
 }
 ```
 
