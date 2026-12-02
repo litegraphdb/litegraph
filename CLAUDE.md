@@ -156,6 +156,11 @@ or expression filter is given, and falls back to brute force otherwise. An empty
 database on first use (`VectorIndexManager.IndexLoader`), and nodes created with inline vectors must reach the index
 (`NodeMethods.StampInlineVectors`).
 
+#### Loading Query Results
+Both repositories load results through `GraphRepositories/DataTableLoader.cs`, which reads rows directly from the data
+reader. Never use `DataTable.Load` or `GetSchemaTable()`: Microsoft.Data.Sqlite answers `GetSchemaTable()` with a full scan
+of the source table per result column (issue #39, checked by `ResultLoading.ReadByGuidTableSize.*`).
+
 #### Batch Operations
 All entity types support batch creation via `CreateMany()` methods for performance optimization.
 

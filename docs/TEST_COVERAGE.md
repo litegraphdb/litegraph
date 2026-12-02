@@ -127,6 +127,7 @@ Every node surface is exercised end to end by the `Mcp.Server` suite (each tool 
 | NodeCreate (`node_create`) | MCP:MCP.Node.Create; Core:Node.Create | Core:Negative.Node.CreateNull / CreateInvalidGraph (SDK); denial | |
 | NodeCreateMany (`node_createmany`) | MCP:MCP.Node.CreateMany; Core:Node.CreateMany (full + Minimal return modes) | denial | |
 | NodeRead (`node_get`) | MCP:MCP.Node.Get; Core:Node.ReadByGuid | Core:Negative.Node.ReadNonExistent (SDK null); denial | |
+| NodeRead cost independent of table size (10.3.2, issue #39) | `ResultLoading.ReadByGuidTableSize.Sqlite`, `ResultLoading.ReadByGuidTableSize.Postgresql`: median read by GUID with 30,000 nodes within 5x (+10 ms) of the median with 100 nodes | Fails on the 10.3.1 loader (57 ms versus 0.8 ms on SQLite) | Timing bound, not a count of statements executed |
 | NodeReadAll (`node_all`) | MCP:MCP.Node.All; Core:Node.ReadMany; Imp:Transactions.Server.* (live REST) | denial | |
 | NodeReadAllInGraph / NodeReadAllInTenant (`node_readallingraph`, `node_readallintenant`) | MCP:MCP.Node.ReadAllInGraph / ReadAllInTenant; Core | denial | |
 | NodeEnumerate (`node_enumerate`) | MCP:MCP.Node.Enumerate; Core:Enumeration.Nodes.Paginated | denial | |

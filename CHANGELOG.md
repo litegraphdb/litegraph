@@ -2,6 +2,25 @@
 
 ## Current Version
 
+v10.3.2
+
+v10.3.2 fixes SQLite reads that slowed down as tables grew. The API, schema, settings, and JSON output are unchanged; upgrade in place. See [UPGRADE.md](docs/UPGRADE.md#upgrading-from-v1031-to-v1032-in-place).
+
+### Storage
+
+- **SQLite reads no longer scan whole tables** ([#39](https://github.com/litegraphdb/litegraph/issues/39)). Query results were loaded with `DataTable.Load`, which calls `GetSchemaTable()`; Microsoft.Data.Sqlite answers that by running `SELECT typeof(col) ... GROUP BY` over the whole source table for each result column, so even a read by GUID through an index cost one full table scan per column (about 580 ms per node read on a 50,000-node table in the report). Results are now read directly from the data reader, and the read time no longer depends on table size. SQLite result columns hold each value as SQLite returns it rather than converting it to the column's most common storage type.
+- **PostgreSQL**: results skip the extra catalog query that `GetSchemaTable()` ran for every query, and a multi-statement command no longer skips every second result set when choosing the result.
+
+### Docker
+
+- `factory/compose.yaml` in each deployment (restored by `factory/reset.sh`/`reset.bat`) still selected the v10.0.0 images, so a factory reset downgraded the deployment. The factory files now match the deployment Compose files and default to v10.3.2.
+
+### Tests
+
+- New `ResultLoading` suite: `ReadByGuidTableSize.Sqlite` and `ReadByGuidTableSize.Postgresql` compare the median read by GUID on a 100-node table and on the same table at 30,000 nodes (fails on 10.3.1: 57 ms versus 0.8 ms on SQLite).
+
+## Previous Versions
+
 v10.3.1
 
 v10.3.1 makes full-text search on PostgreSQL follow the same word rules as SQLite and .NET, adds read-first and enumeration to the JavaScript and Python SDKs, fixes two streaming bugs in the REST server, and rebuilds the Postman collection around topics. The API is unchanged. PostgreSQL schemas from 10.3.0 are reindexed once on first start; SQLite is unchanged. See [UPGRADE.md](docs/UPGRADE.md#upgrading-from-v1030-to-v1031-in-place).
@@ -30,8 +49,6 @@ v10.3.1 makes full-text search on PostgreSQL follow the same word rules as SQLit
 ### Tests
 
 - New `DataTextSearch` cases: `Scripts.Sqlite`/`.Postgresql`/`.Parity` (multi-script corpus), `WordRules.Postgresql` (the function against `DataQuery.SplitWords` for every Unicode code point), `Limits.Postgresql`, and `UpgradeWordRules.Postgresql` (migration 4).
-
-## Previous Versions
 
 v10.3.0
 

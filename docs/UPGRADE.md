@@ -1,5 +1,9 @@
 # LiteGraph Upgrade Guide
 
+## Upgrading From v10.3.1 To v10.3.2 (In-Place)
+
+v10.3.2 is a performance fix with no schema, API, settings, or JSON changes: replace the binaries or bump the image tags to `v10.3.2`. Reads on SQLite no longer slow down as tables grow (each query used to scan every source table once per result column). Clusters can mix 10.3.1 and 10.3.2 nodes, and rolling back to 10.3.1 needs nothing.
+
 ## Upgrading From v10.3.0 To v10.3.1 (In-Place)
 
 v10.3.1 makes PostgreSQL's full-text index follow the same word rules as .NET (see [SEARCH.md](SEARCH.md#differences-between-sqlite-and-postgresql)). In 10.3.0, PostgreSQL ignored non-ASCII digits and numbers (`٣٤٥`, `１２３`, `x²`, `½`), split Indic and Thai words at different places than SQLite, and lowercased `İ` to `i`. Nothing changes on SQLite, and the API is unchanged.
