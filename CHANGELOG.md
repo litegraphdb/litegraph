@@ -1,19 +1,37 @@
 # Change Log
 
-## Unreleased
+## Current Version
 
-- **Postman collection rebuilt by topic.** `LiteGraph.postman_collection.json` is organized by what you are doing (Getting Started, Search, Graphs, Nodes, Edges, Algorithms, Chat, RBAC, Cluster, and so on) instead of by API version, and covers all 256 REST routes, including full-text search (`DataQuery`, `Relevance` ordering) and vector search. Every request, path variable, and query parameter is documented, IDs are collection variables, a pre-request script creates whatever a request needs on an empty server, and every request has a saved example response. Bulk and tenant-wide deletes run only in tenants the collection created, and restarts only when `allowDestructive` is `true`.
-- **Collection generator** in [tools/postman](tools/postman/README.md): rebuilds the collection, fails when a registered route has no request, and refreshes example responses from a Newman run.
-- **Streaming chat** (`chat/completions` with `stream: true`, in both the LiteGraph and OpenAI-compatible formats) is sent with `Content-Type: text/event-stream` instead of `application/json`, so browser `EventSource` clients accept them.
-- **Streaming responses** (graph and subgraph JSONL export, projection exports): Watson updated from 7.3.0 to 7.3.3, which no longer writes the chunked-encoding terminator twice. Postman and Node.js clients rejected those responses.
-- `docs/REST_API.md`: the authorization role, user role assignment, and credential scope assignment examples now match the models (`DisplayName`, `BuiltInRole`, `InheritsToGraphs`, `ResourceScope`; no `Immutable` or `Active`).
+v10.3.1
+
+v10.3.1 makes full-text search on PostgreSQL follow the same word rules as SQLite and .NET, adds read-first and enumeration to the JavaScript and Python SDKs, fixes two streaming bugs in the REST server, and rebuilds the Postman collection around topics. The API is unchanged. PostgreSQL schemas from 10.3.0 are reindexed once on first start; SQLite is unchanged. See [UPGRADE.md](docs/UPGRADE.md#upgrading-from-v1030-to-v1031-in-place).
+
+### Full-text search
+
 - **Full-text search: PostgreSQL follows the .NET word rules exactly** (schema migration 4). In 10.3.0, PostgreSQL ignored non-ASCII digits and numbers (`٣٤٥`, `１２３`, `x²`, `½`, `①`), split Hindi and Thai words at different places than SQLite, and lowercased `İ` to `i`, so those queries returned different results on SQLite and PostgreSQL. `litegraph_data_tsv` now uses an explicit Unicode letter-and-number class generated from `DataQuery.IsWordRune`, corrects every character the server lowercases differently from .NET (measured when the migration runs), and builds its `tsvector` without PostgreSQL's locale-dependent parser; queries are sent as `tsquery` literals. Existing schemas are reindexed once with `REINDEX INDEX CONCURRENTLY`. Ordinary text is indexed exactly as before. See [UPGRADE.md](docs/UPGRADE.md#upgrading-from-v1030-to-v1031-in-place).
 - **Over-long query words on PostgreSQL** (2048 UTF-8 bytes or more) match nothing instead of being dropped from the query by `to_tsquery`.
 - **Documented provider differences**: [SEARCH.md](docs/SEARCH.md#differences-between-sqlite-and-postgresql) lists where SQLite's `unicode61` tokenizer (Unicode 6.1 tables, case folding, decomposed accents) departs from the word rules, and PostgreSQL's index limits (2047-byte words, position 16,383, 256 positions per word, 1 MB per document).
-- New `DataTextSearch` cases: `Scripts.Sqlite`/`.Postgresql`/`.Parity` (multi-script corpus), `WordRules.Postgresql` (the function against `DataQuery.SplitWords` for every Unicode code point), `Limits.Postgresql`, and `UpgradeWordRules.Postgresql` (migration 4).
+
+### SDKs
+
 - **SDKs**: the JavaScript SDK adds `readFirstGraph`/`readFirstNode`/`readFirstEdge` and `enumerateGraphs`/`enumerateNodes`/`enumerateEdges` (v2.0 enumeration); the Python SDK adds `read_first()` and `enumerate()` on `Graph`, `Node`, and `Edge` and `EnumerationRequestModel`. Both carry `DataQuery` and `Relevance` ordering, so full-text search is available on the search, read-first, and enumeration routes in all three SDKs.
 
-## Current Version
+### REST server
+
+- **Streaming chat** (`chat/completions` with `stream: true`, in both the LiteGraph and OpenAI-compatible formats) is sent with `Content-Type: text/event-stream` instead of `application/json`, so browser `EventSource` clients accept them.
+- **Streaming responses** (graph and subgraph JSONL export, projection exports): Watson updated from 7.3.0 to 7.3.3, which no longer writes the chunked-encoding terminator twice. Postman and Node.js clients rejected those responses.
+
+### Postman and docs
+
+- **Postman collection rebuilt by topic.** `LiteGraph.postman_collection.json` is organized by what you are doing (Getting Started, Search, Graphs, Nodes, Edges, Algorithms, Chat, RBAC, Cluster, and so on) instead of by API version, and covers all 256 REST routes, including full-text search (`DataQuery`, `Relevance` ordering) and vector search. Every request, path variable, and query parameter is documented, IDs are collection variables, a pre-request script creates whatever a request needs on an empty server, and every request has a saved example response. Bulk and tenant-wide deletes run only in tenants the collection created, and restarts only when `allowDestructive` is `true`.
+- **Collection generator** in [tools/postman](tools/postman/README.md): rebuilds the collection, fails when a registered route has no request, and refreshes example responses from a Newman run.
+- `docs/REST_API.md`: the authorization role, user role assignment, and credential scope assignment examples now match the models (`DisplayName`, `BuiltInRole`, `InheritsToGraphs`, `ResourceScope`; no `Immutable` or `Active`).
+
+### Tests
+
+- New `DataTextSearch` cases: `Scripts.Sqlite`/`.Postgresql`/`.Parity` (multi-script corpus), `WordRules.Postgresql` (the function against `DataQuery.SplitWords` for every Unicode code point), `Limits.Postgresql`, and `UpgradeWordRules.Postgresql` (migration 4).
+
+## Previous Versions
 
 v10.3.0
 
@@ -60,8 +78,6 @@ v10.3 adds full-text search over the `Data` property of graphs, nodes, and edges
 - New `DataTextSearch` Touchstone suite (parser, matching rules, combined filters, edges and graphs, paging and counts, index synchronization on every write path including transactions, tenant and graph isolation, invalid data, injection, SQLite and PostgreSQL upgrade, concurrent PostgreSQL initialization, cross-provider parity, REST, and MCP). `Test.Aot` exercises `DataQuery` on both providers.
 - Relevance: `Ranking.Sqlite`/`.Postgresql` (TF-IDF properties, exact scores against an independent oracle, ties, paging, filters, the candidate cap, edges and graphs), `Corpus.Sqlite`/`.Postgresql` (a hand-written 120-document corpus of products, support tickets, recipes, employee profiles, and articles in `Test.Shared/Corpora`: judged relevance for 10 queries, and exact match sets and TF-IDF scores against the oracle for 637 queries), `Corpus.Parity` (identical scores and order on both providers), and `Ranking.Rest` (REST and MCP).
 - Baselines updated for the intended additions only: `Graph`, `Node`, `Edge` and the types that contain them (`TextScore`), `SearchRequest`/`EnumerationRequest` (`DataQuery`), `HealthResponse` (`DataTextSearch`), the nine MCP tool schemas, the chat tool schemas, and the version strings.
-
-## Previous Versions
 
 v10.2.0
 
