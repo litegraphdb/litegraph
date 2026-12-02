@@ -43,29 +43,15 @@ IF NOT EXIST "%OUTPUT%\LiteGraphConsole.%PACKAGE_VERSION%.nupkg" (
 ECHO.
 ECHO Publishing packages to NuGet...
 
+REM Pushing a .nupkg also pushes the .snupkg symbol package next to it.
 dotnet nuget push "%OUTPUT%\LiteGraph.%PACKAGE_VERSION%.nupkg" --api-key "%NUGET_API_KEY%" --source "%NUGET_SOURCE%" --skip-duplicate
 IF ERRORLEVEL 1 GOTO :Error
 
 dotnet nuget push "%OUTPUT%\LiteGraph.Sdk.%PACKAGE_VERSION%.nupkg" --api-key "%NUGET_API_KEY%" --source "%NUGET_SOURCE%" --skip-duplicate
 IF ERRORLEVEL 1 GOTO :Error
 
-IF EXIST "%OUTPUT%\LiteGraph.%PACKAGE_VERSION%.snupkg" (
-  dotnet nuget push "%OUTPUT%\LiteGraph.%PACKAGE_VERSION%.snupkg" --api-key "%NUGET_API_KEY%" --source "%NUGET_SOURCE%" --skip-duplicate
-  IF ERRORLEVEL 1 GOTO :Error
-)
-
-IF EXIST "%OUTPUT%\LiteGraph.Sdk.%PACKAGE_VERSION%.snupkg" (
-  dotnet nuget push "%OUTPUT%\LiteGraph.Sdk.%PACKAGE_VERSION%.snupkg" --api-key "%NUGET_API_KEY%" --source "%NUGET_SOURCE%" --skip-duplicate
-  IF ERRORLEVEL 1 GOTO :Error
-)
-
 dotnet nuget push "%OUTPUT%\LiteGraphConsole.%PACKAGE_VERSION%.nupkg" --api-key "%NUGET_API_KEY%" --source "%NUGET_SOURCE%" --skip-duplicate
 IF ERRORLEVEL 1 GOTO :Error
-
-IF EXIST "%OUTPUT%\LiteGraphConsole.%PACKAGE_VERSION%.snupkg" (
-  dotnet nuget push "%OUTPUT%\LiteGraphConsole.%PACKAGE_VERSION%.snupkg" --api-key "%NUGET_API_KEY%" --source "%NUGET_SOURCE%" --skip-duplicate
-  IF ERRORLEVEL 1 GOTO :Error
-)
 
 ECHO.
 ECHO Published LiteGraph, LiteGraph.Sdk, and LiteGraphConsole %PACKAGE_VERSION%.
