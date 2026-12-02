@@ -258,14 +258,15 @@ namespace LiteGraph.GraphRepositories.Postgresql
         {
             DataTable result = new DataTable();
 
-            do
+            // DataTableLoader.Load advances the reader to the next result set (or closes it), so the loop must not call
+            // NextResult itself: doing so skipped every second result set of a multi-statement command.
+            while (!rdr.IsClosed)
             {
                 DataTable current = new DataTable();
-                DataTableLoader.Load(current, rdr);
+                DataTableLoader.Load(current, rdr, true);
                 if (current.Rows.Count > 0 || current.Columns.Count > 0)
                     result = current;
             }
-            while (!rdr.IsClosed && rdr.NextResult());
 
             return result;
         }

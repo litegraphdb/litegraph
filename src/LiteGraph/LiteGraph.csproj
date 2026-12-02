@@ -3,9 +3,9 @@
 	<PropertyGroup>
 		<TargetFrameworks>net8.0;net10.0</TargetFrameworks>
 		<IsAotCompatible>true</IsAotCompatible>
-		<Version>10.3.1</Version>
+		<Version>10.3.2</Version>
 		<Description>LiteGraph is a property graph database with support for graph relationships, tags, labels, metadata, data, and vectors.</Description>
-		<PackageReleaseNotes>v10.3.1: Full-text search over the Data property of graphs, nodes, and edges (SearchRequest.DataQuery, EnumerationRequest.DataQuery, DataQuery parser, new ReadMany/ReadFirst/ReadMostConnected/ReadLeastConnected overloads). SQLite uses an FTS5 index maintained by triggers; PostgreSQL uses schema migration 3 (litegraph_data_tsv function and GIN indexes). Existing databases are indexed automatically on first start. Additive API; no breaking changes.</PackageReleaseNotes>
+		<PackageReleaseNotes>v10.3.2: Query results are read directly from the data reader instead of DataTable.Load, which called GetSchemaTable; on SQLite that ran one full table scan per result column, so a read by GUID slowed down as the table grew (issue #39). PostgreSQL no longer skips every second result set of a multi-statement command. v10.3.1: Full-text search over the Data property of graphs, nodes, and edges (SearchRequest.DataQuery, EnumerationRequest.DataQuery, DataQuery parser, new ReadMany/ReadFirst/ReadMostConnected/ReadLeastConnected overloads). SQLite uses an FTS5 index maintained by triggers; PostgreSQL uses schema migration 3 (litegraph_data_tsv function and GIN indexes). Existing databases are indexed automatically on first start. Additive API; no breaking changes.</PackageReleaseNotes>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<Authors>Joel Christner</Authors>
 		<Company>Joel Christner</Company>

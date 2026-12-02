@@ -708,7 +708,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
                             cmd.Transaction = _Transaction;
                             using (SqliteDataReader rdr = cmd.ExecuteReader())
                             {
-                                DataTableLoader.Load(result, rdr);
+                                DataTableLoader.Load(result, rdr, false);
                             }
                         }
                     }
@@ -734,7 +734,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
                         {
                             using (SqliteDataReader rdr = cmd.ExecuteReader())
                             {
-                                DataTableLoader.Load(result, rdr);
+                                DataTableLoader.Load(result, rdr, false);
                             }
                         }
                     }
@@ -764,7 +764,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
                         {
                             using (SqliteDataReader rdr = cmd.ExecuteReader())
                             {
-                                DataTableLoader.Load(result, rdr);
+                                DataTableLoader.Load(result, rdr, false);
                             }
                         }
 
@@ -840,7 +840,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
                             token.ThrowIfCancellationRequested();
                             using (SqliteDataReader rdr = cmd.ExecuteReader())
                             {
-                                DataTableLoader.Load(result, rdr);
+                                DataTableLoader.Load(result, rdr, false);
                             }
                         }
                     }
@@ -866,7 +866,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
                         token.ThrowIfCancellationRequested();
                         using (SqliteDataReader rdr = await cmd.ExecuteReaderAsync(token).ConfigureAwait(false))
                         {
-                            DataTableLoader.Load(result, rdr);
+                            DataTableLoader.Load(result, rdr, false);
                         }
                     }
                 }
@@ -896,7 +896,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
                             token.ThrowIfCancellationRequested();
                             using (SqliteDataReader rdr = await cmd.ExecuteReaderAsync(token).ConfigureAwait(false))
                             {
-                                DataTableLoader.Load(result, rdr);
+                                DataTableLoader.Load(result, rdr, false);
                             }
                         }
 
@@ -973,7 +973,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
                                 using (SqliteDataReader rdr = cmd.ExecuteReader())
                                 {
                                     lastResult = new DataTable();
-                                    DataTableLoader.Load(lastResult, rdr);
+                                    DataTableLoader.Load(lastResult, rdr, false);
                                 }
 
                                 if (lastResult != null && lastResult.Rows.Count > 0)
@@ -1027,7 +1027,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
                                 using (SqliteDataReader rdr = cmd.ExecuteReader())
                                 {
                                     lastResult = new DataTable();
-                                    DataTableLoader.Load(lastResult, rdr);
+                                    DataTableLoader.Load(lastResult, rdr, false);
                                 }
 
                                 if (lastResult != null && lastResult.Rows.Count > 0)
@@ -1087,7 +1087,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
                                 using (SqliteDataReader rdr = cmd.ExecuteReader())
                                 {
                                     lastResult = new DataTable();
-                                    DataTableLoader.Load(lastResult, rdr);
+                                    DataTableLoader.Load(lastResult, rdr, false);
                                 }
 
                                 if (lastResult != null && lastResult.Rows.Count > 0)
@@ -1399,7 +1399,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
                     {
                         using (SqliteDataReader rdr = cmd.ExecuteReader())
                         {
-                            DataTableLoader.Load(result, rdr);
+                            DataTableLoader.Load(result, rdr, false);
                         }
                     }
                 }
@@ -1459,7 +1459,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
                             using (SqliteDataReader rdr = cmd.ExecuteReader())
                             {
                                 lastResult = new DataTable();
-                                DataTableLoader.Load(lastResult, rdr);
+                                DataTableLoader.Load(lastResult, rdr, false);
                             }
 
                             if (lastResult != null && lastResult.Rows.Count > 0)

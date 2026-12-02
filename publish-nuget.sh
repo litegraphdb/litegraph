@@ -14,7 +14,7 @@ fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUTPUT="${ROOT}/artifacts/nuget"
 NUGET_SOURCE="https://api.nuget.org/v3/index.json"
-PACKAGE_VERSION="10.3.1"
+PACKAGE_VERSION="10.3.2"
 PACKAGES=(LiteGraph LiteGraph.Sdk LiteGraphConsole)
 
 trap 'echo; echo "NuGet publish failed."' ERR

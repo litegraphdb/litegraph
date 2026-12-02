@@ -398,6 +398,7 @@
                     CreateOnboardingSuite(),
                     CreateScaleOutSuite(),
                     CreateDataTextSearchSuite(),
+                    CreateResultLoadingSuite(),
                     CreateAotSerializationSuite(),
                     CreateAotServerSuite()
                 };

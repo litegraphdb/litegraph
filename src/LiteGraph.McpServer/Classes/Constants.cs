@@ -12,7 +12,7 @@ namespace LiteGraph.McpServer.Classes
         /// <summary>
         /// Software version.
         /// </summary>
-        public static string Version = "v10.3.1";
+        public static string Version = "v10.3.2";
 
         /// <summary>
         /// Logo.

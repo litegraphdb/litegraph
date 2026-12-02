@@ -7914,24 +7914,33 @@
         </member>
         <member name="T:LiteGraph.GraphRepositories.DataTableLoader">
             <summary>
-            Loads query results into a <see cref="T:System.Data.DataTable"/>.
-            <see cref="M:System.Data.DataTable.Load(System.Data.IDataReader)"/> is annotated as unsafe for trimming because a table may contain expression
-            columns, whose evaluation can reach members of arbitrary types through reflection. LiteGraph result tables are
-            created empty and filled only from data readers, so they never have expression columns. Native AOT runs of the
-            SQLite and PostgreSQL repositories (Test.Aot) verify this.
-            Keeping <see cref="M:System.Data.DataTable.Load(System.Data.IDataReader)"/> (rather than copying rows by hand) preserves its exact semantics:
-            key and unique constraints from the reader's schema, merging of rows with the same key, and advancing the reader to
-            the next result set.
+            Loads query results into a <see cref="T:System.Data.DataTable"/> by reading rows directly from the data reader.
+            <see cref="M:System.Data.DataTable.Load(System.Data.IDataReader)"/> is not used because it calls <see cref="M:System.Data.IDataReader.GetSchemaTable"/>,
+            which Microsoft.Data.Sqlite answers by running a query per result column that reads every row of the source table
+            (to find the column's most common storage type), so a single indexed read cost one full table scan per column.
+            Npgsql answers it with an extra catalog query per result.
+            Behavior kept from <see cref="M:System.Data.DataTable.Load(System.Data.IDataReader)"/>: column names (empty names become <c>Column1</c>,
+            <c>Column2</c>, ...; repeated names get a numeric suffix, <c>guid</c>, <c>guid1</c>, ...), rows in the
+            <see cref="F:System.Data.DataRowState.Unchanged"/> state, and advancing the reader to the next result set afterwards (closing it
+            when there is none). Not kept: primary key and unique constraints from the reader's schema, and with them the
+            merging of rows that share a key; every row the query returns is in the table.
             Thread safety: stateless; the table and reader are not thread-safe and must not be shared during the call.
             </summary>
         </member>
-        <member name="M:LiteGraph.GraphRepositories.DataTableLoader.Load(System.Data.DataTable,System.Data.IDataReader)">
+        <member name="M:LiteGraph.GraphRepositories.DataTableLoader.Load(System.Data.DataTable,System.Data.IDataReader,System.Boolean)">
             <summary>
-            Load the reader's current result set into the table, then advance the reader as
-            <see cref="M:System.Data.DataTable.Load(System.Data.IDataReader)"/> does.
+            Load the reader's current result set into the table, then advance the reader to its next result set, closing
+            the reader when there is none.
             </summary>
-            <param name="table">Table without expression columns.</param>
-            <param name="reader">Data reader.</param>
+            <param name="table">Empty table without columns.</param>
+            <param name="reader">Data reader positioned at the result set to load.</param>
+            <param name="typedColumns">
+            True to type each column with <see cref="M:System.Data.IDataRecord.GetFieldType(System.Int32)"/>, for providers whose result columns have
+            one type (PostgreSQL). False to create <see cref="T:System.Object"/> columns that keep each value as the reader returns it,
+            for providers whose values can differ in type from row to row within one column (SQLite).
+            </param>
+            <exception cref="T:System.ArgumentNullException">Thrown when table or reader is null.</exception>
+            <exception cref="T:System.ArgumentException">Thrown when the table already has columns.</exception>
         </member>
         <member name="T:LiteGraph.GraphRepositories.GraphRepositoryBase">
             <summary>
