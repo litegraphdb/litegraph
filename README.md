@@ -66,83 +66,15 @@ Authorization — built-in and custom roles (including the delegable Chat Admin)
 
 </details>
 
-## New In v10.3
+## New In v10.x
 
-v10.3 adds full-text search over the `Data` property of graphs, nodes, and edges. Send `DataQuery` with any graph, node, or edge search, read-first, or enumeration request (`"DataQuery": "\"new york\" engineer*"`) and only objects whose JSON string values contain those words are returned, combined with the existing name, label, tag, and expression filters. Words are ANDed, double quotes match a phrase, `*` matches a prefix, and uppercase `OR` matches either term.
+The v10 releases let LiteGraph run as a stateless cluster, ship as Native AOT, and search the text inside `Data`. Every v10 release after 10.0 upgrades in place. See [`CHANGELOG.md`](CHANGELOG.md) for every change and [UPGRADE.md](docs/UPGRADE.md) for upgrade steps.
 
-- **Relevance ranking**: `"Ordering": "Relevance"` ranks matches by TF-IDF (Lucene's classic formula, statistics per graph) and returns each object's `TextScore`. Scores are computed in .NET, so both providers return the same scores and order for the same matches.
-- **Both providers**: SQLite uses an FTS5 index kept in sync by triggers; PostgreSQL uses a GIN index over a `tsvector` expression that follows the .NET word rules exactly. A parity suite checks that queries return the same objects on both; the few cases where SQLite's tokenizer or PostgreSQL's index limits differ are listed in [SEARCH.md](docs/SEARCH.md#differences-between-sqlite-and-postgresql).
-- **Existing deployments upgrade in place**: the index is created and filled on the first start of 10.3 (SQLite at startup; PostgreSQL as schema migration 3, built without blocking writes). No new settings.
-- **Everywhere search is**: REST, the library, MCP tools (`dataQuery` argument), chat tools, the C#, JavaScript, and Python SDKs, and the dashboard's search dialogs. Health responses report `DataTextSearch`.
-- **Additive API**: one optional request property and new overloads; existing calls and JSON are unchanged.
-
-See [Full-text search over Data](docs/SEARCH.md).
-
-## New In v10.2
-
-v10.2 makes all of LiteGraph available as Native AOT: the library and the C# SDK can be used in Native AOT and trimmed applications, and the REST server, MCP server, and console tools can be published as native executables (and native container images) that need no .NET runtime. Nothing changes unless you opt in: JSON output, storage, settings, the REST and MCP APIs, and the public .NET API are unchanged, the default builds and Docker images still run on the .NET runtime, and every deployment upgrades in place.
-
-- **Executables**: `dotnet publish -c Release -r <rid> -p:PublishAot=true` turns `LiteGraph.Server`, `LiteGraph.McpServer`, `LiteGraphConsole` (`lg`), `LoadGenerator`, or `LiteGraph.SampleDatabase` into a native executable that runs exactly like the default build, with the same settings files and options. `Dockerfile.native` and each deployment's `compose.native.yaml` do the same for containers (about 65 MB instead of about 400 MB for the server image).
-- **Library and C# SDK**: both set `IsAotCompatible`. Every type they serialize has source-generated metadata (`LiteGraphJsonContext`, `LiteGraphSdkJsonContext`). Applications that store their own classes in `Data` register a `JsonSerializerContext` once with `Serializer.AddTypeInfoResolver`, or pass type metadata to the new `ConvertData` and `DeserializeJson` overloads; under the JIT nothing changes.
-- **One code path**: the servers and tools serialize only through source-generated metadata in every build, so the default build runs exactly what a native build runs, and new baseline suites check that JSON output (every model and server type, the settings file, chat streams, the OpenAPI document, the chat and MCP tool schemas) is byte-for-byte unchanged.
-- **Fixes**: timestamps keep their UTC value through JSON on machines not set to UTC; a server configured for SSL from a PFX file can serialize its settings again (settings API, `--showconfig`).
-- **Packages**: PolyPrompt 3.2.0, Voltaic 2.3.0, Watson 7.3.0, SyslogLogging 2.4.0, and Clutch.Sdk 0.3.0, the Native AOT compatible releases.
-- **CI** runs every test on every commit on Linux, macOS, and Windows, including the native builds and the Docker deployments with both kinds of images.
-
-See [Native AOT](docs/AOT.md) for the commands, the container images, and what applications that embed the library need to know.
-
-## New In v10.1
-
-v10.1 updates dependencies. **MCP clients must update tool names**: the MCP server's tools now use underscores instead of slashes (`graph_get` instead of `graph/get`, `chat_endpoint_all` instead of `chat/endpoint/all`), because the MCP specification allows only letters, digits, `_`, `-`, and `.` in tool names. Replace each `/` with `_`; arguments and results are unchanged. The chat assistant's tool names change the same way. Storage is unchanged, so SQLite and PostgreSQL deployments upgrade in place.
-
-- MCP over TCP and WebSocket returns tool result objects instead of bare strings, schema validation failures come back as `isError` tool results, and a new `ToolCallsPerSecond` setting in `litegraph-mcp.json` enables Voltaic's per-client rate limit (off by default).
-- Chat and RAG use PolyPrompt 3.1, with a completion, embedding, or model client per endpoint capability.
-- Updated packages: PolyPrompt 3.1.0, Voltaic 2.2.1, HnswLite 2.1.0, Caching 5.1.2, Padlock 1.2.0, RestWrapper 3.3.1, SyslogLogging 2.3.1, Timestamps 1.0.13, Watson 7.2.2; tests use Touchstone 0.2.0, NUnit 5.0.0, and coverlet.collector 10.1.0.
-
-## New In v10.0
-
-v10.0 lets LiteGraph run as several identical nodes behind a load balancer. It is a major release: PostgreSQL deployments now require the pgvector extension, and stored vectors are converted to pgvector on first start, with no way back to 9.x afterward. Read the [upgrade guide](docs/UPGRADE.md) and back up before upgrading.
-
-- Nodes keep no state of their own. On PostgreSQL, vectors live in a pgvector column and vector search runs in the database against a shared HNSW index, so every node returns the same results. Filtered and unindexed searches also run in SQL now instead of loading every candidate vector into the server.
-- Cluster mode (`LITEGRAPH_CLUSTER_ENABLE=true`) turns off the object and authorization caches, so a delete or a revoked permission applies on every node immediately, and coordinates schema migrations, background jobs, vector index builds, settings writes, and rolling restarts through [Clutch](https://github.com/jchristn/clutch) distributed locks. Reads, writes, and searches take no distributed lock.
-- Cluster nodes register in Redis every two seconds. `GET /v1.0/cluster/nodes` lists every node with its state and health, a settings change reaches every node within seconds, `POST /v1.0/cluster/restart` restarts the nodes one at a time while the cluster keeps serving, and single nodes can be restarted or removed. `GET /v1.0/cluster/locks` and `GET /v1.0/cluster/jobs` show the locks held in Clutch and the latest run of each background job.
-- `GET /v1.0/health/live` and `GET /v1.0/health/ready`, and an `x-litegraph-node` header on every response. Losing Clutch or Redis leaves every node serving (readiness reports `Degraded`); only coordinated work waits.
-- A reorganized dashboard: six sidebar entries (Home, Graphs, Chat, Access, System, Developer) with tabs, each tab at its own URL, one graph selector shared by every graph tab, and a Cluster page for nodes, rolling restarts, jobs, and locks.
-- Per-node metrics and a LiteGraph Cluster Grafana dashboard; every dashboard gains a node filter. Request history records the node that handled each request and, behind a trusted load balancer, the real client address. Chat streams send keepalives so load balancer idle timeouts do not cut long answers.
-- Faster vector search: results' nodes, vectors, labels, and tags load in one query each, about 40% faster on a single connection and more than twice as fast under load on a cluster.
-- SDKs record the node that answered, retry idempotent requests on connection failures and 502, 503, and 504 with backoff, and gain cluster, health, and request history methods. The MCP server gains read-only `cluster_status`, `cluster_nodes`, and `cluster_node` tools.
-- Three Docker deployments under [`docker/`](docker/): single node on SQLite, single node on PostgreSQL with pgvector, and a three-node cluster with Nginx (Switchboard optional), two Clutch nodes, Redis, smoke tests, and a failover test.
-- Fixes: server security tokens now expire; a SQLite HnswLite index is rebuilt from the database after a restart instead of returning no results; Euclidean and dot-product searches on an indexed PostgreSQL graph return real Euclidean and dot-product values; turning caching off no longer throws.
-
-See [Clustering](docs/CLUSTERING.md) for how a cluster works and how to run one.
-
-## New In v9.0
-
-v9.0 adds native graph algorithms across the whole product surface. Additive release — no storage migration required.
-
-- Eleven algorithms: degree, closeness, eigenvector, and betweenness centrality; PageRank; weakly and strongly connected components; label-propagation and Louvain community detection; clustering coefficient; and k-core — computed over a whole-graph in-memory adjacency with a configurable node/edge ceiling.
-- Optional write-back materializes per-node results into node data (DSL-queryable), an opt-in result cache, and a new `Algorithm` authorization resource type (compute/export require read; write-back/import require write).
-- Callable from the client, the REST API, the `algorithm/*` MCP tools, the native query language (`CALL litegraph.algo.*`), the dashboard, and the C#, JavaScript, and Python SDKs.
-- Graph projection export (node-link JSON, edge list, GraphML) and results import for round-tripping to external engines such as rustworkx/NetworkX for algorithms beyond native scope.
-- Node embedding generation via the tenant's embedding endpoint (stored as HNSW-indexable node vectors), Prometheus/OpenTelemetry instrumentation with a provisioned Grafana algorithms dashboard, and dual-storage (SQLite + PostgreSQL) test coverage.
-
-## New In v8.x
-
-v8 unified accounts and observability (v8.0, breaking) and added LLM chat over graph data (v8.1).
-
-- LLM chat built into the server. Tenants register completion and embedding endpoints for OpenAI (and compatibles), Ollama, Gemini, Anthropic, and VoyageAI; keys are stored server-side and returned redacted.
-- The model queries the graph through a curated tool catalog (same names as the MCP tools), dispatched in-process under the caller's tenant and RBAC. Mutations are opt-in.
-- Grounded, streaming answers. Graph-bound threads get automatic vector retrieval; responses stream over SSE, and every turn persists TTFT, tokens/sec, per-stage timings, tool transcripts, and a trace ID.
-- OpenAI- and Ollama-compatible graph chat routes, so existing chat clients can talk to a graph using those wire formats.
-- A full dashboard chat client: streaming markdown, model selector, slash commands, per-turn statistics, feedback, model preload, and an admin history view. Chat also reaches the MCP server and the C#, Python, and JavaScript SDKs.
-- Delegable chat administration via a `Chat` authorization resource and built-in `ChatAdmin` role.
-- Zero get-all APIs. Every list-returning REST route and MCP list tool responds with a paginated `EnumerationResult` envelope — never a bare array — with a guard test over the OpenAPI spec to prevent regression.
-- One account model. `IsSystemAdmin` and `IsTenantAdmin` flags replace the separate administrator login; everyone else is governed by role and credential-scope RBAC. The static administrator token remains as a break-glass credential.
-- One login, one dashboard, driven by a single capability map; system administrators edit `litegraph.json` from a settings page with live apply or restart.
-- Everything is measured. Every REST route, MCP tool, and chat turn reports to Prometheus (with per-domain Grafana dashboards), and logs flow into Grafana through Loki and Alloy.
-- Upgrading: v8.0 starts fresh (migrate from v7 via JSONL export/import); v8.1 upgrades in place, but clients that consumed list responses as bare arrays must adopt the enumeration envelope.
-
-See [Chat](docs/CHAT.md) for the chat architecture and [REST API](docs/REST_API.md) for the routes.
+- **Full-text search over `Data` (v10.3)**: send `DataQuery` with any graph, node, or edge search, read-first, or enumeration request (`"DataQuery": "\"new york\" engineer*"`) to match words in the JSON string values of `Data`, combined with the name, label, tag, and expression filters. `"Ordering": "Relevance"` ranks matches by TF-IDF and returns each object's `TextScore`. SQLite (FTS5) and PostgreSQL (GIN over `tsvector`) return the same matches and scores. Available in REST, the library, MCP and chat tools, all three SDKs, and the dashboard. See [Full-text search over Data](docs/SEARCH.md).
+- **Native AOT (v10.2)**: the library and C# SDK work in Native AOT and trimmed applications, and the REST server, MCP server, and console tools publish as native executables and container images (about 65 MB instead of about 400 MB for the server image) that need no .NET runtime. Default builds are unchanged. See [Native AOT](docs/AOT.md).
+- **MCP tool names (v10.1)**: MCP and chat tools use underscores instead of slashes (`graph_get` instead of `graph/get`), as the MCP specification requires. **MCP clients must update tool names.**
+- **Clustering (v10.0)**: several identical, stateless nodes share one PostgreSQL database behind a load balancer, with vector search in pgvector, coordination through [Clutch](https://github.com/jchristn/clutch) locks, node registration in Redis, rolling restarts, health endpoints, and a Cluster page in the dashboard. **PostgreSQL deployments now require pgvector**, and stored vectors are converted on first start with no way back to 9.x; back up first. See [Clustering](docs/CLUSTERING.md).
+- **Docker deployments (v10.0)**: single node on SQLite, single node on PostgreSQL with pgvector, and a three-node cluster with Nginx, Clutch, Redis, smoke tests, and a failover test, under [`docker/`](docker/).
 
 ## Repository Layout
 
