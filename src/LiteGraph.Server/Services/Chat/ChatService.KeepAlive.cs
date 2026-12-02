@@ -2,6 +2,7 @@ namespace LiteGraph.Server.Services.Chat
 {
     using System.Runtime.CompilerServices;
     using System.Threading.Tasks;
+    using LiteGraph.Server.Classes;
     using WatsonWebserver.Core;
 
     /// <summary>
@@ -20,6 +21,9 @@ namespace LiteGraph.Server.Services.Chat
 
         private void BeginSse(HttpContextBase ctx)
         {
+            // The pre-routing handler sets a JSON content type on every response, and Watson keeps a content type that
+            // is already set, so an SSE stream must set its own.
+            ctx.Response.ContentType = Constants.EventStreamContentType;
             ctx.Response.ServerSentEvents = true;
             _KeepAlives.AddOrUpdate(ctx, new SseKeepAlive(ctx, _Settings.Chat.SseKeepAliveSeconds));
         }

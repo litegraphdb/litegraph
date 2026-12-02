@@ -871,6 +871,7 @@ namespace Test.Shared
                         using (HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false))
                         {
                             AssertEqual(200, (int)response.StatusCode, "Streaming completion returns 200");
+                            AssertEqual("text/event-stream", response.Content.Headers.ContentType?.MediaType, "Streaming completion is served as text/event-stream");
                             string body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
 
                             int started = body.IndexOf("\"event\":\"started\"", StringComparison.Ordinal);
@@ -2193,6 +2194,7 @@ namespace Test.Shared
                         using (HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false))
                         {
                             AssertEqual(200, (int)response.StatusCode, "OpenAI-format streaming returns 200");
+                            AssertEqual("text/event-stream", response.Content.Headers.ContentType?.MediaType, "OpenAI-format streaming is served as text/event-stream");
                             string body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
 
                             AssertTrue(body.Contains("\"object\":\"chat.completion.chunk\""), "Stream carries chat.completion.chunk frames");

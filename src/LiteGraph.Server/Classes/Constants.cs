@@ -263,6 +263,11 @@ namespace LiteGraph.Server.Classes
         /// </summary>
         public static string FaviconContentType = "image/x-icon";
 
+        /// <summary>
+        /// Content-type value for server-sent event streams.
+        /// </summary>
+        public static string EventStreamContentType = "text/event-stream; charset=utf-8";
+
         #endregion
 
         #region HTML
