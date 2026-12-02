@@ -11116,6 +11116,48 @@
             <param name="token">Cancellation token.</param>
             <returns>Vector search results containing edges.</returns>
         </member>
+        <member name="T:LiteGraph.GraphRepositories.KeysetMarker">
+            <summary>
+            The sort key of the last row of a page, used by the paged read loops (ReadAllInTenant, ReadAllInGraph, and the
+            unfiltered ReadMany paths) to ask for the rows that follow it instead of skipping rows with OFFSET.
+            The values are taken verbatim from the row as stored, never re-formatted from the parsed object, so the marker
+            compares equal to the stored value of its own row on every provider.
+            Thread safety: immutable after construction; safe to share.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.GraphRepositories.KeysetMarker.CreatedUtc">
+            <summary>
+            The row's stored createdutc value, never null.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.GraphRepositories.KeysetMarker.Guid">
+            <summary>
+            The row's stored guid value, never null.
+            </summary>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.KeysetMarker.#ctor(System.String,System.String)">
+            <summary>
+            Instantiate the marker.
+            </summary>
+            <param name="createdUtc">Stored createdutc value.</param>
+            <param name="guid">Stored guid value.</param>
+            <exception cref="T:System.ArgumentNullException">Thrown when either value is null.</exception>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.KeysetMarker.FromRow(System.Data.DataRow)">
+            <summary>
+            Build a marker from a result row that has createdutc and guid columns.
+            </summary>
+            <param name="row">Last row of a page.</param>
+            <returns>Marker, or null when the row lacks either column or either value is null, in which case the caller
+            must continue with OFFSET.</returns>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.KeysetMarker.Literal(System.String)">
+            <summary>
+            Quote a value as a SQL string literal, doubling embedded single quotes.
+            </summary>
+            <param name="value">Value.</param>
+            <returns>Quoted literal.</returns>
+        </member>
         <member name="T:LiteGraph.GraphRepositories.KeysetOrdering">
             <summary>
             Builds deterministic ORDER BY clauses and matching continuation (marker) predicates for enumeration queries.
@@ -11139,13 +11181,42 @@
             <summary>
             Build a predicate selecting the rows that follow a marker row in the ordering produced by
             <see cref="M:LiteGraph.GraphRepositories.KeysetOrdering.OrderBy(System.Boolean,System.String[])"/> with the same direction and columns. For columns (a, b) this yields
-            ((a &gt; va) OR (a = va AND b &gt; vb)) for ascending order, and the same with &lt; for descending order.
+            (a &gt;= va AND ((a &gt; va) OR (a = va AND b &gt; vb))) for ascending order, and the same with &lt;= and &lt; for
+            descending order. The leading bound is implied by the expansion and is there so the database can seek an index.
             </summary>
             <param name="descending">True if the ordering is descending, false if ascending.</param>
             <param name="columns">Sort columns, most significant first, matching the ORDER BY clause.</param>
             <param name="literals">SQL literals holding the marker row's value for each column, already quoted and sanitized.</param>
             <returns>Parenthesized predicate.</returns>
             <exception cref="T:System.ArgumentException">Thrown when no columns are supplied or the column and literal counts differ.</exception>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.KeysetOrdering.SupportsRowMarker(LiteGraph.EnumerationOrderEnum)">
+            <summary>
+            True when the paged read loops can continue the ordering from the last row of a page with a
+            <see cref="T:LiteGraph.GraphRepositories.KeysetMarker"/>: the creation-time and GUID orderings, whose columns are present and non-null in
+            every table. Other orderings continue with OFFSET.
+            </summary>
+            <param name="order">Enumeration order.</param>
+            <returns>True if keyset continuation is used for the order.</returns>
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.KeysetOrdering.PageClause(LiteGraph.EnumerationOrderEnum,System.String,System.Int32,System.Int32,LiteGraph.GraphRepositories.KeysetMarker)">
+            <summary>
+            Build the tail of a single-table page query that already ends in a WHERE clause: an optional continuation
+            predicate, the ORDER BY clause, and LIMIT/OFFSET.
+            For orders where <see cref="M:LiteGraph.GraphRepositories.KeysetOrdering.SupportsRowMarker(LiteGraph.EnumerationOrderEnum)"/> is true the ORDER BY clause is built
+            here over unqualified createdutc and guid columns; with a marker the page starts after the marker row and no
+            OFFSET is used, so the database seeks the (tenantguid[, graphguid], createdutc, guid) index instead of sorting
+            or skipping earlier rows. Other orders use <paramref name="offsetOrderBy"/> with LIMIT and OFFSET, unchanged.
+            </summary>
+            <param name="order">Enumeration order.</param>
+            <param name="offsetOrderBy">Complete ORDER BY clause used for orders without keyset continuation.</param>
+            <param name="batchSize">Maximum rows in the page; must be at least 1.</param>
+            <param name="skip">Rows to skip when <paramref name="marker"/> is null; must be zero or more.</param>
+            <param name="marker">Last row of the previous page, or null for the first page.</param>
+            <returns>Query tail including the terminating semicolon.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="offsetOrderBy"/> is null or empty.</exception>
+            <exception cref="T:System.ArgumentOutOfRangeException">Thrown when <paramref name="batchSize"/> is less than 1 or
+            <paramref name="skip"/> is negative.</exception>
         </member>
         <member name="T:LiteGraph.GraphRepositories.Postgresql.Implementations.AdminMethods">
             <summary>
@@ -12418,6 +12489,17 @@
         <member name="F:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.MigrationDataTextWordRules">
             <summary>
             Schema migration version that rebuilds litegraph_data_tsv with the .NET word and lowercase rules and reindexes.
+            </summary>
+        </member>
+        <member name="F:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.MigrationEnumerationOrderIndexes">
+            <summary>
+            Schema migration version that adds (tenantguid[, graphguid], createdutc, guid) indexes so paged reads in creation
+            order seek an index instead of sorting the tenant's or graph's rows for every page (issue #40).
+            </summary>
+        </member>
+        <member name="F:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.EnumerationOrderIndexes">
+            <summary>
+            Indexes added by migration 5, as table, index name, and column list.
             </summary>
         </member>
         <member name="F:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.DataTextTables">

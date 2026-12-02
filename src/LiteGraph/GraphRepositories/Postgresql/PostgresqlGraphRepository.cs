@@ -290,6 +290,7 @@
                 await EnsureIntegrityConstraintsAsync(token).ConfigureAwait(false);
                 bool dataTextIndexBuilt = await EnsureDataTextIndexAsync(token).ConfigureAwait(false);
                 await EnsureDataTextWordRulesAsync(dataTextIndexBuilt, token).ConfigureAwait(false);
+                await EnsureEnumerationOrderIndexesAsync(token).ConfigureAwait(false);
                 await EnsureBuiltInAuthorizationRolesAsync(token).ConfigureAwait(false);
             }
         }

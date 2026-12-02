@@ -372,7 +372,7 @@ namespace Test.Shared
                     AssertEqual("25", converted, "All valid legacy vectors converted; the corrupt row is left empty");
 
                     string? migrations = await ScaleOutScalarAsync(connectionString, "SELECT string_agg(version::text, ',' ORDER BY version) FROM \"" + schema + "\".schemamigrations", token).ConfigureAwait(false);
-                    AssertEqual("1,2,3,4", migrations, "All four migrations recorded");
+                    AssertEqual("1,2,3,4,5", migrations, "All five migrations recorded");
 
                     VectorMetadata? sample = null;
                     await foreach (VectorMetadata v in client.Vector.ReadAllInGraph(tenantGuid, graphGuid, token: token).ConfigureAwait(false))
@@ -390,7 +390,7 @@ namespace Test.Shared
                 {
                     client.InitializeRepository();
                     string? migrations = await ScaleOutScalarAsync(connectionString, "SELECT COUNT(*) FROM \"" + schema + "\".schemamigrations", token).ConfigureAwait(false);
-                    AssertEqual("4", migrations, "A second start does not re-run migrations");
+                    AssertEqual("5", migrations, "A second start does not re-run migrations");
                 }
             }
             finally

@@ -2,6 +2,25 @@
 
 ## Current Version
 
+v10.3.3
+
+v10.3.3 makes paged reads in creation order take time proportional to the rows read. The API, settings, and JSON output are unchanged; SQLite adds indexes on first start and PostgreSQL runs schema migration 5. See [UPGRADE.md](docs/UPGRADE.md#upgrading-from-v1032-to-v1033-in-place).
+
+### Storage
+
+- **Paged reads no longer sort the whole graph for every page** ([#40](https://github.com/litegraphdb/litegraph/issues/40)). `ReadAllInGraph` and `ReadAllInTenant` (graphs, nodes, edges, labels, tags, vectors) asked for each page with `ORDER BY createdutc, guid LIMIT n OFFSET skip`, and no index covered that order, so every page sorted all of the graph's rows, including the data and vector columns, and then skipped the earlier ones. A full read took time proportional to the square of the row count (71,000 vectors: 192 s in the report). Two changes fix it:
+  - **Keyset continuation.** After the first page, the read loops ask for the rows that follow the last row of the previous page (`(createdutc, guid) > (last)`) instead of using `OFFSET`. This covers `CreatedAscending`, `CreatedDescending` (the default), `GuidAscending`, and `GuidDescending`, for `ReadAllInGraph`, `ReadAllInTenant`, and the unfiltered `ReadMany` paths of labels, tags, and vectors. The marker values are taken verbatim from the stored row. Other orders (name, cost) still page with `OFFSET`.
+  - **Indexes on (tenantguid, graphguid, createdutc, guid) and (tenantguid, createdutc, guid)** for nodes, edges, labels, tags, and vectors, and (tenantguid, createdutc, guid) for graphs, so pages in creation order are read from an index in either direction with no sort. SQLite creates them at startup (`CREATE INDEX IF NOT EXISTS`); PostgreSQL builds them in schema migration 5 with `CREATE INDEX CONCURRENTLY`.
+  - **Deletes during a read no longer skip rows.** With `OFFSET`, deleting rows that a read had already returned shifted later rows out of it; continuing from the last row returns every remaining row.
+- **Continuation predicates seek the index.** Marker-based continuation (`ContinuationToken`) and the new keyset pages add a bound on the leading sort column (`createdutc >= x AND (...)`), which the OR expansion implies, so PostgreSQL seeks the index to the marker instead of filtering every earlier row.
+
+### Tests
+
+- New `Pagination` suite (SQLite and PostgreSQL): `PagesMatchSingleRead` compares pages of 13 rows, with and without `skip`, against a single-page read for every keyset order of graphs, nodes, edges, labels, tags, and vectors, with creation-time ties straddling pages; `DeleteDuringRead` deletes the first page during a read (10.3.2 skips 10 of 60 nodes); `IndexPlans` runs the captured page queries through `EXPLAIN` and requires a `createdutc_guid` index, no sort, and no `OFFSET` after the first page, and checks migration 5; `FullReadScaling.Sqlite` requires a read of 16,000 nodes to take at most 8 times as long as 4,000 nodes (10.3.2: 16.6 times).
+- `ScaleOut` legacy-BYTEA case expects migrations 1 to 5.
+
+## Previous Versions
+
 v10.3.2
 
 v10.3.2 fixes SQLite reads that slowed down as tables grew. The API, schema, settings, and JSON output are unchanged; upgrade in place. See [UPGRADE.md](docs/UPGRADE.md#upgrading-from-v1031-to-v1032-in-place).
@@ -18,8 +37,6 @@ v10.3.2 fixes SQLite reads that slowed down as tables grew. The API, schema, set
 ### Tests
 
 - New `ResultLoading` suite: `ReadByGuidTableSize.Sqlite` and `ReadByGuidTableSize.Postgresql` compare the median read by GUID on a 100-node table and on the same table at 30,000 nodes (fails on 10.3.1: 57 ms versus 0.8 ms on SQLite).
-
-## Previous Versions
 
 v10.3.1
 

@@ -27,7 +27,7 @@ namespace LiteGraph.McpServer.Classes
         /// <summary>
         /// Software version.
         /// </summary>
-        public string SoftwareVersion { get; set; } = "v10.3.2";
+        public string SoftwareVersion { get; set; } = "v10.3.3";
 
         /// <summary>
         /// Node information.

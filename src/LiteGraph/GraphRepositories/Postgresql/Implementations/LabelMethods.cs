@@ -142,10 +142,11 @@
             [EnumeratorCancellation] CancellationToken token = default)
         {
             if (skip < 0) throw new ArgumentOutOfRangeException(nameof(skip));
+            KeysetMarker marker = null;
             while (true)
             {
                 token.ThrowIfCancellationRequested();
-                DataTable result = await _Repo.ExecuteQueryAsync(LabelQueries.SelectAllInTenant(tenantGuid, _Repo.SelectBatchSize, skip, order), false, token).ConfigureAwait(false);
+                DataTable result = await _Repo.ExecuteQueryAsync(LabelQueries.SelectAllInTenant(tenantGuid, _Repo.SelectBatchSize, skip, order, marker), false, token).ConfigureAwait(false);
                 if (result == null || result.Rows.Count < 1) break;
 
                 for (int i = 0; i < result.Rows.Count; i++)
@@ -157,6 +158,7 @@
                 }
 
                 if (result.Rows.Count < _Repo.SelectBatchSize) break;
+                if (KeysetOrdering.SupportsRowMarker(order)) marker = KeysetMarker.FromRow(result.Rows[result.Rows.Count - 1]);
             }
         }
 
@@ -169,10 +171,11 @@
             [EnumeratorCancellation] CancellationToken token = default)
         {
             if (skip < 0) throw new ArgumentOutOfRangeException(nameof(skip));
+            KeysetMarker marker = null;
             while (true)
             {
                 token.ThrowIfCancellationRequested();
-                DataTable result = await _Repo.ExecuteQueryAsync(LabelQueries.SelectAllInGraph(tenantGuid, graphGuid, _Repo.SelectBatchSize, skip, order), false, token).ConfigureAwait(false);
+                DataTable result = await _Repo.ExecuteQueryAsync(LabelQueries.SelectAllInGraph(tenantGuid, graphGuid, _Repo.SelectBatchSize, skip, order, marker), false, token).ConfigureAwait(false);
                 if (result == null || result.Rows.Count < 1) break;
 
                 for (int i = 0; i < result.Rows.Count; i++)
@@ -184,6 +187,7 @@
                 }
 
                 if (result.Rows.Count < _Repo.SelectBatchSize) break;
+                if (KeysetOrdering.SupportsRowMarker(order)) marker = KeysetMarker.FromRow(result.Rows[result.Rows.Count - 1]);
             }
         }
 
@@ -225,13 +229,14 @@
         {
             if (skip < 0) throw new ArgumentOutOfRangeException(nameof(skip));
 
+            KeysetMarker marker = null;
             while (true)
             {
                 token.ThrowIfCancellationRequested();
                 string query = null;
                 if (graphGuid == null)
                 {
-                    query = LabelQueries.SelectAllInTenant(tenantGuid, _Repo.SelectBatchSize, skip, order);
+                    query = LabelQueries.SelectAllInTenant(tenantGuid, _Repo.SelectBatchSize, skip, order, marker);
                 }
                 else
                 {
@@ -266,7 +271,8 @@
                                 graphGuid.Value,
                                 _Repo.SelectBatchSize,
                                 skip,
-                                order);
+                                order,
+                                marker);
                         }
                         else
                         {
@@ -292,6 +298,7 @@
                 }
 
                 if (result.Rows.Count < _Repo.SelectBatchSize) break;
+                if (KeysetOrdering.SupportsRowMarker(order)) marker = KeysetMarker.FromRow(result.Rows[result.Rows.Count - 1]);
             }
         }
 

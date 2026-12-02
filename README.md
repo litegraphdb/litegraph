@@ -4,7 +4,7 @@
 
 [![NuGet Version](https://img.shields.io/nuget/v/LiteGraph.svg?style=flat)](https://www.nuget.org/packages/LiteGraph/) [![NuGet](https://img.shields.io/nuget/dt/LiteGraph.svg)](https://www.nuget.org/packages/LiteGraph) [![Documentation](https://img.shields.io/badge/docs-litegraph.readme.io-blue)](https://litegraph.readme.io/)
 
-Current release: `v10.3.2`.
+Current release: `v10.3.3`.
 
 LiteGraph is a property graph database for applications that need graph relationships, tags, labels, JSON data, and vector search in one persistence layer. It can be embedded in a .NET process with `LiteGraphClient`, run as a standalone REST server, used through official SDKs, managed through the dashboard, or controlled by AI agents through the Model Context Protocol (MCP).
 
@@ -70,6 +70,7 @@ Authorization — built-in and custom roles (including the delegable Chat Admin)
 
 The v10 releases let LiteGraph run as a stateless cluster, ship as Native AOT, and search the text inside `Data`. Every v10 release after 10.0 upgrades in place. See [`CHANGELOG.md`](CHANGELOG.md) for every change and [UPGRADE.md](docs/UPGRADE.md) for upgrade steps.
 
+- **Faster paged reads (v10.3.3)**: reading a whole graph page by page (`ReadAllInGraph`, `ReadAllInTenant`, and the routes and tools built on them) continues each page after the last row of the previous one, using new `(tenantguid, graphguid, createdutc, guid)` indexes, instead of sorting the graph for every page; a full read now takes time proportional to its size ([#40](https://github.com/litegraphdb/litegraph/issues/40)).
 - **Full-text search over `Data` (v10.3)**: send `DataQuery` with any graph, node, or edge search, read-first, or enumeration request (`"DataQuery": "\"new york\" engineer*"`) to match words in the JSON string values of `Data`, combined with the name, label, tag, and expression filters. `"Ordering": "Relevance"` ranks matches by TF-IDF and returns each object's `TextScore`. SQLite (FTS5) and PostgreSQL (GIN over `tsvector`) return the same matches and scores. Available in REST, the library, MCP and chat tools, all three SDKs, and the dashboard. See [Full-text search over Data](docs/SEARCH.md).
 - **Native AOT (v10.2)**: the library and C# SDK work in Native AOT and trimmed applications, and the REST server, MCP server, and console tools publish as native executables and container images (about 65 MB instead of about 400 MB for the server image) that need no .NET runtime. Default builds are unchanged. See [Native AOT](docs/AOT.md).
 - **MCP tool names (v10.1)**: MCP and chat tools use underscores instead of slashes (`graph_get` instead of `graph/get`), as the MCP specification requires. **MCP clients must update tool names.**
@@ -218,11 +219,11 @@ At startup, LiteGraph warns through the console and configured logging/syslog wh
 
 ## Docker Images
 
-The Compose deployments use these images, selected by `LITEGRAPH_IMAGE_TAG` (default `v10.3.2`):
+The Compose deployments use these images, selected by `LITEGRAPH_IMAGE_TAG` (default `v10.3.3`):
 
-- `jchristn77/litegraph:v10.3.2`
-- `jchristn77/litegraph-mcp:v10.3.2`
-- `jchristn77/litegraph-ui:v10.3.2`
+- `jchristn77/litegraph:v10.3.3`
+- `jchristn77/litegraph-mcp:v10.3.3`
+- `jchristn77/litegraph-ui:v10.3.3`
 
 These run the server and MCP server on the .NET runtime. Smaller Native AOT images can be built from `Dockerfile.native` and started with each deployment's `compose.native.yaml`; see [docker/README.md](docker/README.md#native-aot-images). Building a release tag (a plain `vMAJOR.MINOR.PATCH`) also moves `:latest`; any other tag leaves `:latest` alone. To run a build of your own, build and tag it with `build-all.bat <tag>` and start a deployment with `LITEGRAPH_IMAGE_TAG=<tag>`. PostgreSQL deployments use `pgvector/pgvector:0.8.6-pg17-trixie`; the cluster adds `jchristn77/clutch-server:v0.2.0`, `redis:7.4.9-alpine`, `nginx:1.27-alpine`, and optionally `jchristn77/switchboard:v5.2.2`.
 
