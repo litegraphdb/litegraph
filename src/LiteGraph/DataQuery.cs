@@ -240,7 +240,7 @@ namespace LiteGraph
             return new DataQueryTerm(words, prefix);
         }
 
-        private static bool IsWordRune(Rune rune)
+        internal static bool IsWordRune(Rune rune)
         {
             switch (Rune.GetUnicodeCategory(rune))
             {

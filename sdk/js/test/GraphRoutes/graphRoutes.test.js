@@ -14,6 +14,9 @@ import Graph from '../../src/models/Graph';
 import { EnumerationOrderEnum } from '../../src/enums/EnumerationOrderEnum';
 import SearchResult from '../../src/models/SearchResult';
 import SearchRequest from '../../src/models/SearchRequest';
+import EnumerationResult from '../../src/models/EnumerationResult';
+import ApiErrorResponse from '../../src/models/ApiErrorResponse';
+import { toEnumerationEnvelope } from '../enumerationEnvelope';
 
 const server = getServer(handlers);
 
@@ -128,6 +131,119 @@ describe('GraphRoute Tests', () => {
       const first = new Graph(response.graphs[0]);
       expect(first.TextScore).toBe(1.5);
       expect(new Graph({}).TextScore).toBeNull();
+    });
+
+    test('should read the first graph matching a DataQuery with Relevance ordering', async () => {
+      let capturedBody = null;
+      server.use(
+        http.post(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/first`, async ({ request }) => {
+          capturedBody = await request.json();
+          return HttpResponse.json({ ...graphData[mockGraphGuid], TextScore: 2.25 });
+        })
+      );
+      const response = await api.readFirstGraph({
+        Ordering: EnumerationOrderEnum.Relevance,
+        DataQuery: '"new york" eng*',
+        Labels: ['label1'],
+        IncludeData: true,
+      });
+      expect(capturedBody.Ordering).toBe('Relevance');
+      expect(capturedBody.DataQuery).toBe('"new york" eng*');
+      expect(capturedBody.Labels).toEqual(['label1']);
+      expect(capturedBody.IncludeData).toBe(true);
+      expect(response).toBeInstanceOf(Graph);
+      expect(response.GUID).toBe(graphData[mockGraphGuid].GUID);
+      expect(response.TextScore).toBe(2.25);
+    });
+
+    test('should resolve null when no graph matches the read-first request', async () => {
+      server.use(
+        http.post(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/first`, () =>
+          HttpResponse.json(
+            { Error: 'NotFound', Description: 'No matching records found.' },
+            { status: 404 }
+          )
+        )
+      );
+      const response = await api.readFirstGraph({ DataQuery: 'nothing matches' });
+      expect(response).toBeNull();
+    });
+
+    test('should reject read-first graph errors other than NotFound', async () => {
+      server.use(
+        http.post(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/first`, () =>
+          HttpResponse.json({ Error: 'BadRequest', Description: 'Invalid DataQuery.' }, { status: 400 })
+        )
+      );
+      await expect(api.readFirstGraph({ DataQuery: 'a*' })).rejects.toBeInstanceOf(ApiErrorResponse);
+    });
+
+    test('should throw when the read-first graph request is null', async () => {
+      await expect(api.readFirstGraph(null)).rejects.toThrow('ArgumentNullException: Search Request is null or empty');
+    });
+
+    test('should enumerate graphs with a v2.0 enumeration request', async () => {
+      let capturedBody = null;
+      const objects = [{ ...graphData[mockGraphGuid], TextScore: 1.75 }];
+      server.use(
+        http.post(`${mockEndpoint}v2.0/tenants/${mockTenantId}/graphs`, async ({ request }) => {
+          capturedBody = await request.json();
+          return HttpResponse.json(
+            toEnumerationEnvelope(objects, {
+              MaxResults: 1,
+              TotalRecords: 3,
+              RecordsRemaining: 2,
+              EndOfResults: false,
+              ContinuationToken: '22222222-2222-2222-2222-222222222222',
+            })
+          );
+        })
+      );
+      const response = await api.enumerateGraphs({
+        Ordering: EnumerationOrderEnum.Relevance,
+        DataQuery: 'alpha OR beta',
+        MaxResults: 1,
+        Skip: 0,
+        ContinuationToken: '11111111-1111-1111-1111-111111111111',
+        IncludeData: true,
+        IncludeSubordinates: true,
+        Labels: ['label1'],
+        Tags: { key: 'value' },
+        Expr: { Left: 'Hello', Operator: 'Equals', Right: 'World' },
+      });
+      expect(capturedBody).toEqual({
+        Ordering: 'Relevance',
+        DataQuery: 'alpha OR beta',
+        MaxResults: 1,
+        Skip: 0,
+        ContinuationToken: '11111111-1111-1111-1111-111111111111',
+        IncludeData: true,
+        IncludeSubordinates: true,
+        Labels: ['label1'],
+        Tags: { key: 'value' },
+        Expr: { Left: 'Hello', Operator: 'Equals', Right: 'World' },
+      });
+      expect(response).toBeInstanceOf(EnumerationResult);
+      expect(response.TotalRecords).toBe(3);
+      expect(response.RecordsRemaining).toBe(2);
+      expect(response.EndOfResults).toBe(false);
+      expect(response.ContinuationToken).toBe('22222222-2222-2222-2222-222222222222');
+      expect(response.Objects).toHaveLength(1);
+      expect(response.Objects[0]).toBeInstanceOf(Graph);
+      expect(response.Objects[0].TextScore).toBe(1.75);
+    });
+
+    test('should enumerate graphs with an empty request body by default', async () => {
+      let capturedBody = null;
+      server.use(
+        http.post(`${mockEndpoint}v2.0/tenants/${mockTenantId}/graphs`, async ({ request }) => {
+          capturedBody = await request.json();
+          return HttpResponse.json(toEnumerationEnvelope([graphData[mockGraphGuid]]));
+        })
+      );
+      const response = await api.enumerateGraphs();
+      expect(capturedBody).toEqual({});
+      expect(response.Objects[0].GUID).toBe(graphData[mockGraphGuid].GUID);
     });
 
     test('should read a specific graph by GUID', async () => {

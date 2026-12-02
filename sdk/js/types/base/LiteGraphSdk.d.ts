@@ -73,6 +73,67 @@ export default class LiteGraphSdk extends SdkBase {
         DataQuery?: string;
     }, cancellationToken?: AbortController): Promise<SearchResult>;
     /**
+     * Read the first graph in the tenant that matches a search request.
+     * @param {Object} searchReq - Search request (same shape as for searchGraphs).
+     * @param {string} [searchReq.Name] - Name to match (default is null, any name).
+     * @param {Array<string>} [searchReq.Labels] - Labels that must all be present (default is none).
+     * @param {Object} [searchReq.Tags] - Tag key-value pairs that must all match (default is none).
+     * @param {Object} [searchReq.Expr] - Expression over the Data property (default is null).
+     * @param {string} [searchReq.DataQuery] - Full-text query over the Data property (default is null, no text filter).
+     *   Words are ANDed (alpha beta); "double quotes" match a phrase; a trailing * matches a prefix of at least 2 characters (eng*);
+     *   uppercase OR between two terms matches either and binds tighter than AND. Case-insensitive; only JSON string values are
+     *   searched. Maximum 1024 characters / 32 terms; an invalid query returns HTTP 400. Requires LiteGraph Server 10.3 or later.
+     * @param {string} [searchReq.Ordering] - Ordering that decides which match is first (default is CreatedDescending).
+     *   'Relevance' with a non-empty DataQuery returns the highest TF-IDF match, which then carries TextScore.
+     * @param {boolean} [searchReq.IncludeData] - Include the Data property (default is false).
+     * @param {boolean} [searchReq.IncludeSubordinates] - Include labels, tags, and vectors (default is false).
+     * @param {AbortController} [cancellationToken] - Optional cancellation token for cancelling the request.
+     * @returns {Promise<Graph|null>} - The first matching graph, or null when none matches (the server answers 404).
+     */
+    readFirstGraph(searchReq: {
+        Name?: string;
+        Labels?: Array<string>;
+        Tags?: any;
+        Expr?: any;
+        DataQuery?: string;
+        Ordering?: string;
+        IncludeData?: boolean;
+        IncludeSubordinates?: boolean;
+    }, cancellationToken?: AbortController): Promise<Graph | null>;
+    /**
+     * Enumerate the graphs in the tenant with an enumeration request (v2.0), one page at a time.
+     * @param {Object} [enumerationReq] - Enumeration request; every property is optional (default is an empty request).
+     * @param {string} [enumerationReq.Ordering] - Ordering (default is CreatedDescending). 'Relevance' requires a non-empty
+     *   DataQuery and ranks by TF-IDF score (highest first, ties by GUID ascending); each object then carries TextScore and
+     *   continuation tokens follow the ranked order. Relevance without a DataQuery returns HTTP 400.
+     * @param {number} [enumerationReq.MaxResults] - Page size (1-1000, default 1000).
+     * @param {number} [enumerationReq.Skip] - Number of records to skip (default 0).
+     * @param {string} [enumerationReq.ContinuationToken] - Continuation token GUID from a previous page (default is null).
+     * @param {boolean} [enumerationReq.IncludeData] - Include the Data property (default is false).
+     * @param {boolean} [enumerationReq.IncludeSubordinates] - Include labels, tags, and vectors (default is false).
+     * @param {Array<string>} [enumerationReq.Labels] - Labels that must all be present (default is none).
+     * @param {Object} [enumerationReq.Tags] - Tag key-value pairs that must all match (default is none).
+     * @param {Object} [enumerationReq.Expr] - Expression over the Data property (default is null).
+     * @param {string} [enumerationReq.DataQuery] - Full-text query over the Data property (default is null, no text filter).
+     *   Words are ANDed (alpha beta); "double quotes" match a phrase; a trailing * matches a prefix of at least 2 characters (eng*);
+     *   uppercase OR between two terms matches either and binds tighter than AND. Case-insensitive; only JSON string values are
+     *   searched. Maximum 1024 characters / 32 terms; an invalid query returns HTTP 400. Requires LiteGraph Server 10.3 or later.
+     * @param {AbortController} [cancellationToken] - Optional cancellation token for cancelling the request.
+     * @returns {Promise<EnumerationResult>} - Enumeration result whose Objects are Graph instances.
+     */
+    enumerateGraphs(enumerationReq?: {
+        Ordering?: string;
+        MaxResults?: number;
+        Skip?: number;
+        ContinuationToken?: string;
+        IncludeData?: boolean;
+        IncludeSubordinates?: boolean;
+        Labels?: Array<string>;
+        Tags?: any;
+        Expr?: any;
+        DataQuery?: string;
+    }, cancellationToken?: AbortController): Promise<EnumerationResult>;
+    /**
      * Read a specific graph.
      * @param {string} guid - The GUID of the graph.
      * @param {AbortController} [cancellationToken] - Optional cancellation token for cancelling the request.
@@ -500,6 +561,69 @@ export default class LiteGraphSdk extends SdkBase {
         DataQuery?: string;
     }, cancellationToken?: AbortController): Promise<SearchResult>;
     /**
+     * Read the first node in the graph that matches a search request.
+     * @param {string} graphGuid - The GUID of the graph.
+     * @param {Object} searchReq - Search request (same shape as for searchNodes).
+     * @param {string} [searchReq.Name] - Name to match (default is null, any name).
+     * @param {Array<string>} [searchReq.Labels] - Labels that must all be present (default is none).
+     * @param {Object} [searchReq.Tags] - Tag key-value pairs that must all match (default is none).
+     * @param {Object} [searchReq.Expr] - Expression over the Data property (default is null).
+     * @param {string} [searchReq.DataQuery] - Full-text query over the Data property (default is null, no text filter).
+     *   Words are ANDed (alpha beta); "double quotes" match a phrase; a trailing * matches a prefix of at least 2 characters (eng*);
+     *   uppercase OR between two terms matches either and binds tighter than AND. Case-insensitive; only JSON string values are
+     *   searched. Maximum 1024 characters / 32 terms; an invalid query returns HTTP 400. Requires LiteGraph Server 10.3 or later.
+     * @param {string} [searchReq.Ordering] - Ordering that decides which match is first (default is CreatedDescending).
+     *   'Relevance' with a non-empty DataQuery returns the highest TF-IDF match, which then carries TextScore.
+     * @param {boolean} [searchReq.IncludeData] - Include the Data property (default is false).
+     * @param {boolean} [searchReq.IncludeSubordinates] - Include labels, tags, and vectors (default is false).
+     * @param {AbortController} [cancellationToken] - Optional cancellation token for cancelling the request.
+     * @returns {Promise<Node|null>} - The first matching node, or null when none matches (the server answers 404).
+     */
+    readFirstNode(graphGuid: string, searchReq: {
+        Name?: string;
+        Labels?: Array<string>;
+        Tags?: any;
+        Expr?: any;
+        DataQuery?: string;
+        Ordering?: string;
+        IncludeData?: boolean;
+        IncludeSubordinates?: boolean;
+    }, cancellationToken?: AbortController): Promise<Node | null>;
+    /**
+     * Enumerate the nodes in a graph with an enumeration request (v2.0), one page at a time.
+     * @param {string} graphGuid - The GUID of the graph.
+     * @param {Object} [enumerationReq] - Enumeration request; every property is optional (default is an empty request).
+     * @param {string} [enumerationReq.Ordering] - Ordering (default is CreatedDescending). 'Relevance' requires a non-empty
+     *   DataQuery and ranks by TF-IDF score (highest first, ties by GUID ascending); each object then carries TextScore and
+     *   continuation tokens follow the ranked order. Relevance without a DataQuery returns HTTP 400.
+     * @param {number} [enumerationReq.MaxResults] - Page size (1-1000, default 1000).
+     * @param {number} [enumerationReq.Skip] - Number of records to skip (default 0).
+     * @param {string} [enumerationReq.ContinuationToken] - Continuation token GUID from a previous page (default is null).
+     * @param {boolean} [enumerationReq.IncludeData] - Include the Data property (default is false).
+     * @param {boolean} [enumerationReq.IncludeSubordinates] - Include labels, tags, and vectors (default is false).
+     * @param {Array<string>} [enumerationReq.Labels] - Labels that must all be present (default is none).
+     * @param {Object} [enumerationReq.Tags] - Tag key-value pairs that must all match (default is none).
+     * @param {Object} [enumerationReq.Expr] - Expression over the Data property (default is null).
+     * @param {string} [enumerationReq.DataQuery] - Full-text query over the Data property (default is null, no text filter).
+     *   Words are ANDed (alpha beta); "double quotes" match a phrase; a trailing * matches a prefix of at least 2 characters (eng*);
+     *   uppercase OR between two terms matches either and binds tighter than AND. Case-insensitive; only JSON string values are
+     *   searched. Maximum 1024 characters / 32 terms; an invalid query returns HTTP 400. Requires LiteGraph Server 10.3 or later.
+     * @param {AbortController} [cancellationToken] - Optional cancellation token for cancelling the request.
+     * @returns {Promise<EnumerationResult>} - Enumeration result whose Objects are Node instances.
+     */
+    enumerateNodes(graphGuid: string, enumerationReq?: {
+        Ordering?: string;
+        MaxResults?: number;
+        Skip?: number;
+        ContinuationToken?: string;
+        IncludeData?: boolean;
+        IncludeSubordinates?: boolean;
+        Labels?: Array<string>;
+        Tags?: any;
+        Expr?: any;
+        DataQuery?: string;
+    }, cancellationToken?: AbortController): Promise<EnumerationResult>;
+    /**
      * Read a specific node.
      * @param {string} graphGuid - The GUID of the graph.
      * @param {string} nodeGuid - The GUID of the node.
@@ -622,6 +746,69 @@ export default class LiteGraphSdk extends SdkBase {
         Expr: any;
         DataQuery?: string;
     }, cancellationToken?: AbortController): Promise<SearchResult>;
+    /**
+     * Read the first edge in the graph that matches a search request.
+     * @param {string} graphGuid - The GUID of the graph.
+     * @param {Object} searchReq - Search request (same shape as for searchEdges).
+     * @param {string} [searchReq.Name] - Name to match (default is null, any name).
+     * @param {Array<string>} [searchReq.Labels] - Labels that must all be present (default is none).
+     * @param {Object} [searchReq.Tags] - Tag key-value pairs that must all match (default is none).
+     * @param {Object} [searchReq.Expr] - Expression over the Data property (default is null).
+     * @param {string} [searchReq.DataQuery] - Full-text query over the Data property (default is null, no text filter).
+     *   Words are ANDed (alpha beta); "double quotes" match a phrase; a trailing * matches a prefix of at least 2 characters (eng*);
+     *   uppercase OR between two terms matches either and binds tighter than AND. Case-insensitive; only JSON string values are
+     *   searched. Maximum 1024 characters / 32 terms; an invalid query returns HTTP 400. Requires LiteGraph Server 10.3 or later.
+     * @param {string} [searchReq.Ordering] - Ordering that decides which match is first (default is CreatedDescending).
+     *   'Relevance' with a non-empty DataQuery returns the highest TF-IDF match, which then carries TextScore.
+     * @param {boolean} [searchReq.IncludeData] - Include the Data property (default is false).
+     * @param {boolean} [searchReq.IncludeSubordinates] - Include labels, tags, and vectors (default is false).
+     * @param {AbortController} [cancellationToken] - Optional cancellation token for cancelling the request.
+     * @returns {Promise<Edge|null>} - The first matching edge, or null when none matches (the server answers 404).
+     */
+    readFirstEdge(graphGuid: string, searchReq: {
+        Name?: string;
+        Labels?: Array<string>;
+        Tags?: any;
+        Expr?: any;
+        DataQuery?: string;
+        Ordering?: string;
+        IncludeData?: boolean;
+        IncludeSubordinates?: boolean;
+    }, cancellationToken?: AbortController): Promise<Edge | null>;
+    /**
+     * Enumerate the edges in a graph with an enumeration request (v2.0), one page at a time.
+     * @param {string} graphGuid - The GUID of the graph.
+     * @param {Object} [enumerationReq] - Enumeration request; every property is optional (default is an empty request).
+     * @param {string} [enumerationReq.Ordering] - Ordering (default is CreatedDescending). 'Relevance' requires a non-empty
+     *   DataQuery and ranks by TF-IDF score (highest first, ties by GUID ascending); each object then carries TextScore and
+     *   continuation tokens follow the ranked order. Relevance without a DataQuery returns HTTP 400.
+     * @param {number} [enumerationReq.MaxResults] - Page size (1-1000, default 1000).
+     * @param {number} [enumerationReq.Skip] - Number of records to skip (default 0).
+     * @param {string} [enumerationReq.ContinuationToken] - Continuation token GUID from a previous page (default is null).
+     * @param {boolean} [enumerationReq.IncludeData] - Include the Data property (default is false).
+     * @param {boolean} [enumerationReq.IncludeSubordinates] - Include labels, tags, and vectors (default is false).
+     * @param {Array<string>} [enumerationReq.Labels] - Labels that must all be present (default is none).
+     * @param {Object} [enumerationReq.Tags] - Tag key-value pairs that must all match (default is none).
+     * @param {Object} [enumerationReq.Expr] - Expression over the Data property (default is null).
+     * @param {string} [enumerationReq.DataQuery] - Full-text query over the Data property (default is null, no text filter).
+     *   Words are ANDed (alpha beta); "double quotes" match a phrase; a trailing * matches a prefix of at least 2 characters (eng*);
+     *   uppercase OR between two terms matches either and binds tighter than AND. Case-insensitive; only JSON string values are
+     *   searched. Maximum 1024 characters / 32 terms; an invalid query returns HTTP 400. Requires LiteGraph Server 10.3 or later.
+     * @param {AbortController} [cancellationToken] - Optional cancellation token for cancelling the request.
+     * @returns {Promise<EnumerationResult>} - Enumeration result whose Objects are Edge instances.
+     */
+    enumerateEdges(graphGuid: string, enumerationReq?: {
+        Ordering?: string;
+        MaxResults?: number;
+        Skip?: number;
+        ContinuationToken?: string;
+        IncludeData?: boolean;
+        IncludeSubordinates?: boolean;
+        Labels?: Array<string>;
+        Tags?: any;
+        Expr?: any;
+        DataQuery?: string;
+    }, cancellationToken?: AbortController): Promise<EnumerationResult>;
     /**
      * Read an edge.
      * @param {string} graphGuid - Graph GUID.

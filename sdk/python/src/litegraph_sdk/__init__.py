@@ -38,6 +38,7 @@ from .models.algorithms import (
     GraphAlgorithmResultModel,
 )
 from .models.edge import EdgeModel
+from .models.enumeration_request import EnumerationRequestModel
 from .models.enumeration_result import (
     EnumerationResultModel,
     parse_enumeration_result,

@@ -16,6 +16,9 @@
 
         internal static Serializer Serializer = new Serializer();
 
+        // PostgreSQL stores tsvector lexemes of at most 2047 UTF-8 bytes.
+        internal const int MaxLexemeBytes = 2048;
+
         internal static string GetDataRowStringValue(DataRow row, string column)
         {
             if (row.Table.Columns.Contains(column))
@@ -158,27 +161,34 @@
                 foreach (DataQueryTerm term in clause.Alternatives)
                 {
                     List<string> lexemes = new List<string>();
+                    bool storable = true;
                     for (int i = 0; i < term.Words.Count; i++)
                     {
                         string word = term.Words[i];
                         if (word.IndexOf('\'') >= 0 || word.IndexOf('\\') >= 0)
                             throw new ArgumentException("Data query words cannot contain quote or backslash characters.", nameof(query));
 
+                        // litegraph_data_tsv skips words of MaxLexemeBytes or more, so a term containing one never matches.
+                        if (Encoding.UTF8.GetByteCount(word) >= MaxLexemeBytes) storable = false;
+
                         string lexeme = "'" + word + "'";
                         if (term.Prefix && i == term.Words.Count - 1) lexeme += ":*";
                         lexemes.Add(lexeme);
                     }
 
-                    alternatives.Add("(" + String.Join(" <-> ", lexemes) + ")");
+                    if (storable) alternatives.Add("(" + String.Join(" <-> ", lexemes) + ")");
                 }
 
+                if (alternatives.Count == 0) return "(1 = 0)";
                 clauses.Add(alternatives.Count == 1 ? alternatives[0] : "(" + String.Join(" | ", alternatives) + ")");
             }
 
             string tsquery = String.Join(" & ", clauses);
 
-            // The translator schema-qualifies litegraph_data_tsv; the expression must match the GIN index expression exactly.
-            return "litegraph_data_tsv(" + table + ".data) @@ to_tsquery('simple', '" + tsquery.Replace("'", "''") + "')";
+            // The words are already split and lowercased by DataQuery, so the query is a tsquery literal: to_tsquery would
+            // run PostgreSQL's locale-dependent parser and lowercasing over them again.  The translator schema-qualifies
+            // litegraph_data_tsv; the expression must match the GIN index expression exactly.
+            return "litegraph_data_tsv(" + table + ".data) @@ '" + tsquery.Replace("'", "''") + "'::tsquery";
         }
 
         internal static string ExpressionToWhereClause(string table, Expr expr)

@@ -5,7 +5,9 @@ from ..mixins import (
     DeletableAPIResource,
     DeleteAllAPIResource,
     DeleteMultipleAPIResource,
+    EnumerableAPIResource,
     ExistsAPIResource,
+    ReadFirstAPIResource,
     RetrievableAPIResource,
     SearchableAPIResource,
     UpdatableAPIResource,
@@ -25,6 +27,8 @@ class Edge(
     SearchableAPIResource,
     DeleteMultipleAPIResource,
     DeleteAllAPIResource,
+    ReadFirstAPIResource,
+    EnumerableAPIResource,
 ):
     """
     Edge resource class.

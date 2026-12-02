@@ -272,6 +272,8 @@ print(RequestHistory.delete_many(path="/v1.0/health")["Deleted"])
 | Delete Graph         | DELETE | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}`           | Delete a graph              |
 | List Graphs          | GET    | `v1.0/tenants/{tenant_guid}/graphs`                      | Retrieve all graphs         |
 | Search Graphs        | POST   | `v1.0/tenants/{tenant_guid}/graphs/search`               | Search for graphs           |
+| Read First Graph     | POST   | `v1.0/tenants/{tenant_guid}/graphs/first`                | First matching graph, or None |
+| Enumerate Graphs     | POST   | `v2.0/tenants/{tenant_guid}/graphs`                      | Enumerate graphs (v2.0)     |
 | Export GEXF          | GET    | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/export`    | Export graph in GEXF format |
 | Exists Graph         | HEAD   | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}`           | Check if a graph exists     |
 | BatchExistence Graph | POST   | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/existence` | BatchExistence              |
@@ -289,6 +291,8 @@ print(RequestHistory.delete_many(path="/v1.0/health")["Deleted"])
 | Delete All Node      | DELETE | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/nodes/all`       | Delete all nodes              |
 | List Nodes           | GET    | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/nodes`           | Retrieve all nodes in a graph |
 | Search Nodes         | POST   | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/nodes/search`    | Search for nodes              |
+| Read First Node      | POST   | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/nodes/first`     | First matching node, or None  |
+| Enumerate Nodes      | POST   | `v2.0/tenants/{tenant_guid}/graphs/{graph_id}/nodes`           | Enumerate nodes (v2.0)        |
 | Exists Nodes         | HEAD   | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/nodes/{node_id}` | Check if a node exists        |
 
 ### Edge Operations
@@ -304,6 +308,8 @@ print(RequestHistory.delete_many(path="/v1.0/health")["Deleted"])
 | Delete All Edge      | DELETE | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/edges/all`       | Delete all edges              |
 | List Edges           | GET    | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/edges`           | Retrieve all edges in a graph |
 | Search Edges         | POST   | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/edges/search`    | Search for edges              |
+| Read First Edge      | POST   | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/edges/first`     | First matching edge, or None  |
+| Enumerate Edges      | POST   | `v2.0/tenants/{tenant_guid}/graphs/{graph_id}/edges`           | Enumerate edges (v2.0)        |
 | Exists Edges         | HEAD   | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/edges/{edge_id}` | Check if an edge exists       |
 
 ### Route Operations
@@ -405,6 +411,33 @@ To rank matches by relevance, set the ordering to `Relevance` (`EnumerationOrder
 ranked = Node.search(graph_id="graph-guid", Ordering="Relevance", DataQuery='eng* "new york"')
 for node in ranked.nodes:
     print(node.guid, node.text_score)
+```
+
+`DataQuery` and `Relevance` ordering also work with read-first and v2.0 enumeration. `Graph.read_first`, `Node.read_first`, and `Edge.read_first` take the same keyword arguments as `search` (wire names: `Name`, `Labels`, `Tags`, `Expr`, `DataQuery`, `Ordering`, `IncludeData`, `IncludeSubordinates`) and return the first match, or `None` when nothing matches (the server answers 404; other errors still raise). `Graph.enumerate`, `Node.enumerate`, and `Edge.enumerate` post an `EnumerationRequestModel` (or a dict, or keyword arguments such as `data_query`, `ordering`, `max_results`, `skip`, `continuation_token`, `include_data`, `include_subordinates`, `labels`, `tags`, `expr`) to the v2.0 routes and return an `EnumerationResultModel`; fields left unset take the server defaults. With `Relevance` the continuation tokens follow the ranked order.
+
+```python
+from litegraph_sdk import EnumerationRequestModel
+
+best = Node.read_first(graph_id="graph-guid", Ordering="Relevance", DataQuery='eng* "new york"')
+if best is not None:
+    print(best.guid, best.text_score)
+
+page = Node.enumerate(graph_id="graph-guid", ordering="Relevance", data_query="eng*", max_results=100, include_data=True)
+while True:
+    for node in page.objects:
+        print(node.guid, node.text_score)
+    if page.end_of_results:
+        break
+    page = Node.enumerate(
+        graph_id="graph-guid",
+        request=EnumerationRequestModel(
+            ordering="Relevance",
+            data_query="eng*",
+            max_results=100,
+            include_data=True,
+            continuation_token=page.continuation_token,
+        ),
+    )
 ```
 
 ### Retries and Load Balancers (v10.0)

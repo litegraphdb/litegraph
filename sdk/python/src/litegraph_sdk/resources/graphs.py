@@ -7,8 +7,10 @@ from ..mixins import (
     AllRetrievableAPIResource,
     CreateableAPIResource,
     DeletableAPIResource,
+    EnumerableAPIResource,
     ExistsAPIResource,
     ExportGexfMixin,
+    ReadFirstAPIResource,
     RetrievableAPIResource,
     SearchableAPIResource,
     UpdatableAPIResource,
@@ -37,6 +39,8 @@ class Graph(
     DeletableAPIResource,
     ExportGexfMixin,
     SearchableAPIResource,
+    ReadFirstAPIResource,
+    EnumerableAPIResource,
 ):
     """
     Graph resource class.

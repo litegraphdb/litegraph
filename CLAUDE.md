@@ -76,17 +76,22 @@ Tenant → Graph → Nodes/Edges → Labels/Tags/Vectors
 #### Full-Text Search Over Data (v10.3)
 - `DataQuery` (on `SearchRequest` and `EnumerationRequest`, and the `dataQuery` overloads of `ReadMany`/`ReadFirst`/
   `ReadMostConnected`/`ReadLeastConnected`) filters graphs, nodes, and edges by words in the string values of `Data`.
-  The text is parsed once in C# (`DataQuery.cs`; words are only letters and digits) and emitted per provider by
+  The text is parsed once in C# (`DataQuery.cs`; words are only Unicode letters and numbers) and emitted per provider by
   `Converters.DataQueryToWhereClause` in each repository folder; it is added to the same query builders as `Expr`.
 - SQLite: `<table>_ftsmap` (stable integer id) plus contentless FTS5 `<table>_fts`, maintained by triggers created in
   `SqliteGraphRepository.EnsureDataTextIndex()` (SQL in `Sqlite/Queries/SetupQueries.cs`). Triggers must not use `MATCH`
   (rejected when `trusted_schema` is off); delete by id.
-- PostgreSQL: migration 3 (`EnsureDataTextIndexAsync`) creates `litegraph_data_tsv(text)` and GIN expression indexes.
-  The translator schema-qualifies `litegraph_data_tsv(`; the query expression must match the index expression exactly.
-  The function uses a Unicode collation (`pg_c_utf8`/`und-x-icu`) so results do not depend on `LC_CTYPE`.
+- PostgreSQL: migration 3 (`EnsureDataTextIndexAsync`) creates `litegraph_data_tsv(text)` and GIN expression indexes;
+  migration 4 (`EnsureDataTextWordRulesAsync`, 10.3.1) replaces the function and reindexes. `CreateDataTextFunctionAsync`
+  generates the function from .NET: an explicit code point class from `DataQuery.IsWordRune`, lowercase corrections
+  measured against the server's `lower()`, and a tsvector built from `'word':pos` literals (no `to_tsvector`). The query
+  side is a `'...'::tsquery` literal (no `to_tsquery`). The translator schema-qualifies `litegraph_data_tsv(`; the query
+  expression must match the index expression exactly. Changing the word rules needs a new migration that reindexes.
 - `Ordering = Relevance` is evaluated in the client (`Helpers/DataTextRanker.cs`, `DataTextScorer.cs`): TF-IDF in .NET over
   candidates from `ReadDataTextMatches` and per-term counts from `CountDataTextMatches`; repositories reject `Relevance`.
-- Results and scores must be identical on both providers (`DataTextSearch.Parity`, `DataTextSearch.Corpus.Parity`). Enumerations of other object types reject
+- PostgreSQL must split and lowercase exactly as `DataQuery.SplitWords` (`DataTextSearch.WordRules.Postgresql` checks every
+  code point). SQLite's `unicode61` tokenizer has documented exceptions (SEARCH.md, "Differences between SQLite and
+  PostgreSQL"); results and scores must otherwise match (`DataTextSearch.Parity`, `Scripts.Parity`, `Corpus.Parity`). Enumerations of other object types reject
   `DataQuery` rather than ignore it. See `docs/SEARCH.md`.
 
 #### Stateless Nodes and Cluster Mode (v10.0)

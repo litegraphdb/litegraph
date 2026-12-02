@@ -378,6 +378,8 @@ LLM chat against your graphs: endpoint management (completion and embedding endp
 | `createGraph` | Creates a new graph. | `guid` (string) - Graph GUID <br> `name` (string) - Name of the graph <br> `data` (Object) - Graph metadata (optional) <br> `cancellationToken` (optional) - `AbortController` | `Promise<Graph>` | `PUT /v1.0/tenants/{tenantGuid}/graphs` |
 | `readGraphs` | Retrieves all graphs. | `options` (optional) - pagination `{ maxKeys, skip, order, token }` <br> `cancellationToken` (optional) - `AbortController` | `Promise<EnumerationResult>` - envelope with `Objects`, `TotalRecords`, `ContinuationToken` | `GET /v1.0/tenants/{tenantGuid}/graphs` |
 | `searchGraphs` | Searches for graphs based on criteria. | `searchReq` (Object) - Search request with filters <br> `cancellationToken` (optional) - `AbortController` | `Promise<SearchResult>` | `POST /v1.0/tenants/{tenantGuid}/graphs/search` |
+| `readFirstGraph` | Reads the first graph matching a search request (Name, Labels, Tags, Expr, DataQuery, Ordering including `Relevance`, IncludeData, IncludeSubordinates). | `searchReq` (Object) - Search request <br> `cancellationToken` (optional) - `AbortController` | `Promise<Graph\|null>` - null when nothing matches (404) | `POST /v1.0/tenants/{tenantGuid}/graphs/first` |
+| `enumerateGraphs` | Enumerates graphs with a v2.0 enumeration request (Ordering including `Relevance`, MaxResults, Skip, ContinuationToken, IncludeData, IncludeSubordinates, Labels, Tags, Expr, DataQuery). | `enumerationReq` (Object, optional) - Enumeration request <br> `cancellationToken` (optional) - `AbortController` | `Promise<EnumerationResult>` - envelope with `Objects`, `TotalRecords`, `RecordsRemaining`, `EndOfResults`, `ContinuationToken` | `POST /v2.0/tenants/{tenantGuid}/graphs` |
 | `readGraph` | Retrieves a specific graph by GUID. | `guid` (string) - Graph GUID <br> `cancellationToken` (optional) - `AbortController` | `Promise<Graph>` | `GET /v1.0/tenants/{tenantGuid}/graphs/{guid}` |
 | `updateGraph` | Updates an existing graph. | `graph` (Object) - Graph object with GUID, name, metadata <br> `cancellationToken` (optional) - `AbortController` | `Promise<Graph>` | `PUT /v1.0/tenants/{tenantGuid}/graphs/{graph.GUID}` |
 | `deleteGraph` | Deletes a graph by GUID. | `guid` (string) - Graph GUID <br> `force` (boolean) - Force recursive deletion of edges and nodes (optional) <br> `cancellationToken` (optional) - `AbortController` | `Promise<void>` | `DELETE /v1.0/tenants/{tenantGuid}/graphs/{guid}?force=true` |
@@ -399,6 +401,8 @@ LLM chat against your graphs: endpoint management (completion and embedding endp
 | `createNode` | Creates a single node. | `node` (Object) - Node object with GUID, GraphGUID, name, data, CreatedUtc <br> `cancellationToken` (optional) - `AbortController` | `Promise<Node>` | `PUT /v1.0/tenants/{tenantGuid}/graphs/{node.GraphGUID}/nodes` |
 | `readNodes` | Retrieves all nodes in a graph. | `graphGuid` (string) - Graph GUID <br> `options` (optional) - pagination `{ maxKeys, skip, order, token }` <br> `cancellationToken` (optional) - `AbortController` | `Promise<EnumerationResult>` - envelope with `Objects`, `TotalRecords`, `ContinuationToken` | `GET /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/nodes` |
 | `searchNodes` | Searches for nodes based on criteria. | `searchReq` (Object) - Search request object with GraphGUID, Ordering, Expr <br> `cancellationToken` (optional) - `AbortController` | `Promise<SearchResult>` | `POST /v1.0/tenants/{tenantGuid}/graphs/{searchReq.GraphGUID}/nodes/search` |
+| `readFirstNode` | Reads the first node matching a search request (Name, Labels, Tags, Expr, DataQuery, Ordering including `Relevance`, IncludeData, IncludeSubordinates). | `graphGuid` (string) - Graph GUID <br> `searchReq` (Object) - Search request <br> `cancellationToken` (optional) - `AbortController` | `Promise<Node\|null>` - null when nothing matches (404) | `POST /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/nodes/first` |
+| `enumerateNodes` | Enumerates nodes with a v2.0 enumeration request (Ordering including `Relevance`, MaxResults, Skip, ContinuationToken, IncludeData, IncludeSubordinates, Labels, Tags, Expr, DataQuery). | `graphGuid` (string) - Graph GUID <br> `enumerationReq` (Object, optional) - Enumeration request <br> `cancellationToken` (optional) - `AbortController` | `Promise<EnumerationResult>` - envelope with `Objects`, `TotalRecords`, `RecordsRemaining`, `EndOfResults`, `ContinuationToken` | `POST /v2.0/tenants/{tenantGuid}/graphs/{graphGuid}/nodes` |
 | `readNode` | Retrieves a specific node by GUID. | `graphGuid` (string) - Graph GUID <br> `nodeGuid` (string) - Node GUID <br> `cancellationToken` (optional) - `AbortController` | `Promise<Node>` | `GET /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/nodes/{nodeGuid}` |
 | `updateNode` | Updates an existing node. | `node` (Object) - Node object with GUID, GraphGUID, name, data, CreatedUtc <br> `cancellationToken` (optional) - `AbortController` | `Promise<Node>` | `PUT /v1.0/tenants/{tenantGuid}/graphs/{node.GraphGUID}/nodes/{node.GUID}` |
 | `deleteNode` | Deletes a node by GUID. | `graphGuid` (string) - Graph GUID <br> `nodeGuid` (string) - Node GUID <br> `cancellationToken` (optional) - `AbortController` | `Promise<void>` | `DELETE /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/nodes/{nodeGuid}` |
@@ -415,6 +419,8 @@ LLM chat against your graphs: endpoint management (completion and embedding endp
 | `createEdge` | Creates an edge. | `edge` (Object) - Edge object with GUID, GraphGUID, Name, From, To, Cost, CreatedUtc, Data <br> `cancellationToken` (optional) - `AbortController` | `Promise<Edge>` | `PUT /v1.0/tenants/{tenantGuid}/graphs/{edge.GraphGUID}/edges` |
 | `readEdges` | Retrieves all edges in a graph. | `graphGuid` (string) - Graph GUID <br> `options` (optional) - pagination `{ maxKeys, skip, order, token }` <br> `cancellationToken` (optional) - `AbortController` | `Promise<EnumerationResult>` - envelope with `Objects`, `TotalRecords`, `ContinuationToken` | `GET /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges` |
 | `searchEdges` | Searches for edges based on criteria. | `searchReq` (Object) - Search request object containing GraphGUID, Ordering, Expr <br> `cancellationToken` (optional) - `AbortController` | `Promise<SearchResult>` | `POST /v1.0/tenants/{tenantGuid}/graphs/{searchReq.GraphGUID}/edges/search` |
+| `readFirstEdge` | Reads the first edge matching a search request (Name, Labels, Tags, Expr, DataQuery, Ordering including `Relevance`, IncludeData, IncludeSubordinates). | `graphGuid` (string) - Graph GUID <br> `searchReq` (Object) - Search request <br> `cancellationToken` (optional) - `AbortController` | `Promise<Edge\|null>` - null when nothing matches (404) | `POST /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/first` |
+| `enumerateEdges` | Enumerates edges with a v2.0 enumeration request (Ordering including `Relevance`, MaxResults, Skip, ContinuationToken, IncludeData, IncludeSubordinates, Labels, Tags, Expr, DataQuery). | `graphGuid` (string) - Graph GUID <br> `enumerationReq` (Object, optional) - Enumeration request <br> `cancellationToken` (optional) - `AbortController` | `Promise<EnumerationResult>` - envelope with `Objects`, `TotalRecords`, `RecordsRemaining`, `EndOfResults`, `ContinuationToken` | `POST /v2.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges` |
 | `readEdge` | Retrieves an edge by GUID. | `graphGuid` (string) - Graph GUID <br> `edgeGuid` (string) - Edge GUID <br> `cancellationToken` (optional) - `AbortController` | `Promise<Edge>` | `GET /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/{edgeGuid}` |
 | `updateEdge` | Updates an edge. | `edge` (Object) - Edge object with GUID, GraphGUID, Name, From, To, Cost, CreatedUtc, Data <br> `cancellationToken` (optional) - `AbortController` | `Promise<Edge>` | `PUT /v1.0/tenants/{tenantGuid}/graphs/{edge.GraphGUID}/edges/{edge.GUID}` |
 | `deleteEdge` | Deletes an edge by GUID. | `graphGuid` (string) - Graph GUID <br> `edgeGuid` (string) - Edge GUID <br> `cancellationToken` (optional) - `AbortController` | `Promise<void>` | `DELETE /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/{edgeGuid}` |
@@ -644,6 +650,26 @@ To rank matches by relevance, set `Ordering: 'Relevance'` (also `EnumerationOrde
 api.searchNodes('graph-guid', { Ordering: 'Relevance', DataQuery: 'eng* "new york"' })
     .then(result => result.nodes.forEach(node => console.log(node.GUID, node.TextScore)))
     .catch(err => console.error(err));
+```
+
+`DataQuery` and `Relevance` ordering also work with read-first and v2.0 enumeration (Server 10.3+). `readFirstGraph`, `readFirstNode`, and `readFirstEdge` post the same request shape as search to `.../first` and resolve with the first match, or `null` when nothing matches (the server answers 404; other errors still reject). `enumerateGraphs`, `enumerateNodes`, and `enumerateEdges` post an enumeration request to the v2.0 routes and resolve with an `EnumerationResult`; with `Relevance` the continuation tokens follow the ranked order.
+
+```javascript
+const best = await api.readFirstNode('graph-guid', { Ordering: 'Relevance', DataQuery: 'eng* "new york"' });
+if (best) console.log(best.GUID, best.TextScore);
+
+let page = await api.enumerateNodes('graph-guid', { Ordering: 'Relevance', DataQuery: 'eng*', MaxResults: 100, IncludeData: true });
+page.Objects.forEach(node => console.log(node.GUID, node.TextScore));
+while (!page.EndOfResults) {
+  page = await api.enumerateNodes('graph-guid', {
+    Ordering: 'Relevance',
+    DataQuery: 'eng*',
+    MaxResults: 100,
+    IncludeData: true,
+    ContinuationToken: page.ContinuationToken,
+  });
+  page.Objects.forEach(node => console.log(node.GUID, node.TextScore));
+}
 ```
 
 ### Edges

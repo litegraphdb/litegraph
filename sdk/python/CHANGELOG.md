@@ -9,6 +9,8 @@ v10.1.0
 - Added `EnumerationOrder_Enum.Relevance`: with a non-empty `DataQuery`, search results are ranked by TF-IDF score (highest first, ties by GUID ascending); the server returns 400 for `Relevance` without a `DataQuery`
 - Added `text_score` (alias `TextScore`, `Optional[float]`, default None) to `GraphModel`, `NodeModel`, and `EdgeModel`; set only on results of a `Relevance`-ordered request
 - Added the missing `MostConnected` and `LeastConnected` values to `EnumerationOrder_Enum` (supported by the server since earlier releases)
+- Added `Graph.read_first`, `Node.read_first`, and `Edge.read_first` (`POST /v1.0/.../first`): the same keyword arguments as `search`, including `DataQuery` and `Relevance` ordering; they return the first match, or None when nothing matches (404), like the C# SDK
+- Added `Graph.enumerate`, `Node.enumerate`, and `Edge.enumerate` (`POST /v2.0/...`) with the new `EnumerationRequestModel` (`ordering` including `Relevance`, `max_results`, `skip`, `continuation_token`, `include_data`, `include_subordinates`, `labels`, `tags`, `expr`, `data_query`); they return an `EnumerationResultModel`
 
 v10.0.0
 

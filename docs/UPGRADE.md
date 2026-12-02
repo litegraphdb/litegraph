@@ -1,5 +1,13 @@
 # LiteGraph Upgrade Guide
 
+## Upgrading From v10.3.0 To v10.3.1 (In-Place)
+
+v10.3.1 makes PostgreSQL's full-text index follow the same word rules as .NET (see [SEARCH.md](SEARCH.md#differences-between-sqlite-and-postgresql)). In 10.3.0, PostgreSQL ignored non-ASCII digits and numbers (`٣٤٥`, `１２３`, `x²`, `½`), split Indic and Thai words at different places than SQLite, and lowercased `İ` to `i`. Nothing changes on SQLite, and the API is unchanged.
+
+- **PostgreSQL**: the first start runs schema migration 4 under the `schema` lock. It replaces `<schema>.litegraph_data_tsv(text)` and rebuilds `idx_graphs_data_tsv`, `idx_nodes_data_tsv`, and `idx_edges_data_tsv` with `REINDEX INDEX CONCURRENTLY`, so reads and writes continue; the time is about that of the original 10.3 build. If the rebuild is interrupted, the next start drops the leftover `_ccnew` index and runs it again. Ordinary text is indexed exactly as before, so results only change for the cases above.
+- **Clusters**: 10.3.0 and 10.3.1 nodes can run side by side; both use the same function and index once the migration has run.
+- **Rolling back to 10.3.0** needs no restore; the new function keeps working with 10.3.0 nodes.
+
 ## Upgrading From v10.2 To v10.3 (In-Place)
 
 v10.3 adds full-text search over `Data` with TF-IDF relevance ranking ([SEARCH.md](SEARCH.md)). The API change is additive: one optional `DataQuery` request property, a new `Relevance` ordering, a nullable `TextScore` on returned graphs, nodes, and edges (present only on relevance-ordered results), new library overloads, and an optional `dataQuery` MCP argument. Existing requests, responses, and settings are unchanged. Deploy the new binaries or bump the image tags to `v10.3.0`.

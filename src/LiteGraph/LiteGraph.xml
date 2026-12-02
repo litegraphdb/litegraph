@@ -12331,7 +12331,7 @@
         </member>
         <member name="P:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.SupportsDataTextSearch">
             <summary>
-            Always true: data text search uses the litegraph_data_tsv function and GIN indexes created by schema migration 3.
+            Always true: data text search uses the litegraph_data_tsv function and GIN indexes created by schema migrations 3 and 4.
             </summary>
         </member>
         <member name="P:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.GraphTransactionActive">
@@ -12404,6 +12404,11 @@
         <member name="F:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.MigrationDataTextIndex">
             <summary>
             Schema migration version that adds the litegraph_data_tsv function and GIN expression indexes for data text search.
+            </summary>
+        </member>
+        <member name="F:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.MigrationDataTextWordRules">
+            <summary>
+            Schema migration version that rebuilds litegraph_data_tsv with the .NET word and lowercase rules and reindexes.
             </summary>
         </member>
         <member name="F:LiteGraph.GraphRepositories.Postgresql.PostgresqlGraphRepository.DataTextTables">

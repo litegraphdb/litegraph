@@ -7,6 +7,9 @@ import Edge from '../../src/models/Edge';
 import { EnumerationOrderEnum } from '../../src/enums/EnumerationOrderEnum';
 import SearchResult from '../../src/models/SearchResult';
 import SearchRequest from '../../src/models/SearchRequest';
+import EnumerationResult from '../../src/models/EnumerationResult';
+import ApiErrorResponse from '../../src/models/ApiErrorResponse';
+import { toEnumerationEnvelope } from '../enumerationEnvelope';
 
 const server = getServer(handlers);
 
@@ -127,6 +130,119 @@ describe('EdgeRoute Tests', () => {
       const first = new Edge(response.edges[0]);
       expect(first.TextScore).toBe(1.5);
       expect(new Edge({}).TextScore).toBeNull();
+    });
+
+    test('should read the first edge matching a DataQuery with Relevance ordering', async () => {
+      let capturedBody = null;
+      server.use(
+        http.post(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/${mockGraphGuid}/edges/first`, async ({ request }) => {
+          capturedBody = await request.json();
+          return HttpResponse.json({ ...edgeData[mockEdgeGuid], TextScore: 2.25 });
+        })
+      );
+      const response = await api.readFirstEdge(mockGraphGuid, {
+        Ordering: EnumerationOrderEnum.Relevance,
+        DataQuery: '"new york" eng*',
+        Labels: ['label1'],
+        IncludeData: true,
+      });
+      expect(capturedBody.Ordering).toBe('Relevance');
+      expect(capturedBody.DataQuery).toBe('"new york" eng*');
+      expect(capturedBody.Labels).toEqual(['label1']);
+      expect(capturedBody.IncludeData).toBe(true);
+      expect(response).toBeInstanceOf(Edge);
+      expect(response.GUID).toBe(edgeData[mockEdgeGuid].GUID);
+      expect(response.TextScore).toBe(2.25);
+    });
+
+    test('should resolve null when no edge matches the read-first request', async () => {
+      server.use(
+        http.post(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/${mockGraphGuid}/edges/first`, () =>
+          HttpResponse.json(
+            { Error: 'NotFound', Description: 'No matching records found.' },
+            { status: 404 }
+          )
+        )
+      );
+      const response = await api.readFirstEdge(mockGraphGuid, { DataQuery: 'nothing matches' });
+      expect(response).toBeNull();
+    });
+
+    test('should reject read-first edge errors other than NotFound', async () => {
+      server.use(
+        http.post(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/${mockGraphGuid}/edges/first`, () =>
+          HttpResponse.json({ Error: 'BadRequest', Description: 'Invalid DataQuery.' }, { status: 400 })
+        )
+      );
+      await expect(api.readFirstEdge(mockGraphGuid, { DataQuery: 'a*' })).rejects.toBeInstanceOf(ApiErrorResponse);
+    });
+
+    test('should throw when the read-first edge request is null', async () => {
+      await expect(api.readFirstEdge(mockGraphGuid, null)).rejects.toThrow('ArgumentNullException: Search Request is null or empty');
+    });
+
+    test('should enumerate edges with a v2.0 enumeration request', async () => {
+      let capturedBody = null;
+      const objects = [{ ...edgeData[mockEdgeGuid], TextScore: 1.75 }];
+      server.use(
+        http.post(`${mockEndpoint}v2.0/tenants/${mockTenantId}/graphs/${mockGraphGuid}/edges`, async ({ request }) => {
+          capturedBody = await request.json();
+          return HttpResponse.json(
+            toEnumerationEnvelope(objects, {
+              MaxResults: 1,
+              TotalRecords: 3,
+              RecordsRemaining: 2,
+              EndOfResults: false,
+              ContinuationToken: '22222222-2222-2222-2222-222222222222',
+            })
+          );
+        })
+      );
+      const response = await api.enumerateEdges(mockGraphGuid, {
+        Ordering: EnumerationOrderEnum.Relevance,
+        DataQuery: 'alpha OR beta',
+        MaxResults: 1,
+        Skip: 0,
+        ContinuationToken: '11111111-1111-1111-1111-111111111111',
+        IncludeData: true,
+        IncludeSubordinates: true,
+        Labels: ['label1'],
+        Tags: { key: 'value' },
+        Expr: { Left: 'Hello', Operator: 'Equals', Right: 'World' },
+      });
+      expect(capturedBody).toEqual({
+        Ordering: 'Relevance',
+        DataQuery: 'alpha OR beta',
+        MaxResults: 1,
+        Skip: 0,
+        ContinuationToken: '11111111-1111-1111-1111-111111111111',
+        IncludeData: true,
+        IncludeSubordinates: true,
+        Labels: ['label1'],
+        Tags: { key: 'value' },
+        Expr: { Left: 'Hello', Operator: 'Equals', Right: 'World' },
+      });
+      expect(response).toBeInstanceOf(EnumerationResult);
+      expect(response.TotalRecords).toBe(3);
+      expect(response.RecordsRemaining).toBe(2);
+      expect(response.EndOfResults).toBe(false);
+      expect(response.ContinuationToken).toBe('22222222-2222-2222-2222-222222222222');
+      expect(response.Objects).toHaveLength(1);
+      expect(response.Objects[0]).toBeInstanceOf(Edge);
+      expect(response.Objects[0].TextScore).toBe(1.75);
+    });
+
+    test('should enumerate edges with an empty request body by default', async () => {
+      let capturedBody = null;
+      server.use(
+        http.post(`${mockEndpoint}v2.0/tenants/${mockTenantId}/graphs/${mockGraphGuid}/edges`, async ({ request }) => {
+          capturedBody = await request.json();
+          return HttpResponse.json(toEnumerationEnvelope([edgeData[mockEdgeGuid]]));
+        })
+      );
+      const response = await api.enumerateEdges(mockGraphGuid);
+      expect(capturedBody).toEqual({});
+      expect(response.Objects[0].GUID).toBe(edgeData[mockEdgeGuid].GUID);
     });
 
     test('should read a specific edge by GUID', async () => {

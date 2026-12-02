@@ -109,3 +109,17 @@ def _get_url(cls, *args, **query_params) -> str:
         str: The constructed v1.0 URL for the resource.
     """
     return f"v1.0/{_get_url_base(cls, *args, **query_params)}"
+
+
+def _get_url_v2(cls, *args, **query_params) -> str:
+    """
+    Get the v2.0 URL for a resource.
+
+    Args:
+        *args: Variable-length argument list for path segments.
+        **query_params: Optional query parameters to include in the URL.
+
+    Returns:
+        str: The constructed v2.0 URL for the resource.
+    """
+    return f"v2.0/{_get_url_base(cls, *args, **query_params)}"

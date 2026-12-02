@@ -27,6 +27,11 @@ namespace LiteGraph.GraphRepositories.Postgresql
         internal const int MigrationDataTextIndex = 3;
 
         /// <summary>
+        /// Schema migration version that rebuilds litegraph_data_tsv with the .NET word and lowercase rules and reindexes.
+        /// </summary>
+        internal const int MigrationDataTextWordRules = 4;
+
+        /// <summary>
         /// Tables whose Data column is indexed for data text search.
         /// </summary>
         internal static readonly string[] DataTextTables = { "graphs", "nodes", "edges" };
@@ -236,37 +241,13 @@ namespace LiteGraph.GraphRepositories.Postgresql
                 token).ConfigureAwait(false);
         }
 
-        private async Task EnsureDataTextIndexAsync(CancellationToken token)
+        private async Task<bool> EnsureDataTextIndexAsync(CancellationToken token)
         {
-            if (await IsMigrationAppliedAsync(MigrationDataTextIndex, token).ConfigureAwait(false)) return;
+            if (await IsMigrationAppliedAsync(MigrationDataTextIndex, token).ConfigureAwait(false)) return false;
 
             Logging.Log(SeverityEnum.Info, "creating data text search indexes in schema " + Schema + "; this runs once and builds without blocking writes");
 
-            // Extract every JSON string value, replace each run of non-alphanumeric characters with a space (so the parser
-            // sees plain words, matching SQLite FTS5 unicode61 tokenization), lowercase, and build a 'simple' tsvector (no
-            // stemming, no stop words, no diacritic folding).  Character classes and lowercasing use a Unicode-aware collation
-            // so results do not depend on the database's LC_CTYPE (in a C-locale database the default regex treats every
-            // non-ASCII letter as a separator).  Invalid JSON yields an empty vector instead of failing the write.
-            // COST 10000 tells the planner that calling the function per row is expensive, so it uses the GIN index even
-            // when statistics are stale (for example right after a bulk load) instead of filtering rows one by one.
-            string collation = await SelectDataTextCollationAsync(token).ConfigureAwait(false);
-            string collate = collation == null ? "" : " COLLATE " + QuoteIdentifier(collation);
-            if (collation == null)
-                Logging.Log(SeverityEnum.Warn, "neither pg_c_utf8 nor und-x-icu collation is available; data text search uses the database locale, so non-ASCII letters match SQLite only when LC_CTYPE is a UTF-8 locale");
-
-            await ExecuteNativeQueryAsync(
-                "CREATE OR REPLACE FUNCTION " + QuoteIdentifier(Schema) + ".litegraph_data_tsv(d TEXT) RETURNS tsvector "
-                + "LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE COST 10000 SET search_path = pg_catalog, pg_temp AS $litegraph$ "
-                + "DECLARE t TEXT; "
-                + "BEGIN "
-                + "IF d IS NULL THEN RETURN ''::tsvector; END IF; "
-                + "SELECT string_agg(v #>> '{}', ' ') INTO t FROM jsonb_path_query(d::jsonb, 'strict $.**') AS v WHERE jsonb_typeof(v) = 'string'; "
-                + "IF t IS NULL THEN RETURN ''::tsvector; END IF; "
-                + "RETURN to_tsvector('simple'::regconfig, lower(regexp_replace(t" + collate + ", '[^[:alnum:]]+', ' ', 'g'))); "
-                + "EXCEPTION WHEN others THEN RETURN ''::tsvector; "
-                + "END $litegraph$;",
-                false,
-                token).ConfigureAwait(false);
+            await CreateDataTextFunctionAsync(token).ConfigureAwait(false);
 
             foreach (string table in DataTextTables)
             {
@@ -310,6 +291,188 @@ namespace LiteGraph.GraphRepositories.Postgresql
                 RecordMigrationSql(MigrationDataTextIndex, "litegraph_data_tsv function and GIN indexes for data text search"),
                 false,
                 token).ConfigureAwait(false);
+
+            return true;
+        }
+
+        private async Task EnsureDataTextWordRulesAsync(bool functionCurrent, CancellationToken token)
+        {
+            if (await IsMigrationAppliedAsync(MigrationDataTextWordRules, token).ConfigureAwait(false)) return;
+
+            // When migration 3 ran in this same start, it already built the indexes with the current function.
+            if (!functionCurrent)
+            {
+                Logging.Log(SeverityEnum.Info, "rebuilding data text search indexes in schema " + Schema + " with the current word rules; this runs once and does not block writes");
+
+                await CreateDataTextFunctionAsync(token).ConfigureAwait(false);
+
+                foreach (string table in DataTextTables)
+                {
+                    token.ThrowIfCancellationRequested();
+                    string indexName = "idx_" + table + "_data_tsv";
+
+                    // An interrupted REINDEX CONCURRENTLY leaves an INVALID <index>_ccnew index behind; drop it.
+                    DataTable leftovers = await ExecuteNativeQueryAsync(
+                        "SELECT c.relname FROM pg_index i "
+                        + "INNER JOIN pg_class c ON c.oid = i.indexrelid "
+                        + "INNER JOIN pg_namespace n ON n.oid = c.relnamespace "
+                        + "WHERE n.nspname = '" + Sanitizer.Sanitize(Schema) + "' "
+                        + "AND c.relname LIKE '" + indexName + "\\_ccnew%' "
+                        + "AND NOT i.indisvalid;",
+                        false,
+                        token).ConfigureAwait(false);
+
+                    if (leftovers != null)
+                    {
+                        foreach (DataRow row in leftovers.Rows)
+                        {
+                            string leftover = row["relname"].ToString();
+                            Logging.Log(SeverityEnum.Warn, "dropping invalid index " + leftover + " left by an interrupted rebuild");
+                            await ExecuteUntimedStatementAsync(
+                                "DROP INDEX CONCURRENTLY IF EXISTS " + QuoteIdentifier(Schema) + "." + QuoteIdentifier(leftover) + ";",
+                                token).ConfigureAwait(false);
+                        }
+                    }
+
+                    DateTime started = DateTime.UtcNow;
+
+                    await ExecuteUntimedStatementAsync(
+                        "CREATE INDEX CONCURRENTLY IF NOT EXISTS " + QuoteIdentifier(indexName) + " "
+                        + "ON " + QualifiedTable(table) + " USING GIN (" + QuoteIdentifier(Schema) + ".litegraph_data_tsv(data));",
+                        token).ConfigureAwait(false);
+
+                    // REINDEX CONCURRENTLY builds a replacement with the new function and swaps it in; writes continue.
+                    await ExecuteUntimedStatementAsync(
+                        "REINDEX INDEX CONCURRENTLY " + QuoteIdentifier(Schema) + "." + QuoteIdentifier(indexName) + ";",
+                        token).ConfigureAwait(false);
+
+                    await ExecuteUntimedStatementAsync("ANALYZE " + QualifiedTable(table) + ";", token).ConfigureAwait(false);
+
+                    Logging.Log(SeverityEnum.Info, "data text index " + indexName + " rebuilt in " + (long)(DateTime.UtcNow - started).TotalMilliseconds + "ms");
+                }
+            }
+
+            await ExecuteNativeQueryAsync(
+                RecordMigrationSql(MigrationDataTextWordRules, "litegraph_data_tsv uses the .NET word and lowercase rules"),
+                false,
+                token).ConfigureAwait(false);
+        }
+
+        private async Task CreateDataTextFunctionAsync(CancellationToken token)
+        {
+            // The function splits and lowercases text exactly as DataQuery.SplitWords does in .NET, so the stored lexemes are
+            // the words the query parser produces:
+            //   1. Every JSON string value is extracted (keys, numbers, booleans, and nulls are not).  Invalid JSON yields an
+            //      empty vector instead of failing the write.
+            //   2. Every run of characters that are not Unicode letters or numbers (DataQuery.IsWordRune) becomes a space.  The
+            //      bracket expression lists explicit code point ranges generated from .NET, so it does not depend on the
+            //      database's LC_CTYPE, collation, or Unicode version.
+            //   3. Text is lowercased with a Unicode collation (pg_c_utf8 or und-x-icu, else the database default).  Characters
+            //      that this server lowercases differently from .NET ToLowerInvariant (for example U+0130, letters newer than
+            //      the server's Unicode tables, and capital sigma, which ICU lowercases by context) are swapped for private-use
+            //      placeholders first and replaced with the .NET result afterwards.
+            //   4. The tsvector is built from 'word':position literals rather than to_tsvector, so PostgreSQL's locale-dependent
+            //      text search parser never sees the words.  PostgreSQL clamps positions above 16383; words of 2048 UTF-8 bytes
+            //      or more cannot be stored and are skipped (their position still counts).
+            // COST 10000 tells the planner that calling the function per row is expensive, so it uses the GIN index even
+            // when statistics are stale (for example right after a bulk load) instead of filtering rows one by one.
+            string collation = await SelectDataTextCollationAsync(token).ConfigureAwait(false);
+            string collate = collation == null ? "" : " COLLATE " + QuoteIdentifier(collation);
+            if (collation == null)
+                Logging.Log(SeverityEnum.Warn, "neither pg_c_utf8 nor und-x-icu collation is available; data text search lowercases with the database locale and corrects each difference from .NET");
+
+            StringBuilder wordClass = new StringBuilder();
+            List<string> wordChars = new List<string>();
+            int rangeStart = -1;
+            int rangeEnd = -1;
+            for (int cp = 0; cp <= 0x10FFFF; cp++)
+            {
+                if (cp >= 0xD800 && cp <= 0xDFFF) continue;
+                if (!DataQuery.IsWordRune(new Rune(cp))) continue;
+                wordChars.Add(Char.ConvertFromUtf32(cp));
+                if (rangeStart >= 0 && cp == rangeEnd + 1)
+                {
+                    rangeEnd = cp;
+                    continue;
+                }
+
+                AppendDataTextRange(wordClass, rangeStart, rangeEnd);
+                rangeStart = cp;
+                rangeEnd = cp;
+            }
+
+            AppendDataTextRange(wordClass, rangeStart, rangeEnd);
+
+            Dictionary<string, string> serverLower = await ReadServerLowercaseAsync(wordChars, collate, token).ConfigureAwait(false);
+
+            StringBuilder from = new StringBuilder();
+            StringBuilder placeholders = new StringBuilder();
+            StringBuilder to = new StringBuilder();
+            int corrections = 0;
+            foreach (string c in wordChars)
+            {
+                string expected = c.ToLowerInvariant();
+                string actual = serverLower.TryGetValue(c, out string lowered) ? lowered : c;
+                if (expected == actual && c != "Σ") continue;
+
+                from.Append(c);
+                placeholders.Append(Char.ConvertFromUtf32(0xF0000 + corrections));
+                to.Append(expected);
+                corrections++;
+            }
+
+            Logging.Log(SeverityEnum.Debug, "data text search corrects " + corrections + " lowercase mappings to match .NET");
+
+            // Word characters, placeholders, and their lowercase forms never include a quote or backslash.
+            await ExecuteNativeQueryAsync(
+                "CREATE OR REPLACE FUNCTION " + QuoteIdentifier(Schema) + ".litegraph_data_tsv(d TEXT) RETURNS tsvector "
+                + "LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE COST 10000 SET search_path = pg_catalog, pg_temp AS $litegraph$ "
+                + "DECLARE t TEXT; v TEXT; "
+                + "BEGIN "
+                + "IF d IS NULL THEN RETURN ''::tsvector; END IF; "
+                + "SELECT string_agg(x #>> '{}', ' ') INTO t FROM jsonb_path_query(d::jsonb, 'strict $.**') AS x WHERE jsonb_typeof(x) = 'string'; "
+                + "IF t IS NULL THEN RETURN ''::tsvector; END IF; "
+                + "t := regexp_replace(t COLLATE \"C\", '[^" + wordClass + "]+', ' ', 'g'); "
+                + "t := translate(t, '" + from + "', '" + placeholders + "'); "
+                + "t := lower(t" + collate + "); "
+                + "t := translate(t, '" + placeholders + "', '" + to + "'); "
+                + "SELECT string_agg('''' || w || ''':' || LEAST(n, 16383), ' ') INTO v "
+                + "FROM regexp_split_to_table(btrim(t), ' ') WITH ORDINALITY AS s(w, n) WHERE w <> '' AND octet_length(w) < 2048; "
+                + "IF v IS NULL THEN RETURN ''::tsvector; END IF; "
+                + "RETURN v::tsvector; "
+                + "EXCEPTION WHEN others THEN RETURN ''::tsvector; "
+                + "END $litegraph$;",
+                false,
+                token).ConfigureAwait(false);
+        }
+
+        private async Task<Dictionary<string, string>> ReadServerLowercaseAsync(List<string> wordChars, string collate, CancellationToken token)
+        {
+            // Every word character that this server's lower() changes, with its lowercase form, in one round trip.
+            Dictionary<string, string> ret = new Dictionary<string, string>(StringComparer.Ordinal);
+
+            await using (NpgsqlConnection conn = await _DataSource.OpenConnectionAsync(token).ConfigureAwait(false))
+            await using (NpgsqlCommand cmd = new NpgsqlCommand(
+                "SELECT c, lower(c" + collate + ") AS l FROM unnest(@chars) AS c WHERE lower(c" + collate + ") <> c;", conn))
+            {
+                cmd.Parameters.AddWithValue("chars", wordChars.ToArray());
+                await using (NpgsqlDataReader reader = await cmd.ExecuteReaderAsync(token).ConfigureAwait(false))
+                {
+                    while (await reader.ReadAsync(token).ConfigureAwait(false))
+                        ret[reader.GetString(0)] = reader.GetString(1);
+                }
+            }
+
+            return ret;
+        }
+
+        private static void AppendDataTextRange(StringBuilder sb, int start, int end)
+        {
+            if (start < 0) return;
+            sb.Append(Char.ConvertFromUtf32(start));
+            if (end == start) return;
+            if (end > start + 1) sb.Append('-');
+            sb.Append(Char.ConvertFromUtf32(end));
         }
 
         private async Task<string> SelectDataTextCollationAsync(CancellationToken token)

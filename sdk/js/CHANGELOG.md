@@ -9,6 +9,8 @@ v10.1.0
 - Added `Relevance` to `EnumerationOrderEnum`: with a non-empty `DataQuery`, search results are ranked by TF-IDF score (highest first, ties by GUID ascending); the server returns 400 for `Relevance` without a `DataQuery`
 - Added `TextScore` (nullable number, default null) to the `Graph`, `Node`, and `Edge` models and their TypeScript declarations; set only on results of a `Relevance`-ordered request
 - Added the missing `MostConnected` and `LeastConnected` values to `EnumerationOrderEnum` (supported by the server since earlier releases)
+- Added read-first methods `readFirstGraph(searchReq)`, `readFirstNode(graphGuid, searchReq)`, and `readFirstEdge(graphGuid, searchReq)` (`POST /v1.0/.../first`); they accept `DataQuery` and `Relevance` ordering and resolve with `null` when nothing matches (404), like the C# SDK
+- Added v2.0 enumeration methods `enumerateGraphs(enumerationReq)`, `enumerateNodes(graphGuid, enumerationReq)`, and `enumerateEdges(graphGuid, enumerationReq)` (`POST /v2.0/...`); the request takes `Ordering` (including `Relevance`), `MaxResults`, `Skip`, `ContinuationToken`, `IncludeData`, `IncludeSubordinates`, `Labels`, `Tags`, `Expr`, and `DataQuery`, and the result is an `EnumerationResult`
 
 v10.0.0
 

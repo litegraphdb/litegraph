@@ -1,6 +1,6 @@
 # Full-Text Search Over Data (v10.3)
 
-LiteGraph 10.3 can find graphs, nodes, and edges by the words in their `Data` JSON. Send a `DataQuery` string with any graph, node, or edge search, read-first, or enumeration request; it is ANDed with every other filter (name, labels, tags, `Expr`) and works the same way on SQLite and PostgreSQL.
+LiteGraph 10.3 can find graphs, nodes, and edges by the words in their `Data` JSON. Send a `DataQuery` string with any graph, node, or edge search, read-first, or enumeration request; it is ANDed with every other filter (name, labels, tags, `Expr`) and works on both SQLite and PostgreSQL. The two providers return the same results for ordinary text; the cases where they can differ are listed in [Differences between SQLite and PostgreSQL](#differences-between-sqlite-and-postgresql).
 
 ```
 POST /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/nodes/search
@@ -23,7 +23,7 @@ Results keep the requested `Ordering`. To rank them by relevance instead, set `"
 | Library (`LiteGraphClient`) | `Graph/Node/Edge.ReadMany(..., expr, dataQuery, ...)`, `ReadFirst(..., expr, dataQuery, ...)`, `Node.ReadMostConnected/ReadLeastConnected(..., expr, dataQuery, ...)`, and `Enumerate(new EnumerationRequest { DataQuery = ... })` |
 | MCP | optional `dataQuery` argument on `graph_search`, `graph_readfirst`, `graph_enumerate`, `node_search`, `node_readfirst`, `node_enumerate`, `edge_search`, `edge_readfirst`, `edge_enumerate`; or `DataQuery` inside the serialized request |
 | Chat tools | optional `dataQuery` on `graph_search`, `node_search`, `edge_search`; text searches are ranked by relevance |
-| SDKs | `DataQuery` on the C#, JavaScript, and Python search and enumeration request models |
+| SDKs | `DataQuery` and `Relevance` on search, read-first, and v2.0 enumeration in the C# (`Search`, `ReadFirst`, `Enumerate`), JavaScript (`searchNodes`, `readFirstNode`, `enumerateNodes`, and the graph and edge equivalents), and Python (`search`, `read_first`, `enumerate` on `Graph`, `Node`, `Edge`) SDKs |
 | Dashboard | "Text in data" field in the graph, node, and edge search dialogs; results are ranked by relevance and show a Relevance column |
 
 A `DataQuery` sent anywhere else is rejected with 400 rather than ignored: the v2.0 enumeration routes for tenants, users, credentials, labels, tags, vectors, backups, and chat objects, and `POST .../nodes/{nodeGuid}/edges`.
@@ -73,7 +73,7 @@ idf(t)   = 1 + ln((N + 1) / (df(t) + 1))
 
 Every distinct term of the query counts once, whichever `OR` alternative it is in, so an object that matches more of the alternatives ranks higher. Statistics are per graph (or per tenant), never across tenants, so scores reveal nothing about other tenants' data. Other filters (labels, tags, `Expr`, `Name`) narrow the results but do not change N or df. Ties are broken by GUID ascending, so the order is deterministic.
 
-Scores are computed in .NET from the same tokenizer on every provider, so SQLite and PostgreSQL return identical scores and order. `LiteGraph.Helpers.DataTextScorer` is public, so an application can reproduce or explain a score. Scores are comparable within one request only: they change when the collection changes.
+Scores are computed in .NET from each object's `Data` with one tokenizer, whatever the provider, so when SQLite and PostgreSQL match the same objects they return the same scores and order. `LiteGraph.Helpers.DataTextScorer` is public, so an application can reproduce or explain a score. Scores are comparable within one request only: they change when the collection changes.
 
 Relevance ordering scores every match before returning the first page. `LiteGraphClient.MaxRelevanceCandidates` (default 10,000, up to 1,000,000) caps how many matches one request may rank; a broader query fails with 400 and a message asking for a narrower query or another ordering. Measured costs are in [PERF_SCALE_TESTING.md](../PERF_SCALE_TESTING.md#data-text-search-v103).
 
@@ -81,14 +81,34 @@ Relevance ordering scores every match before returning the first page. `LiteGrap
 
 Every JSON **string value** anywhere in `Data`, including inside nested objects and arrays. Keys are not indexed (searching `city` does not match every object with a `city` property), and neither are numbers, booleans, or nulls. `Name`, labels, tags, and vector content are not part of the text index; use the existing filters for those.
 
-Word rules, identical on both providers:
+Word rules (`DataQuery.SplitWords` in .NET defines them; PostgreSQL follows them exactly, SQLite with the exceptions listed [below](#differences-between-sqlite-and-postgresql)):
 
-- Matching is case-insensitive.
+- Matching is case-insensitive: words are lowercased with .NET `ToLowerInvariant`, so `İ` (Turkish dotted capital I) stays `İ` and capital sigma becomes `σ`, never final `ς`.
 - Diacritics are **not** folded: `café` does not match `cafe`.
-- Every character that is not a Unicode letter or digit separates words. `foo-bar` is the phrase `"foo bar"`, `ann.smith@example.com` is `"ann smith example com"`, `snake_case` is `"snake case"`, `v10.3` is `"v10 3"`.
+- A word is a run of Unicode letters (categories `L*`) and numbers (`Nd`, `Nl`, `No`), so `٣٤٥`, `１２３`, `x²`, `½`, `①`, and `Ⅻ` are words. Full-width letters are not folded to ASCII: `ｓｉｚｅ` does not match `size`.
+- Every other character separates words, including combining marks (`Mn`, `Mc`): the Hindi `हिन्दी` is split at its vowel signs into `ह न द`, and a query for `हिन्दी` matches it as that phrase. `foo-bar` is the phrase `"foo bar"`, `ann.smith@example.com` is `"ann smith example com"`, `snake_case` is `"snake case"`, `v10.3` is `"v10 3"`.
 - No stemming and no stop words: `engineer` does not match `engineering`, but `engineer*` does.
 
 Phrases are guaranteed only within one string value. Whether a phrase can match across the end of one value and the start of the next depends on the provider (PostgreSQL stores object keys in its own order), so do not rely on it.
+
+## Differences between SQLite and PostgreSQL
+
+Both providers return the same objects for text in the common scripts, and the `DataTextSearch.Parity` and `DataTextSearch.Scripts.Parity` suites check this. Results can differ in these cases:
+
+- **SQLite's tokenizer uses Unicode 6.1 tables.** FTS5's `unicode61` tokenizer, not .NET, decides what a word is on SQLite, so it departs from the rules above in a few places:
+  - Combining accents stored as separate characters (decomposed, NFD, text often produced on macOS) are part of a word on SQLite and separators on PostgreSQL. Normalize `Data` to composed form (NFC) before writing it if it may contain such text; the query is always parsed as written.
+  - Private-use and unassigned code points, and a few symbols and punctuation marks added to Unicode after 6.1, are word characters on SQLite and separators on PostgreSQL.
+  - About twenty letters added after Unicode 6.1 are separators on SQLite.
+  - SQLite case-folds rather than lowercases: final sigma `ς` matches `σ`, micro sign `µ` matches Greek `μ`, and letters whose case pairs were added after Unicode 6.1 (for example Cherokee and Georgian Mtavruli) do not match their other case.
+- **PostgreSQL limits on its text index.** A document is still stored, but on PostgreSQL:
+  - A word of 2048 UTF-8 bytes or more (a long hash or base64 value, say) is not indexed, and a query for it matches nothing.
+  - Word positions stop counting at 16,383, so a phrase that starts after about the 16,383rd word of a document's string values does not match. Single words still match.
+  - A lexeme may record at most 256 positions, so a phrase built from a word repeated more than 256 times in one document may not match at the later occurrences.
+  - A document whose index entry would exceed 1 MB (roughly a few hundred thousand distinct words) is not indexed at all and is never returned by a `DataQuery`.
+  SQLite has none of these limits.
+- **Unicode versions.** Word and lowercase rules come from the .NET runtime that runs LiteGraph. PostgreSQL's function is generated from them when the schema migration runs (see below), so a later .NET with newer Unicode tables can differ from it for characters added in that Unicode version.
+
+Relevance scores use the same .NET word rules on both providers, so an object matched only through one of the SQLite differences above has a term frequency of 0 for that term.
 
 ## How it works
 
@@ -107,22 +127,28 @@ If the SQLite library in use was built without FTS5 (the bundled `e_sqlite3` inc
 
 ### PostgreSQL (tsvector and GIN)
 
-Schema migration 3 (recorded in `schemamigrations`, run once under the `schema` lock) creates:
+Schema migrations 3 and 4 (recorded in `schemamigrations`, each run once under the `schema` lock) create:
 
-- `<schema>.litegraph_data_tsv(text)`, an immutable function that extracts every string value with `jsonb_path_query`, replaces each run of non-alphanumeric characters with a space, lowercases, and builds a `simple` tsvector (no stemming, no stop words). Character classes and lowercasing use the `pg_c_utf8` collation (PostgreSQL 17+) or `und-x-icu`, so results do not depend on the database's `LC_CTYPE`; if neither collation exists the database default is used and a warning is logged. Invalid JSON yields an empty vector.
+- `<schema>.litegraph_data_tsv(text)`, an immutable function that applies the .NET word rules exactly:
+  - It extracts every string value with `jsonb_path_query`. Invalid JSON yields an empty vector.
+  - It replaces each run of characters that are not Unicode letters or numbers with a space. The character class is a list of explicit code point ranges generated from .NET when the migration runs, so it does not depend on the database's `LC_CTYPE`, collation, or Unicode version.
+  - It lowercases with the `pg_c_utf8` collation (PostgreSQL 17+) or `und-x-icu`, else the database default. When the migration runs, LiteGraph asks the server how it lowercases every word character and corrects each one that differs from .NET (for example `İ`, letters newer than the server's Unicode tables, and ICU's context-dependent final sigma).
+  - It builds the `tsvector` from `'word':position` literals instead of `to_tsvector`, so PostgreSQL's locale-dependent text search parser is not involved.
 - One GIN expression index per table, `idx_<table>_data_tsv ON <table> USING GIN (litegraph_data_tsv(data))`, built with `CREATE INDEX CONCURRENTLY`. There is no new column, no table rewrite, and writes continue while it builds.
 
-A search adds `AND <schema>.litegraph_data_tsv(<table>.data) @@ to_tsquery('simple', '...')`, which matches the index expression, so PostgreSQL uses the index.
+Migration 4 (10.3.1) replaces the 10.3.0 function, which used `[[:alnum:]]`, the collation's lowercasing, and `to_tsvector`, and rebuilds the three indexes with `REINDEX INDEX CONCURRENTLY`. A schema created by 10.3.1 or later gets the current function from migration 3 and skips the rebuild.
+
+A search adds `AND <schema>.litegraph_data_tsv(<table>.data) @@ '...'::tsquery`, which matches the index expression, so PostgreSQL uses the index. The words in the `tsquery` literal are already split and lowercased by `DataQuery`, so the server does not parse them again.
 
 ### Both
 
-The query text is parsed in C# into terms and re-emitted as FTS5 or tsquery syntax; words contain only letters and digits, so user text never reaches the database as operators or SQL. Nodes keep no state: in cluster mode every node queries the same database index.
+The query text is parsed in C# into terms and re-emitted as FTS5 or tsquery syntax; words contain only letters and numbers, so user text never reaches the database as operators or SQL. Nodes keep no state: in cluster mode every node queries the same database index.
 
 `GraphRepositoryBase.SupportsDataTextSearch` reports whether a repository can evaluate `DataQuery`, and the health endpoints report it as `DataTextSearch`.
 
 ## Upgrading and capacity
 
-Existing databases are indexed automatically on the first start of 10.3; see [UPGRADE.md](UPGRADE.md#upgrading-from-v102-to-v103-in-place). In a cluster, finish the rolling upgrade before clients send `DataQuery`: a 10.2 node ignores the property and returns unfiltered results. Check `DataTextSearch` in `GET /v1.0/health/ready` on each node.
+Existing databases are indexed automatically on the first start of 10.3, and a 10.3.0 PostgreSQL schema is reindexed once on the first start of 10.3.1; see [UPGRADE.md](UPGRADE.md#upgrading-from-v102-to-v103-in-place). In a cluster, finish the rolling upgrade before clients send `DataQuery`: a 10.2 node ignores the property and returns unfiltered results. Check `DataTextSearch` in `GET /v1.0/health/ready` on each node.
 
 Measured costs are in [PERF_SCALE_TESTING.md](../PERF_SCALE_TESTING.md#data-text-search-v103). On PostgreSQL, run `ANALYZE` on the node, edge, and graph tables after a large import: until statistics are refreshed (autovacuum does it, normally within a minute), the planner may evaluate the text function row by row, about 1 second per 100,000 nodes in the graph.
 

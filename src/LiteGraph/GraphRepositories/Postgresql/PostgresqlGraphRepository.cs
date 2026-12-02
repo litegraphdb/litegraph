@@ -176,7 +176,7 @@
         public override bool UsesFileBackedVectorIndexes { get { return false; } }
 
         /// <summary>
-        /// Always true: data text search uses the litegraph_data_tsv function and GIN indexes created by schema migration 3.
+        /// Always true: data text search uses the litegraph_data_tsv function and GIN indexes created by schema migrations 3 and 4.
         /// </summary>
         public override bool SupportsDataTextSearch { get { return true; } }
 
@@ -288,7 +288,8 @@
                 await EnsureChatEndpointContextWindowColumnAsync(token).ConfigureAwait(false);
                 await MigrateEmbeddingsToPgvectorAsync(token).ConfigureAwait(false);
                 await EnsureIntegrityConstraintsAsync(token).ConfigureAwait(false);
-                await EnsureDataTextIndexAsync(token).ConfigureAwait(false);
+                bool dataTextIndexBuilt = await EnsureDataTextIndexAsync(token).ConfigureAwait(false);
+                await EnsureDataTextWordRulesAsync(dataTextIndexBuilt, token).ConfigureAwait(false);
                 await EnsureBuiltInAuthorizationRolesAsync(token).ConfigureAwait(false);
             }
         }

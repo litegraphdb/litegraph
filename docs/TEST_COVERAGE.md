@@ -370,9 +370,13 @@ All cases are in the `DataTextSearch` suite; provider cases run on SQLite always
 | Tenant and graph isolation | `Isolation.*` | — | — |
 | Null, scalar, empty, and invalid JSON data | `OddData.*` (invalid JSON written directly) | Invalid JSON indexes nothing and does not fail the write | — |
 | Injection resistance | `Injection.*` (16 hostile queries) | SQL, FTS5, and tsquery operators are words or rejected | — |
-| Existing deployments | `Upgrade.Sqlite` (back-fill, idempotent restart, external writers, VACUUM), `Upgrade.Postgresql` (migration 3, index use in the query plan) | Invalid index repaired (when the role may update `pg_index`) | — |
+| Existing deployments | `Upgrade.Sqlite` (back-fill, idempotent restart, external writers, VACUUM), `Upgrade.Postgresql` (migration 3, index use in the query plan), `UpgradeWordRules.Postgresql` (migration 4) | Invalid index repaired (when the role may update `pg_index`) | — |
 | Cluster start | `ConcurrentInit.Postgresql` (two repositories, one lock provider) | — | Multi-process cluster start is covered by the Docker multi-node CI job, not a dedicated case |
-| SQLite and PostgreSQL parity | `Parity` (every word, two-letter prefix, adjacent-word phrase, and OR pair in the corpus, plus the matching expectations) | — | — |
+| SQLite and PostgreSQL parity | `Parity` (every word, two-letter prefix, adjacent-word phrase, and OR pair in the corpus, plus the matching expectations) | — | Known provider differences are documented in SEARCH.md, not asserted |
+| Word rules across scripts (10.3.1) | `Scripts.Sqlite`, `Scripts.Postgresql` (Arabic-Indic and full-width digits, `²`, `½`, `①`, `Ⅻ`, Hindi, Thai, Turkish `İ`, Greek capitals, CJK), `Scripts.Parity` | `istanbul` does not match `İstanbul`; `size` does not match `ｓｉｚｅ` | — |
+| PostgreSQL function equals .NET | `WordRules.Postgresql`: `litegraph_data_tsv` against `DataQuery.SplitWords` for every Unicode code point (words and positions) | — | — |
+| PostgreSQL index limits | `Limits.Postgresql`: words of 2048 bytes or more, documents past position 16383, a document over the 1 MB tsvector limit | Over-long query words match nothing instead of failing | — |
+| 10.3.0 to 10.3.1 upgrade | `UpgradeWordRules.Postgresql` (migration 4 replaces the function, rebuilds valid indexes, recorded once) | — | — |
 | REST | `Rest` (node, edge, graph search; read-first; enumeration; health flag) | 400 for invalid syntax on search and enumerate; 400 for DataQuery on node edges and label enumeration | — |
 | MCP | `Mcp` (`dataQuery` argument and `DataQuery` inside the request) | Invalid query returns a tool error | — |
 | TF-IDF relevance ranking | `Ranking.*`: exact scores against an independent oracle, term rarity, repetition, length normalization, ties by GUID, ReadMany/ReadFirst/Enumerate agreement, skip and continuation, filters do not change IDF, edges and graphs | Relevance without DataQuery, on label enumeration, and at the repository; more matches than `MaxRelevanceCandidates` | — |

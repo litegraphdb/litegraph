@@ -1,15 +1,21 @@
 import json
 import uuid
-from typing import Any, Dict, List, Optional, Type
+from typing import Any, Dict, List, Optional, Type, Union
 
 from pydantic import BaseModel
 
 from .configuration import get_client
 from .enums.severity_enum import Severity_Enum
-from .exceptions import GRAPH_REQUIRED_ERROR, TENANT_REQUIRED_ERROR, SdkException
+from .exceptions import (
+    GRAPH_REQUIRED_ERROR,
+    TENANT_REQUIRED_ERROR,
+    ResourceNotFoundError,
+    SdkException,
+)
+from .models.enumeration_request import EnumerationRequestModel
 from .models.enumeration_result import EnumerationResultModel, parse_enumeration_result
 from .sdk_logging import log_error
-from .utils.url_helper import _get_url, _pagination_params
+from .utils.url_helper import _get_url, _get_url_v2, _pagination_params
 
 JSON_CONTENT_TYPE = {"Content-Type": "application/json"}
 
@@ -433,6 +439,127 @@ class SearchableAPIResource:
             "POST", url, data=json.dumps(data).encode(), headers=JSON_CONTENT_TYPE
         )
         return result_model(**instance)
+
+
+class ReadFirstAPIResource:
+    """
+    Provides a read_first method that returns the first resource matching a search request
+    (``POST .../{resource}/first``), or None when nothing matches.
+    """
+
+    RESOURCE_NAME: str = ""
+    MODEL: Optional[Type[BaseModel]] = None
+    REQUIRE_GRAPH_GUID: bool = True
+    REQUIRE_TENANT: bool = True
+
+    @classmethod
+    def read_first(cls, graph_id: str = None, **data) -> Optional[BaseModel]:
+        """
+        Read the first resource that matches the provided criteria.
+
+        The keyword arguments are sent as the request body using their wire names, as for search: Name, Labels,
+        Tags, Expr, DataQuery (full-text query over the Data property; LiteGraph Server 10.3 or later), Ordering,
+        IncludeData, and IncludeSubordinates. Ordering decides which match is first; "Relevance" with a non-empty
+        DataQuery returns the highest TF-IDF match, which then carries text_score (TextScore).
+
+        Args:
+            graph_id (str, optional): Graph GUID for graph-scoped resources (nodes, edges). Defaults to the
+                client's graph GUID; ignored for graphs.
+
+        Returns:
+            BaseModel | None: The first match validated against MODEL, or None when nothing matches (the server
+            answers 404 NotFound), as in the C# SDK.
+
+        Raises:
+            ValueError: If the tenant GUID, or for graph-scoped resources the graph GUID, is not available.
+            SdkException: For any other error response (for example BadRequestError for an invalid DataQuery).
+        """
+        client = get_client()
+        if cls.REQUIRE_TENANT and client.tenant_guid is None:
+            raise ValueError(TENANT_REQUIRED_ERROR)
+        tenant = client.tenant_guid if cls.REQUIRE_TENANT else None
+        if cls.REQUIRE_GRAPH_GUID:
+            graph_id = graph_id or client.graph_guid
+            if not graph_id:
+                raise ValueError(GRAPH_REQUIRED_ERROR)
+            url = _get_url(cls, tenant, graph_id, "first")
+        else:
+            url = _get_url(cls, tenant, "first")
+
+        try:
+            instance = client.request(
+                "POST", url, data=json.dumps(data).encode(), headers=JSON_CONTENT_TYPE
+            )
+        except ResourceNotFoundError:
+            return None
+        return cls.MODEL.model_validate(instance) if cls.MODEL else instance
+
+
+class EnumerableAPIResource:
+    """
+    Provides an enumerate method for the v2.0 enumeration routes (``POST /v2.0/.../{resource}``), which take an
+    EnumerationRequestModel body and return an EnumerationResult envelope.
+    """
+
+    RESOURCE_NAME: str = ""
+    MODEL: Optional[Type[BaseModel]] = None
+    REQUIRE_GRAPH_GUID: bool = True
+    REQUIRE_TENANT: bool = True
+
+    @classmethod
+    def enumerate(
+        cls,
+        graph_id: str = None,
+        request: Optional[Union[EnumerationRequestModel, dict]] = None,
+        **kwargs,
+    ) -> EnumerationResultModel:
+        """
+        Enumerate resources one page at a time with a v2.0 enumeration request.
+
+        Pass either ``request`` (an EnumerationRequestModel or a dict) or the request fields as keyword arguments
+        (snake_case names such as ``data_query`` or wire names such as ``DataQuery``): ordering, max_results, skip,
+        continuation_token, include_data, include_subordinates, labels, tags, expr, and data_query. Fields left
+        unset are not sent and take the server defaults. With ordering "Relevance" (which requires a non-empty
+        data_query) objects carry text_score and continuation tokens follow the ranked order.
+
+        Args:
+            graph_id (str, optional): Graph GUID for graph-scoped resources (nodes, edges). Defaults to the
+                client's graph GUID; ignored for graphs.
+            request (EnumerationRequestModel | dict, optional): The enumeration request.
+
+        Returns:
+            EnumerationResultModel: Envelope whose ``objects`` are validated against MODEL, with
+            ``total_records``, ``records_remaining``, ``end_of_results``, and ``continuation_token``.
+
+        Raises:
+            TypeError: If both ``request`` and keyword arguments are given, or ``request`` has an unsupported type.
+            ValueError: If the tenant GUID, or for graph-scoped resources the graph GUID, is not available, or a
+                field is out of range.
+        """
+        if request is not None and kwargs:
+            raise TypeError("Pass either request or keyword arguments, not both")
+        if request is None:
+            request = EnumerationRequestModel(**kwargs)
+        elif isinstance(request, dict):
+            request = EnumerationRequestModel(**request)
+        elif not isinstance(request, EnumerationRequestModel):
+            raise TypeError("request must be an EnumerationRequestModel or a dict")
+
+        client = get_client()
+        if cls.REQUIRE_TENANT and client.tenant_guid is None:
+            raise ValueError(TENANT_REQUIRED_ERROR)
+        tenant = client.tenant_guid if cls.REQUIRE_TENANT else None
+        if cls.REQUIRE_GRAPH_GUID:
+            graph_id = graph_id or client.graph_guid
+            if not graph_id:
+                raise ValueError(GRAPH_REQUIRED_ERROR)
+            url = _get_url_v2(cls, tenant, graph_id)
+        else:
+            url = _get_url_v2(cls, tenant)
+
+        data = request.model_dump(mode="json", by_alias=True, exclude_none=True)
+        response = client.request("POST", url, json=data, headers=JSON_CONTENT_TYPE)
+        return parse_enumeration_result(response, cls.MODEL)
 
 
 class ExportGexfMixin:

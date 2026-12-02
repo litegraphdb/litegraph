@@ -68,6 +68,7 @@ namespace Test.Shared
             cases.Add(DataTextCase("ConcurrentInit.Postgresql", "Two nodes initializing one schema at once run migration 3 exactly once", ExecuteDataTextConcurrentInitAsync, skipPg, pgReason));
             cases.Add(DataTextCase("Parity", "SQLite and PostgreSQL return identical result sets for every word, prefix, and phrase in a corpus", ExecuteDataTextParityAsync, skipPg, pgReason));
             cases.AddRange(DataTextRankingCases(skipPg, pgReason));
+            cases.AddRange(DataTextWordRulesCases(skipPg, pgReason));
             cases.Add(DataTextCase("Rest", "REST search, read-first, and enumerate routes honor DataQuery; bad syntax is 400; health reports the capability", ExecuteDataTextRestAsync));
             cases.Add(DataTextCase("Mcp", "MCP search and enumerate tools accept dataQuery", ExecuteDataTextMcpAsync));
 
@@ -1090,6 +1091,8 @@ namespace Test.Shared
             public LiteGraphClient Client { get; private set; } = null!;
             public Guid TenantGuid { get; private set; }
             public Guid GraphGuid { get; private set; }
+            public string Schema { get { return _Schema; } }
+            public string ConnectionString { get { return _ConnectionString; } }
 
             private string _DatabasePath = "";
             private string _ConnectionString = "";

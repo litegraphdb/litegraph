@@ -9,7 +9,9 @@ from ..mixins import (
     SearchableAPIResource,
     UpdatableAPIResource,
     DeleteMultipleAPIResource,
-    DeleteAllAPIResource
+    DeleteAllAPIResource,
+    EnumerableAPIResource,
+    ReadFirstAPIResource,
 )
 from ..models.enumeration_result import EnumerationResultModel, parse_enumeration_result
 from ..models.node import NodeModel
@@ -28,6 +30,8 @@ class Node(
     SearchableAPIResource,
     DeleteMultipleAPIResource,
     DeleteAllAPIResource,
+    ReadFirstAPIResource,
+    EnumerableAPIResource,
 ):
     """
     Node resource class.
