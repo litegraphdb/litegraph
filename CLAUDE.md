@@ -82,7 +82,8 @@ Tenant → Graph → Nodes/Edges → Labels/Tags/Vectors
   `SqliteGraphRepository.EnsureDataTextIndex()` (SQL in `Sqlite/Queries/SetupQueries.cs`). Triggers must not use `MATCH`
   (rejected when `trusted_schema` is off); delete by id.
 - PostgreSQL: migration 3 (`EnsureDataTextIndexAsync`) creates `litegraph_data_tsv(text)` and GIN expression indexes;
-  migration 4 (`EnsureDataTextWordRulesAsync`, 10.3.1) replaces the function and reindexes. `CreateDataTextFunctionAsync`
+  migration 4 (`EnsureDataTextWordRulesAsync`, 10.3.1) replaces the function and reindexes. Migration 5
+  (`EnsureEnumerationOrderIndexesAsync`, 10.3.3) adds the enumeration order indexes. `CreateDataTextFunctionAsync`
   generates the function from .NET: an explicit code point class from `DataQuery.IsWordRune`, lowercase corrections
   measured against the server's `lower()`, and a tsvector built from `'word':pos` literals (no `to_tsvector`). The query
   side is a `'...'::tsquery` literal (no `to_tsquery`). The translator schema-qualifies `litegraph_data_tsv(`; the query
@@ -160,6 +161,13 @@ database on first use (`VectorIndexManager.IndexLoader`), and nodes created with
 Both repositories load results through `GraphRepositories/DataTableLoader.cs`, which reads rows directly from the data
 reader. Never use `DataTable.Load` or `GetSchemaTable()`: Microsoft.Data.Sqlite answers `GetSchemaTable()` with a full scan
 of the source table per result column (issue #39, checked by `ResultLoading.ReadByGuidTableSize.*`).
+
+#### Paged Reads (v10.3.3)
+`ReadAllInTenant`/`ReadAllInGraph` (and the unfiltered `ReadMany` paths of labels, tags, and vectors) continue each page from the
+last row of the previous one: `KeysetMarker.FromRow` takes createdutc and guid verbatim from the row, and
+`KeysetOrdering.PageClause` emits the continuation predicate, ORDER BY, and LIMIT (OFFSET only on the first page, or for orders
+other than created/GUID). The order is served by `(tenantguid[, graphguid], createdutc, guid)` indexes (SQLite `SetupQueries`,
+PostgreSQL migration 5). Never page these loops with a growing OFFSET (issue #40, checked by the `Pagination` suite).
 
 #### Batch Operations
 All entity types support batch creation via `CreateMany()` methods for performance optimization.

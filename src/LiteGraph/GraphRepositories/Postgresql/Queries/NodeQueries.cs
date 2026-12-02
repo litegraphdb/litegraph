@@ -267,11 +267,11 @@ namespace LiteGraph.GraphRepositories.Postgresql.Queries
             Guid tenantGuid,
             int batchSize = 100,
             int skip = 0,
-            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending)
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            KeysetMarker marker = null)
         {
             string ret = "SELECT * FROM 'nodes' WHERE tenantguid = '" + tenantGuid + "' ";
-            ret += OrderByClause(order);
-            ret += "LIMIT " + batchSize + " OFFSET " + skip + ";";
+            ret += KeysetOrdering.PageClause(order, OrderByClause(order), batchSize, skip, marker);
             return ret;
         }
 
@@ -280,14 +280,14 @@ namespace LiteGraph.GraphRepositories.Postgresql.Queries
             Guid graphGuid,
             int batchSize = 100,
             int skip = 0,
-            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending)
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            KeysetMarker marker = null)
         {
             string ret =
                 "SELECT * FROM 'nodes' WHERE tenantguid = '" + tenantGuid + "' " +
                 "AND graphguid = '" + graphGuid + "' ";
 
-            ret += OrderByClause(order);
-            ret += "LIMIT " + batchSize + " OFFSET " + skip + ";";
+            ret += KeysetOrdering.PageClause(order, OrderByClause(order), batchSize, skip, marker);
             return ret;
         }
 

@@ -399,6 +399,7 @@
                     CreateScaleOutSuite(),
                     CreateDataTextSearchSuite(),
                     CreateResultLoadingSuite(),
+                    CreatePaginationSuite(),
                     CreateAotSerializationSuite(),
                     CreateAotServerSuite()
                 };

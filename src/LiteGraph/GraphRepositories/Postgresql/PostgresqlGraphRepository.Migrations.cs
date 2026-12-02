@@ -32,6 +32,30 @@ namespace LiteGraph.GraphRepositories.Postgresql
         internal const int MigrationDataTextWordRules = 4;
 
         /// <summary>
+        /// Schema migration version that adds (tenantguid[, graphguid], createdutc, guid) indexes so paged reads in creation
+        /// order seek an index instead of sorting the tenant's or graph's rows for every page (issue #40).
+        /// </summary>
+        internal const int MigrationEnumerationOrderIndexes = 5;
+
+        /// <summary>
+        /// Indexes added by migration 5, as table, index name, and column list.
+        /// </summary>
+        internal static readonly string[][] EnumerationOrderIndexes =
+        {
+            new string[] { "graphs", "idx_graphs_tenantguid_createdutc_guid", "tenantguid, createdutc, guid" },
+            new string[] { "nodes", "idx_nodes_tenantguid_createdutc_guid", "tenantguid, createdutc, guid" },
+            new string[] { "nodes", "idx_nodes_tenantguid_graphguid_createdutc_guid", "tenantguid, graphguid, createdutc, guid" },
+            new string[] { "edges", "idx_edges_tenantguid_createdutc_guid", "tenantguid, createdutc, guid" },
+            new string[] { "edges", "idx_edges_tenantguid_graphguid_createdutc_guid", "tenantguid, graphguid, createdutc, guid" },
+            new string[] { "labels", "idx_labels_tenantguid_createdutc_guid", "tenantguid, createdutc, guid" },
+            new string[] { "labels", "idx_labels_tenantguid_graphguid_createdutc_guid", "tenantguid, graphguid, createdutc, guid" },
+            new string[] { "tags", "idx_tags_tenantguid_createdutc_guid", "tenantguid, createdutc, guid" },
+            new string[] { "tags", "idx_tags_tenantguid_graphguid_createdutc_guid", "tenantguid, graphguid, createdutc, guid" },
+            new string[] { "vectors", "idx_vectors_tenantguid_createdutc_guid", "tenantguid, createdutc, guid" },
+            new string[] { "vectors", "idx_vectors_tenantguid_graphguid_createdutc_guid", "tenantguid, graphguid, createdutc, guid" }
+        };
+
+        /// <summary>
         /// Tables whose Data column is indexed for data text search.
         /// </summary>
         internal static readonly string[] DataTextTables = { "graphs", "nodes", "edges" };
@@ -354,6 +378,54 @@ namespace LiteGraph.GraphRepositories.Postgresql
 
             await ExecuteNativeQueryAsync(
                 RecordMigrationSql(MigrationDataTextWordRules, "litegraph_data_tsv uses the .NET word and lowercase rules"),
+                false,
+                token).ConfigureAwait(false);
+        }
+
+        private async Task EnsureEnumerationOrderIndexesAsync(CancellationToken token)
+        {
+            if (await IsMigrationAppliedAsync(MigrationEnumerationOrderIndexes, token).ConfigureAwait(false)) return;
+
+            Logging.Log(SeverityEnum.Info, "creating enumeration order indexes in schema " + Schema + "; this runs once and builds without blocking writes");
+
+            foreach (string[] index in EnumerationOrderIndexes)
+            {
+                token.ThrowIfCancellationRequested();
+                string table = index[0];
+                string indexName = index[1];
+
+                // A failed CREATE INDEX CONCURRENTLY leaves an INVALID index behind; drop it so it is rebuilt.
+                DataTable invalid = await ExecuteNativeQueryAsync(
+                    "SELECT c.relname FROM pg_index i "
+                    + "INNER JOIN pg_class c ON c.oid = i.indexrelid "
+                    + "INNER JOIN pg_namespace n ON n.oid = c.relnamespace "
+                    + "WHERE n.nspname = '" + Sanitizer.Sanitize(Schema) + "' "
+                    + "AND c.relname = '" + indexName + "' "
+                    + "AND NOT i.indisvalid;",
+                    false,
+                    token).ConfigureAwait(false);
+
+                if (invalid != null && invalid.Rows.Count > 0)
+                {
+                    Logging.Log(SeverityEnum.Warn, "dropping invalid index " + indexName + " left by an interrupted build; it will be rebuilt");
+                    await ExecuteUntimedStatementAsync(
+                        "DROP INDEX CONCURRENTLY IF EXISTS " + QuoteIdentifier(Schema) + "." + QuoteIdentifier(indexName) + ";",
+                        token).ConfigureAwait(false);
+                }
+
+                DateTime started = DateTime.UtcNow;
+
+                // CONCURRENTLY must run as its own statement outside a transaction block.  Writes continue during the build.
+                await ExecuteUntimedStatementAsync(
+                    "CREATE INDEX CONCURRENTLY IF NOT EXISTS " + QuoteIdentifier(indexName) + " "
+                    + "ON " + QualifiedTable(table) + " (" + index[2] + ");",
+                    token).ConfigureAwait(false);
+
+                Logging.Log(SeverityEnum.Info, "enumeration order index " + indexName + " ready in " + (long)(DateTime.UtcNow - started).TotalMilliseconds + "ms");
+            }
+
+            await ExecuteNativeQueryAsync(
+                RecordMigrationSql(MigrationEnumerationOrderIndexes, "tenantguid, graphguid, createdutc, guid indexes for paged reads"),
                 false,
                 token).ConfigureAwait(false);
         }

@@ -1,5 +1,13 @@
 # LiteGraph Upgrade Guide
 
+## Upgrading From v10.3.2 To v10.3.3 (In-Place)
+
+v10.3.3 makes paged reads in creation order (`ReadAllInGraph`, `ReadAllInTenant`, and the REST, MCP, and SDK routes built on them) take time proportional to the rows read instead of the square of the graph's size. The API, settings, and JSON output are unchanged: replace the binaries or bump the image tags to `v10.3.3`.
+
+- **SQLite**: the first start adds eleven indexes (`idx_<table>_tenantguid_createdutc_guid` and `idx_<table>_tenantguid_graphguid_createdutc_guid` for nodes, edges, labels, tags, and vectors, and `idx_graphs_tenantguid_createdutc_guid`). Building them reads each table once, so on a large database the first start takes longer; later starts find them and do nothing. Each insert updates two more indexes per table, so writes do a little more work.
+- **PostgreSQL**: the first start runs schema migration 5 under the `schema` lock and builds the same indexes with `CREATE INDEX CONCURRENTLY`, so reads and writes continue. In a cluster the first 10.3.3 node builds them while the others wait for the lock, up to `SchemaLockTimeoutMs`. If the build is interrupted, the next start drops the invalid index and builds it again.
+- **Clusters** can mix 10.3.2 and 10.3.3 nodes. **Rolling back** to 10.3.2 needs nothing; it ignores the new indexes (drop them to save space if you like).
+
 ## Upgrading From v10.3.1 To v10.3.2 (In-Place)
 
 v10.3.2 is a performance fix with no schema, API, settings, or JSON changes: replace the binaries or bump the image tags to `v10.3.2`. Reads on SQLite no longer slow down as tables grow (each query used to scan every source table once per result column). Clusters can mix 10.3.1 and 10.3.2 nodes, and rolling back to 10.3.1 needs nothing.

@@ -52,7 +52,8 @@ namespace LiteGraph.GraphRepositories
         /// <summary>
         /// Build a predicate selecting the rows that follow a marker row in the ordering produced by
         /// <see cref="OrderBy(bool, string[])"/> with the same direction and columns. For columns (a, b) this yields
-        /// ((a &gt; va) OR (a = va AND b &gt; vb)) for ascending order, and the same with &lt; for descending order.
+        /// (a &gt;= va AND ((a &gt; va) OR (a = va AND b &gt; vb))) for ascending order, and the same with &lt;= and &lt; for
+        /// descending order. The leading bound is implied by the expansion and is there so the database can seek an index.
         /// </summary>
         /// <param name="descending">True if the ordering is descending, false if ascending.</param>
         /// <param name="columns">Sort columns, most significant first, matching the ORDER BY clause.</param>
@@ -66,6 +67,13 @@ namespace LiteGraph.GraphRepositories
 
             string comparison = descending ? " < " : " > ";
             StringBuilder sb = new StringBuilder("(");
+
+            // A bound on the leading column alone, implied by the expansion below, lets the database seek an index on
+            // (..., leading column, ...) to the marker instead of filtering every earlier row (PostgreSQL does not derive
+            // a range from the OR expansion by itself).
+            if (columns.Length > 1)
+                sb.Append(columns[0]).Append(descending ? " <= " : " >= ").Append(literals[0]).Append(" AND (");
+
             for (int i = 0; i < columns.Length; i++)
             {
                 if (i > 0) sb.Append(" OR ");
@@ -78,7 +86,70 @@ namespace LiteGraph.GraphRepositories
                 sb.Append(columns[i]).Append(comparison).Append(literals[i]).Append(')');
             }
 
+            if (columns.Length > 1) sb.Append(')');
             return sb.Append(')').ToString();
+        }
+
+        /// <summary>
+        /// True when the paged read loops can continue the ordering from the last row of a page with a
+        /// <see cref="KeysetMarker"/>: the creation-time and GUID orderings, whose columns are present and non-null in
+        /// every table. Other orderings continue with OFFSET.
+        /// </summary>
+        /// <param name="order">Enumeration order.</param>
+        /// <returns>True if keyset continuation is used for the order.</returns>
+        internal static bool SupportsRowMarker(EnumerationOrderEnum order)
+        {
+            return order == EnumerationOrderEnum.CreatedAscending
+                || order == EnumerationOrderEnum.CreatedDescending
+                || order == EnumerationOrderEnum.GuidAscending
+                || order == EnumerationOrderEnum.GuidDescending;
+        }
+
+        /// <summary>
+        /// Build the tail of a single-table page query that already ends in a WHERE clause: an optional continuation
+        /// predicate, the ORDER BY clause, and LIMIT/OFFSET.
+        /// For orders where <see cref="SupportsRowMarker(EnumerationOrderEnum)"/> is true the ORDER BY clause is built
+        /// here over unqualified createdutc and guid columns; with a marker the page starts after the marker row and no
+        /// OFFSET is used, so the database seeks the (tenantguid[, graphguid], createdutc, guid) index instead of sorting
+        /// or skipping earlier rows. Other orders use <paramref name="offsetOrderBy"/> with LIMIT and OFFSET, unchanged.
+        /// </summary>
+        /// <param name="order">Enumeration order.</param>
+        /// <param name="offsetOrderBy">Complete ORDER BY clause used for orders without keyset continuation.</param>
+        /// <param name="batchSize">Maximum rows in the page; must be at least 1.</param>
+        /// <param name="skip">Rows to skip when <paramref name="marker"/> is null; must be zero or more.</param>
+        /// <param name="marker">Last row of the previous page, or null for the first page.</param>
+        /// <returns>Query tail including the terminating semicolon.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="offsetOrderBy"/> is null or empty.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="batchSize"/> is less than 1 or
+        /// <paramref name="skip"/> is negative.</exception>
+        internal static string PageClause(EnumerationOrderEnum order, string offsetOrderBy, int batchSize, int skip, KeysetMarker marker)
+        {
+            if (String.IsNullOrEmpty(offsetOrderBy)) throw new ArgumentNullException(nameof(offsetOrderBy));
+            if (batchSize < 1) throw new ArgumentOutOfRangeException(nameof(batchSize));
+            if (skip < 0) throw new ArgumentOutOfRangeException(nameof(skip));
+
+            if (!SupportsRowMarker(order))
+            {
+                string orderBy = offsetOrderBy.EndsWith(" ", StringComparison.Ordinal) ? offsetOrderBy : offsetOrderBy + " ";
+                return orderBy + "LIMIT " + batchSize + " OFFSET " + skip + ";";
+            }
+
+            bool descending = order == EnumerationOrderEnum.CreatedDescending || order == EnumerationOrderEnum.GuidDescending;
+            bool byCreated = order == EnumerationOrderEnum.CreatedAscending || order == EnumerationOrderEnum.CreatedDescending;
+            string[] columns = byCreated ? new string[] { "createdutc", "guid" } : new string[] { "guid" };
+
+            StringBuilder sb = new StringBuilder();
+            if (marker != null)
+            {
+                string[] literals = byCreated
+                    ? new string[] { KeysetMarker.Literal(marker.CreatedUtc), KeysetMarker.Literal(marker.Guid) }
+                    : new string[] { KeysetMarker.Literal(marker.Guid) };
+                sb.Append("AND ").Append(After(descending, columns, literals)).Append(' ');
+            }
+
+            sb.Append(OrderBy(descending, columns)).Append("LIMIT ").Append(batchSize);
+            if (marker == null && skip > 0) sb.Append(" OFFSET ").Append(skip);
+            return sb.Append(';').ToString();
         }
 
         #endregion

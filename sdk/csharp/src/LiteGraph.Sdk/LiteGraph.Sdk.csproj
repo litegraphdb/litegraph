@@ -3,9 +3,9 @@
 	<PropertyGroup>
 		<TargetFrameworks>net8.0</TargetFrameworks>
 		<IsAotCompatible>true</IsAotCompatible>
-		<Version>10.3.2</Version>
+		<Version>10.3.3</Version>
 		<Description>SDK for LiteGraph, a property graph database with support for graph relationships, tags, labels, metadata, data, and vectors.</Description>
-		<PackageReleaseNotes>v10.3.2: version aligned with LiteGraph Server 10.3.2; no SDK API changes. v10.3.1: SearchRequest.DataQuery and EnumerationRequest.DataQuery for full-text search over Data (LiteGraph Server 10.3+), HealthResponse.DataTextSearch. Additive; no breaking changes.</PackageReleaseNotes>
+		<PackageReleaseNotes>v10.3.3: version aligned with LiteGraph Server 10.3.3; no SDK API changes. v10.3.2: version aligned with LiteGraph Server 10.3.2; no SDK API changes. v10.3.1: SearchRequest.DataQuery and EnumerationRequest.DataQuery for full-text search over Data (LiteGraph Server 10.3+), HealthResponse.DataTextSearch. Additive; no breaking changes.</PackageReleaseNotes>
 		<ApplicationIcon>Assets\favicon.ico</ApplicationIcon>
 		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 		<Title>LiteGraph.Sdk</Title>

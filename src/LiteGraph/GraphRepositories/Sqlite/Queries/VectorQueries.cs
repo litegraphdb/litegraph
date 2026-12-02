@@ -76,12 +76,11 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
             Guid tenantGuid,
             int batchSize = 100,
             int skip = 0,
-            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending)
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            KeysetMarker marker = null)
         {
             string ret = "SELECT * FROM 'vectors' WHERE tenantguid = '" + tenantGuid + "' ";
-            ret +=
-                "ORDER BY " + Converters.EnumerationOrderToClause(order) + " "
-                + "LIMIT " + batchSize + " OFFSET " + skip + ";";
+            ret += KeysetOrdering.PageClause(order, "ORDER BY " + Converters.EnumerationOrderToClause(order) + " ", batchSize, skip, marker);
             return ret;
         }
 
@@ -90,15 +89,14 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
             Guid graphGuid,
             int batchSize = 100,
             int skip = 0,
-            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending)
+            EnumerationOrderEnum order = EnumerationOrderEnum.CreatedDescending,
+            KeysetMarker marker = null)
         {
             string ret =
                 "SELECT * FROM 'vectors' WHERE tenantguid = '" + tenantGuid + "' " +
                 "AND graphguid = '" + graphGuid + "' ";
 
-            ret +=
-                "ORDER BY " + Converters.EnumerationOrderToClause(order) + " "
-                + "LIMIT " + batchSize + " OFFSET " + skip + ";";
+            ret += KeysetOrdering.PageClause(order, "ORDER BY " + Converters.EnumerationOrderToClause(order) + " ", batchSize, skip, marker);
             return ret;
         }
 
