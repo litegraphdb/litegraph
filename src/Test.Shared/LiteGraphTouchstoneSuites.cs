@@ -400,6 +400,7 @@
                     CreateDataTextSearchSuite(),
                     CreateResultLoadingSuite(),
                     CreatePaginationSuite(),
+                    CreateWriteContentionSuite(),
                     CreateAotSerializationSuite(),
                     CreateAotServerSuite()
                 };

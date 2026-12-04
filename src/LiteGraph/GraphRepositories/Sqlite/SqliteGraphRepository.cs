@@ -259,6 +259,12 @@ namespace LiteGraph.GraphRepositories.Sqlite
 
         private readonly object _QueryLock = new object();
         private string _ConnectionString = "Data Source=litegraph.db;Mode=ReadWriteCreate;Cache=Shared;";
+        // A write transaction takes the write lock at BEGIN. With a deferred BEGIN the first statement opens a read
+        // snapshot before asking for the write lock; if another writer holds it, Microsoft.Data.Sqlite retries only that
+        // statement inside the open transaction, and once the other writer commits the snapshot is stale and every retry
+        // fails with SQLITE_BUSY_SNAPSHOT until the command timeout. BEGIN IMMEDIATE waits before any snapshot exists.
+        private const string _BeginImmediateTransaction = "BEGIN IMMEDIATE TRANSACTION; ";
+
         private SqliteConnection _SqliteConnection = null;
         private SqliteConnection _TransactionConnection = null;
         private SqliteTransaction _Transaction = null;
@@ -692,7 +698,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
             if (isTransaction && _Transaction == null)
             {
                 query = query.Trim();
-                query = "BEGIN TRANSACTION; " + query + " END TRANSACTION;";
+                query = _BeginImmediateTransaction + query + " END TRANSACTION;";
             }
 
             if (Logging.LogQueries) Logging.Log(SeverityEnum.Debug, "query: " + query);
@@ -823,7 +829,7 @@ namespace LiteGraph.GraphRepositories.Sqlite
             if (isTransaction && _Transaction == null)
             {
                 query = query.Trim();
-                query = "BEGIN TRANSACTION; " + query + " END TRANSACTION;";
+                query = _BeginImmediateTransaction + query + " END TRANSACTION;";
             }
 
             if (Logging.LogQueries) Logging.Log(SeverityEnum.Debug, "query: " + query);

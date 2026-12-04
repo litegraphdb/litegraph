@@ -90,7 +90,8 @@ namespace Test.Shared
                 await SendRestRequestAsync(HttpMethod.Get, _McpEnvironment.LiteGraphEndpoint + "/", null, cancellationToken).ConfigureAwait(false);
                 await SendRestRequestAsync(HttpMethod.Get, _McpEnvironment.LiteGraphEndpoint + "/v1.0/tenants", "litegraphadmin", cancellationToken).ConfigureAwait(false);
 
-                string metrics = await ScrapeAsync(_McpEnvironment.LiteGraphEndpoint + "/metrics", cancellationToken).ConfigureAwait(false);
+                // Request metrics are recorded after the response is sent, so the series can trail the response briefly.
+                string metrics = await ScrapeUntilCountAsync(_McpEnvironment.LiteGraphEndpoint + "/metrics", 1, "litegraph_http_requests_total", new[] { "component=\"rest\"", "route=\"tenant.read.all\"" }, cancellationToken).ConfigureAwait(false);
 
                 AssertTrue(metrics.Contains("litegraph_http_requests_total"), "REST request counter is exposed");
                 AssertTrue(metrics.Contains("component=\"rest\""), "REST metrics carry component=rest");

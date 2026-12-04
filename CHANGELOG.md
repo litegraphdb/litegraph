@@ -13,11 +13,14 @@ v10.3.3 makes paged reads in creation order take time proportional to the rows r
   - **Indexes on (tenantguid, graphguid, createdutc, guid) and (tenantguid, createdutc, guid)** for nodes, edges, labels, tags, and vectors, and (tenantguid, createdutc, guid) for graphs, so pages in creation order are read from an index in either direction with no sort. SQLite creates them at startup (`CREATE INDEX IF NOT EXISTS`); PostgreSQL builds them in schema migration 5 with `CREATE INDEX CONCURRENTLY`.
   - **Deletes during a read no longer skip rows.** With `OFFSET`, deleting rows that a read had already returned shifted later rows out of it; continuing from the last row returns every remaining row.
 - **Continuation predicates seek the index.** Marker-based continuation (`ContinuationToken`) and the new keyset pages add a bound on the leading sort column (`createdutc >= x AND (...)`), which the OR expansion implies, so PostgreSQL seeks the index to the marker instead of filtering every earlier row.
+- **SQLite writes no longer fail when they meet another writer.** Single-statement writes were wrapped in a deferred `BEGIN TRANSACTION`. The first statement opened a read snapshot and then asked for the write lock; if another writer held it, Microsoft.Data.Sqlite retried only that statement inside the open transaction, so once the other writer committed the snapshot was stale and every retry failed with `SQLITE_BUSY_SNAPSHOT` until the 30-second command timeout (`database is locked`). On the server this hit requests that wrote while request history was being recorded. Writes now begin with `BEGIN IMMEDIATE`, which waits for the write lock before any snapshot is taken.
 
 ### Tests
 
 - New `Pagination` suite (SQLite and PostgreSQL): `PagesMatchSingleRead` compares pages of 13 rows, with and without `skip`, against a single-page read for every keyset order of graphs, nodes, edges, labels, tags, and vectors, with creation-time ties straddling pages; `DeleteDuringRead` deletes the first page during a read (10.3.2 skips 10 of 60 nodes); `IndexPlans` runs the captured page queries through `EXPLAIN` and requires a `createdutc_guid` index, no sort, and no `OFFSET` after the first page, and checks migration 5; `FullReadScaling.Sqlite` requires a read of 16,000 nodes to take at most 8 times as long as 4,000 nodes (10.3.2: 16.6 times).
 - `ScaleOut` legacy-BYTEA case expects migrations 1 to 5.
+- New `WriteContention` suite (SQLite): `CommitDuringWait` holds the write lock from another connection while a node create waits, then commits a write and requires the create to succeed (before the fix: fails after 30 s with `database is locked`); `ConcurrentWriters` creates 320 nodes from 8 concurrent writers.
+- `Observability.RestMetricLabels` waits for the request counter, which is recorded after the response is sent, instead of scraping once.
 
 ## Previous Versions
 
