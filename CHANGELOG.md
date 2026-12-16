@@ -2,6 +2,44 @@
 
 ## Current Version
 
+v10.4.0
+
+v10.4.0 replaces the dashboard's home graph view, which drew the first 500 nodes of a graph, with a canvas that starts from the full graph, a node, or a search and grows by expanding nodes. It adds one read, edges among a set of nodes, to the library, REST API, MCP server, and SDKs. There are no schema, settings, or breaking changes. See [UPGRADE.md](docs/UPGRADE.md#upgrading-from-v1033-to-v1040-in-place).
+
+### Dashboard
+
+- **Three ways to start the home graph view**: a Full graph / Explore / Search switch in the title row.
+  - **Full graph** is the previous viewer. It is disabled on graphs with more than 500 nodes (`MAX_VISUALIZABLE_NODES`), with a tooltip giving the node count and pointing to Explore or Search.
+  - **Explore** opens with a node name search and up to eight most-connected nodes; picking one puts it on the canvas and expands it.
+  - **Search** takes name, labels, tags, and a full-text data query, optionally with each result's direct neighbors.
+  - The default is Full graph when the graph is within the limit and Explore otherwise; the choice is remembered per graph for the session.
+- **Expand, collapse, and remove**: in Explore and Search, double-click a node (or use Expand / Collapse / Remove from view in its details) to load or unload its neighbors. The canvas records why each node is there, so a collapse removes only nodes nothing else keeps, and the Collapse button says how many. New nodes are placed around the node they came from; existing nodes do not move. Seeds and expanded nodes are marked on the canvas. The canvas holds at most 500 nodes and says so when an expansion reaches the limit.
+- **Edges between everything on the canvas**: after each change the canvas asks for the edges among its nodes, so nodes that arrived by different paths are connected. Against a 10.3.x server, which lacks the route, the canvas keeps the edges the expansions returned.
+- Canvas overlay with node and edge counts, Search more (adds to the canvas), and Clear canvas (asks first above 20 nodes). Export subgraph exports the current canvas. Add Node / Add Edge add to the canvas.
+- The Search subgraph / Clear subgraph menu items are replaced by the modes; the horizontal and depth-aware layouts apply to Full graph only.
+
+### API
+
+- **Edges among nodes**: `POST /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/among` with `{ "NodeGUIDs": [...], "MaxResults": 10000 }` returns every edge whose two ends are both in `NodeGUIDs` (both directions and self-loops), ordered by creation time then GUID. `NodeGUIDs` takes 1 to 1,000 distinct GUIDs; `MaxResults` 1 to 100,000 (default 10,000). Authorized as an edge read, like `edges/between`.
+- Library: `Edge.ReadEdgesAmongNodes(tenantGuid, graphGuid, nodeGuids, maxResults, token)` on SQLite and PostgreSQL, with `EdgesAmongNodesRequest`.
+- MCP: new `edge_among` tool (212 tools).
+
+### SDKs
+
+- C# `Edge.ReadAmongNodes`, JavaScript `readEdgesAmongNodes`, Python `Edge.read_among_nodes`. All SDKs are versioned 10.4.0.
+
+### Fixes
+
+- **Validation caches check the tenant.** With caching on, `ValidateGraphExists`, `ValidateNodeExists`, and `ValidateEdgeExists` answered from caches keyed by GUID alone, so a graph, node, or edge cached from one tenant passed validation for a request in another tenant. Reads still filtered by tenant and returned nothing, but a write that only validated the reference, such as creating a label in tenant B that points at a node or edge in tenant A, was accepted. A cached object now satisfies validation only for its own tenant; otherwise the database is checked and the request is rejected (400 on the REST API).
+
+### Tests
+
+- New `CacheTenant` suite: a graph, node, or edge cached from one tenant fails validation in another (fails before the fix).
+- New `EdgesAmongNodes` suite (SQLite and PostgreSQL): `Basic`, `Validation`, `MaxResults`, `TenantIsolation`, plus REST and MCP cases. Baselines recaptured for the new route, type, and tool.
+- Dashboard: jest suites for the expansion model, canvas placement, the canvas hook (cap, edge fill, collapse, older-server fallback), the mode switch, the start panels, and the explore flow in `GraphViewer`.
+
+## Previous Versions
+
 v10.3.3
 
 v10.3.3 makes paged reads in creation order take time proportional to the rows read. The API, settings, and JSON output are unchanged; SQLite adds indexes on first start and PostgreSQL runs schema migration 5. See [UPGRADE.md](docs/UPGRADE.md#upgrading-from-v1032-to-v1033-in-place).
@@ -21,8 +59,6 @@ v10.3.3 makes paged reads in creation order take time proportional to the rows r
 - `ScaleOut` legacy-BYTEA case expects migrations 1 to 5.
 - New `WriteContention` suite (SQLite): `CommitDuringWait` holds the write lock from another connection while a node create waits, then commits a write and requires the create to succeed (before the fix: fails after 30 s with `database is locked`); `ConcurrentWriters` creates 320 nodes from 8 concurrent writers.
 - `Observability.RestMetricLabels` waits for the request counter, which is recorded after the response is sent, instead of scraping once.
-
-## Previous Versions
 
 v10.3.2
 

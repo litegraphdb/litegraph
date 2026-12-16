@@ -10,9 +10,9 @@ LiteGraph is a property graph database for applications that need graph relation
 
 | Image | What it is | Ports |
 |---|---|---|
-| `jchristn77/litegraph:v10.3.3` | REST server, including chat, graph algorithms, the query language, and health endpoints | 8701 |
-| `jchristn77/litegraph-mcp:v10.3.3` | MCP server (HTTP, TCP, and WebSocket transports), a thin layer over the REST API | 8702, 8703, 8704, metrics 8705 |
-| `jchristn77/litegraph-ui:v10.3.3` | Next.js dashboard | 3000 |
+| `jchristn77/litegraph:v10.4.0` | REST server, including chat, graph algorithms, the query language, and health endpoints | 8701 |
+| `jchristn77/litegraph-mcp:v10.4.0` | MCP server (HTTP, TCP, and WebSocket transports), a thin layer over the REST API | 8702, 8703, 8704, metrics 8705 |
+| `jchristn77/litegraph-ui:v10.4.0` | Next.js dashboard | 3000 |
 
 Every image includes `curl` for health checks. Pin an exact version tag in production.
 
@@ -22,6 +22,7 @@ Every image includes `curl` for health checks. Pin an exact version tag in produ
 - **Chat over your data.** Point LiteGraph at an OpenAI-compatible, Ollama, Anthropic, or Gemini model (with embeddings from those or VoyageAI) and ask questions answered through graph tool calls and vector retrieval, streamed over server-sent events.
 - **Agent memory and tools.** Give Claude, Cursor, or any MCP client a graph database as a set of tools.
 - **Search by text in your data (v10.3).** Find graphs, nodes, and edges by the words in their JSON data (`"new york" engineer*`), combined with label, tag, and property filters, and ranked by TF-IDF relevance with `"Ordering": "Relevance"`, on SQLite and PostgreSQL alike.
+- **Explore large graphs (v10.4).** The dashboard home view shows the full graph when it is small, and otherwise lets you start from a node or a search and expand outward one neighborhood at a time.
 - **Graph analytics.** Run PageRank, centrality, connected components, and community detection with results written back to the graph.
 
 ## Architecture
@@ -61,7 +62,7 @@ docker run -d --name litegraph -p 8701:8701 \
   -e LITEGRAPH_ENCRYPTION_KEY=64-hex-characters \
   -e LITEGRAPH_ENCRYPTION_IV=32-hex-characters \
   -e LITEGRAPH_CREATE_DEFAULT_RECORDS=true \
-  jchristn77/litegraph:v10.3.3
+  jchristn77/litegraph:v10.4.0
 ```
 
 ## Configuration

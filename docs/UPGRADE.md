@@ -1,5 +1,14 @@
 # LiteGraph Upgrade Guide
 
+## Upgrading From v10.3.3 To v10.4.0 (In-Place)
+
+v10.4.0 adds a new home graph viewer to the dashboard and one new read, edges among a set of nodes (`POST /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/among`, `Edge.ReadEdgesAmongNodes` in the library, `Edge.ReadAmongNodes` / `readEdgesAmongNodes` / `read_among_nodes` in the SDKs, and the `edge_among` MCP tool). There are no schema, settings, or breaking API changes: replace the binaries or bump the image tags to `v10.4.0`.
+
+- **Order**: upgrade the server before the dashboard. A 10.4.0 dashboard pointed at a 10.3.x server still works, but the Explore and Search views cannot fill in edges between nodes that reached the canvas by different paths.
+- **Permissions**: the new route is an edge read and is allowed wherever `edges/between` is.
+- **Behavior change**: a request that names a graph, node, or edge from another tenant is now always rejected (400). In 10.3.3, with caching on, it could pass validation when that object was cached, for example creating a label in one tenant on a node in another.
+- **Clusters** can mix 10.3.3 and 10.4.0 nodes; requests to `edges/among` that land on a 10.3.3 node return 404 until every node is upgraded. **Rolling back** to 10.3.3 needs nothing.
+
 ## Upgrading From v10.3.2 To v10.3.3 (In-Place)
 
 v10.3.3 makes paged reads in creation order (`ReadAllInGraph`, `ReadAllInTenant`, and the REST, MCP, and SDK routes built on them) take time proportional to the rows read instead of the square of the graph's size. The API, settings, and JSON output are unchanged: replace the binaries or bump the image tags to `v10.3.3`.

@@ -169,6 +169,13 @@ last row of the previous one: `KeysetMarker.FromRow` takes createdutc and guid v
 other than created/GUID). The order is served by `(tenantguid[, graphguid], createdutc, guid)` indexes (SQLite `SetupQueries`,
 PostgreSQL migration 5). Never page these loops with a growing OFFSET (issue #40, checked by the `Pagination` suite).
 
+#### Home Graph Viewer (v10.4)
+The dashboard home view (`dashboard/src/components/base/graph/GraphViewer.tsx`) starts in one of three modes: Full graph
+(only when the graph has at most `MAX_VISUALIZABLE_NODES` nodes; disabled above it), Explore (from a picked or most-connected
+node), or Search. Explore and Search share one working canvas whose expansion record (`dashboard/src/lib/graph/expansion.ts`,
+ported from Pneuma) decides what a collapse removes. Edges between nodes that reached the canvas by different paths come from
+`Edge.ReadEdgesAmongNodes` (`POST .../edges/among`, at most 1,000 node GUIDs).
+
 #### Batch Operations
 All entity types support batch creation via `CreateMany()` methods for performance optimization.
 
