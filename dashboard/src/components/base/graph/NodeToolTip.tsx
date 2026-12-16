@@ -4,7 +4,13 @@ import LiteGraphSpace from '@/components/base/space/Space';
 import { useTranslations } from 'next-intl';
 import React, { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { GraphNodeTooltip } from './types';
-import { CloseCircleFilled, ExpandOutlined } from '@ant-design/icons';
+import {
+  CloseCircleFilled,
+  EyeInvisibleOutlined,
+  ExpandOutlined,
+  MinusCircleOutlined,
+  PlusCircleOutlined,
+} from '@ant-design/icons';
 import { defaultNodeTooltip } from './constant';
 import LitegraphText from '@/components/base/typograpghy/Text';
 import LitegraphFlex from '@/components/base/flex/Flex';
@@ -37,6 +43,18 @@ type NodeTooltipProps = {
   // Current graph data for immediate updates
   currentNodes?: any[];
   currentEdges?: any[];
+  // Explore/Search canvas actions for this node; omitted in the Full graph mode.
+  canvasActions?: NodeCanvasActions;
+};
+
+export type NodeCanvasActions = {
+  expanded: boolean;
+  // How many nodes collapsing this node takes off the canvas.
+  collapseCount: number;
+  busy?: boolean;
+  onExpand: () => void;
+  onCollapse: () => void;
+  onRemove: () => void;
 };
 
 const NodeToolTip = ({
@@ -51,6 +69,7 @@ const NodeToolTip = ({
   removeLocalEdge,
   currentNodes,
   currentEdges,
+  canvasActions,
 }: NodeTooltipProps) => {
   const t = useTranslations('graphViewer');
   const tCommon = useTranslations('common');
@@ -244,6 +263,39 @@ const NodeToolTip = ({
           }
           style={{ width: 300 }}
         >
+          {canvasActions && !isAddingNewNode && (
+            <LitegraphFlex gap={4} wrap="wrap" className="mb-sm" data-testid="node-canvas-actions">
+              {canvasActions.expanded ? (
+                <LitegraphButton
+                  size="small"
+                  icon={<MinusCircleOutlined />}
+                  onClick={canvasActions.onCollapse}
+                  data-testid="node-canvas-collapse"
+                >
+                  {t('node.collapse', { count: canvasActions.collapseCount })}
+                </LitegraphButton>
+              ) : (
+                <LitegraphButton
+                  size="small"
+                  type="primary"
+                  icon={<PlusCircleOutlined />}
+                  loading={canvasActions.busy}
+                  onClick={canvasActions.onExpand}
+                  data-testid="node-canvas-expand"
+                >
+                  {t('node.expandNeighbors')}
+                </LitegraphButton>
+              )}
+              <LitegraphButton
+                size="small"
+                icon={<EyeInvisibleOutlined />}
+                onClick={canvasActions.onRemove}
+                data-testid="node-canvas-remove"
+              >
+                {t('node.removeFromView')}
+              </LitegraphButton>
+            </LitegraphFlex>
+          )}
           {/* If error then fallback displays */}
           {isLoading || isFetching ? (
             // If not error but API is in loading state then dispalys loader
@@ -278,7 +330,10 @@ const NodeToolTip = ({
                   <span data-testid="node-guid-value" style={{ fontFamily: 'monospace' }}>
                     {nodeWithTags?.GUID}
                   </span>{' '}
-                  <CopyButton text={nodeWithTags?.GUID || ''} tooltipTitle={tCommon('copy.copyGuid')} />
+                  <CopyButton
+                    text={nodeWithTags?.GUID || ''}
+                    tooltipTitle={tCommon('copy.copyGuid')}
+                  />
                 </LitegraphText>
                 <LitegraphText>
                   <strong>{t('node.name')}: </strong>
@@ -317,7 +372,6 @@ const NodeToolTip = ({
                     );
                   })()}
                 </LitegraphText>
-
               </LitegraphFlex>
               {/* Buttons */}
               <LitegraphFlex className="pt-3" gap={10} justify="space-between">

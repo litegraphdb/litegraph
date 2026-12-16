@@ -371,7 +371,8 @@
       "export": "Exportar"
     },
     "exportSubgraphDisabled": "Selecciona un nodo para exportar su subgrafo.",
-    "copyGuid": "Copiar GUID"
+    "copyGuid": "Copiar GUID",
+    "canvasExportHelp": "Exporta los {count} nodos del lienzo y las aristas entre ellos."
   },
   "language": {
     "en": "English",
@@ -479,6 +480,54 @@
     "pageTitle": "Inicio",
     "addNode": "Agregar nodo",
     "addEdge": "Agregar arista",
+    "overview": {
+      "kpis": {
+        "heading": "De un vistazo",
+        "graphs": "Grafos",
+        "nodes": "Nodos",
+        "edges": "Aristas",
+        "vectors": "Vectores",
+        "labels": "Etiquetas",
+        "tags": "Tags",
+        "users": "Usuarios",
+        "requests": "Solicitudes",
+        "credentials": "Credenciales",
+        "chatThreads": "Conversaciones de chat",
+        "inSelectedGraph": "en el grafo seleccionado",
+        "inTenant": "en el inquilino",
+        "last24h": "últimas 24 horas",
+        "yours": "tuyas",
+        "tenantScopeTooltip": "Contado en todo el inquilino, sin importar el grafo seleccionado.",
+        "graphScopeTooltip": "Contado dentro del grafo seleccionado en la cabecera.",
+        "requestsTooltip": "Solicitudes que el servidor atendió para este inquilino en las últimas 24 horas, según el historial de solicitudes.",
+        "chatThreadsTooltip": "Tus conversaciones de chat en este inquilino."
+      },
+      "cta": {
+        "heading": "Acciones rápidas",
+        "browseGraphs": "Explorar grafos",
+        "browseGraphsDesc": "Crear, inspeccionar y administrar grafos",
+        "browseNodes": "Nodos",
+        "browseNodesDesc": "Ver, buscar y editar nodos",
+        "browseEdges": "Aristas",
+        "browseEdgesDesc": "Ver, buscar y editar aristas",
+        "labelsTags": "Etiquetas y tags",
+        "labelsTagsDesc": "Administrar etiquetas y tags",
+        "vectorSearch": "Vectores",
+        "vectorSearchDesc": "Administrar embeddings y ejecutar búsquedas por similitud",
+        "chat": "Chat",
+        "chatDesc": "Haz preguntas sobre tus grafos",
+        "requestHistory": "Historial de solicitudes",
+        "requestHistoryDesc": "Revisar solicitudes y errores recientes de la API",
+        "apiExplorer": "API Explorer",
+        "apiExplorerDesc": "Probar llamadas REST de forma interactiva",
+        "algorithms": "Algoritmos",
+        "algorithmsDesc": "Ejecutar algoritmos de grafos como caminos más cortos",
+        "users": "Usuarios",
+        "usersDesc": "Administrar los usuarios del inquilino",
+        "backups": "Copias de seguridad",
+        "backupsDesc": "Crear y restaurar copias de seguridad de la base de datos"
+      }
+    },
     "observability": {
       "title": "Observabilidad:",
       "grafana": "Grafana",
@@ -494,11 +543,13 @@
     "tooManyNodes": "Existen demasiados nodos para renderizar el grafo correctamente. Mostrando los primeros {count} nodos.",
     "controls": {
       "button": "Controles",
-      "clearSubGraph": "Borrar subgrafo",
-      "searchSubGraph": "Buscar subgrafo",
       "threeD": "3D",
+      "layout": "Diseño",
+      "layoutFree": "Libre",
+      "layoutFreeTooltip": "Los nodos se quedan donde están; los nuevos se colocan alrededor del nodo del que provienen.",
+      "layoutByLabel": "Por etiqueta",
+      "layoutByDepth": "Por profundidad",
       "horizontalLayout": "Diseño horizontal",
-      "depthAwareLayout": "Diseño por profundidad",
       "depthAwareTooltip": "Los ciclos y los enlaces densos de retorno se gestionan automáticamente para que el diseño por profundidad siga siendo legible.",
       "collapseRelatedNodes": "Contraer nodos relacionados",
       "collapseRelatedTooltip": "Haz clic en los nodos agrupados para expandirlos. Los grupos se infieren a partir de etiquetas, claves de marcador informativas y patrones de conexión.",
@@ -521,7 +572,10 @@
       "addEdgeTooltip": "Agregar arista",
       "addEdge": "Agregar arista",
       "deleteConfirmTitle": "¿Está seguro de que desea eliminar el nodo \"{name}\"?",
-      "deleteConfirmText": "Esta acción eliminará el nodo."
+      "deleteConfirmText": "Esta acción eliminará el nodo.",
+      "expandNeighbors": "Expandir",
+      "collapse": "Contraer (quita {count})",
+      "removeFromView": "Quitar de la vista"
     },
     "edge": {
       "title": "Información de la arista",
@@ -540,21 +594,69 @@
       "deleteConfirmTitle": "¿Está seguro de que desea eliminar la arista \"{name}\"?",
       "deleteConfirmText": "Esta acción eliminará la arista."
     },
-    "nodeSearch": {
-      "title": "Buscar nodos",
-      "placeholder": "Buscar nodos por nombre...",
-      "searchFailed": "No se pudieron buscar los nodos. Inténtalo de nuevo.",
-      "noNodesFound": "No se encontraron nodos",
-      "enterSearchTerm": "Ingresa un término de búsqueda para encontrar nodos",
-      "total": "Total {count} nodos",
-      "columns": {
-        "name": "Nombre",
-        "nameTooltip": "Nombre visible del nodo",
+    "explore": {
+      "modes": {
+        "ariaLabel": "Modo de vista del grafo",
+        "overview": "Resumen",
+        "full": "Grafo completo",
+        "explore": "Explorar",
+        "search": "Buscar",
+        "fullTooltip": "Mostrar todos los nodos y aristas del grafo.",
+        "fullDisabledTooltip": "Este grafo tiene {count} nodos; la vista completa admite hasta {max}. Use Explorar o Buscar.",
+        "exploreTooltip": "Empiece desde un nodo y expanda o contraiga nodo a nodo.",
+        "searchTooltip": "Empiece con los nodos que coinciden con una búsqueda.",
+        "overviewTooltip": "Estadísticas del grafo y tareas habituales"
+      },
+      "start": {
+        "title": "Explorar desde un nodo",
+        "help": "Busque un nodo por nombre o empiece desde uno de los nodos más conectados. Sus vecinos directos se cargan a su alrededor.",
+        "searchPlaceholder": "Buscar nodos por nombre",
+        "pickAria": "Empezar desde {name}",
+        "degree": "{count, plural, one {# arista} other {# aristas}}",
+        "noMatches": "Ningún nodo coincide con ese nombre.",
+        "suggestionsTitle": "Empezar desde un nodo bien conectado",
+        "suggestionsFailed": "No se pudieron cargar los nodos más conectados.",
+        "noSuggestions": "Este grafo aún no tiene nodos."
+      },
+      "search": {
+        "title": "Subgrafo por búsqueda",
+        "help": "Llena el lienzo con los nodos que coinciden con todos los campos que complete.",
+        "name": "El nombre contiene",
+        "namePlaceholder": "Parte del nombre de un nodo",
         "labels": "Etiquetas",
-        "labelsTooltip": "Etiquetas de clasificación",
-        "guid": "GUID",
-        "guidTooltip": "Identificador único global"
-      }
+        "labelsPlaceholder": "Escriba una etiqueta y pulse Intro",
+        "tags": "Tags",
+        "tagsPlaceholder": "clave=valor y pulse Intro",
+        "dataQuery": "Búsqueda de texto en los datos",
+        "dataQueryPlaceholder": "Palabras en los datos del nodo, p. ej. invoice AND overdue",
+        "includeNeighbors": "Incluir vecinos directos",
+        "maxResults": "Máx. resultados",
+        "run": "Ejecutar",
+        "invalidTags": "Los tags deben escribirse como clave=valor: {tags}",
+        "needCriterion": "Complete al menos un campo para buscar.",
+        "noResults": "Ningún nodo coincide con esta búsqueda.",
+        "badRequest": "El servidor rechazó la búsqueda: {message}",
+        "failed": "La búsqueda falló. Inténtelo de nuevo."
+      },
+      "status": "{nodes, plural, one {# nodo} other {# nodos}} · {edges, plural, one {# arista} other {# aristas}}",
+      "searchMore": "Buscar más",
+      "searchMoreExploreTitle": "Añadir un nodo al lienzo",
+      "searchMoreSearchTitle": "Añadir resultados de búsqueda al lienzo",
+      "clearCanvas": "Vaciar lienzo",
+      "clearConfirmTitle": "¿Vaciar el lienzo?",
+      "clearConfirmText": "Esto quita de la vista los {count} nodos. No se elimina nada del grafo.",
+      "cancel": "Cancelar",
+      "capNotice": "Se muestran {max} nodos, el máximo que admite el lienzo. Contraiga o quite nodos para hacer sitio.",
+      "searchResults": "{count, plural, one {Se añadió # nodo coincidente.} other {Se añadieron # nodos coincidentes.}}",
+      "searchTruncated": "Se añadieron los primeros {shown} de {total} nodos coincidentes. Acote la búsqueda para ver otros.",
+      "noNeighbors": "{name} no tiene vecinos.",
+      "collapsedNothing": "Nada que quitar: otras expansiones o nodos iniciales mantienen los vecinos de {name}.",
+      "expanding": "Expandiendo {name}…",
+      "loading": "Cargando…",
+      "expandFailed": "No se pudo expandir {name}.",
+      "neighborsFailed": "No se pudieron cargar los vecinos de los resultados.",
+      "edgesFailed": "No se pudieron cargar las aristas entre los nodos del lienzo.",
+      "refreshFailed": "Algunos nodos no se pudieron recargar."
     }
   },
   "search": {

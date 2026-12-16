@@ -408,6 +408,39 @@ describe('GraphViewer Component', () => {
     });
   });
 
+  it('offers no Search/Clear subgraph items and keeps the full-graph layouts', async () => {
+    renderWithRedux(
+      <GraphViewer
+        isAddEditNodeVisible={false}
+        setIsAddEditNodeVisible={mockSetIsAddEditNodeVisible}
+        nodeTooltip={mockNodeTooltip}
+        edgeTooltip={mockEdgeTooltip}
+        setNodeTooltip={mockSetNodeTooltip}
+        setEdgeTooltip={mockSetEdgeTooltip}
+        isAddEditEdgeVisible={false}
+        setIsAddEditEdgeVisible={mockSetIsAddEditEdgeVisible}
+      />,
+      createMockInitialState()
+    );
+
+    openControls();
+    await waitFor(() => {
+      expect(screen.getByTestId('3d-switch')).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/search sub ?graph/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/clear sub ?graph/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('Export subgraph')).not.toBeInTheDocument();
+    expect(screen.getByText('Horizontal layout')).toBeInTheDocument();
+    expect(screen.getByText('Layout')).toBeInTheDocument();
+    expect(screen.getByTestId('layout-label')).toHaveTextContent('By label');
+    expect(screen.getByTestId('layout-depth')).toHaveTextContent('By depth');
+    // Collapse related nodes belongs to the depth layout only.
+    expect(screen.queryByText('Collapse related nodes')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('layout-depth'));
+    await waitFor(() => expect(screen.getByText('Collapse related nodes')).toBeInTheDocument());
+    expect(screen.getByText('Drag by label')).toBeInTheDocument();
+  });
+
   it('disables 3D switch when loading', async () => {
     const { useLazyLoadEdgesAndNodes } = require('@/hooks/entityHooks');
     useLazyLoadEdgesAndNodes.mockReturnValue({

@@ -1,6 +1,6 @@
 {
   "name": "litegraph-ui",
-  "version": "10.0.0",
+  "version": "10.4.0",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3001",
@@ -23,8 +23,9 @@
     "@ant-design/icons": "^5.3.1",
     "@ant-design/nextjs-registry": "^1.0.2",
     "@ant-design/v5-patch-for-react-19": "^1.0.3",
-    "@react-sigma/core": "^3.4.2",
+    "@react-sigma/core": "^5.0.6",
     "@reduxjs/toolkit": "^2.2.1",
+    "@sigma/node-border": "^3.0.0",
     "@types/file-saver": "^2.0.7",
     "@types/react-resizable": "^3.0.8",
     "@xmldom/xmldom": "^0.9.10",
@@ -33,7 +34,7 @@
     "classnames": "^2.5.1",
     "eslint-config-next": "^16.3.8",
     "file-saver": "^2.0.5",
-    "graphology": "^0.25.4",
+    "graphology": "^0.26.0",
     "graphology-types": "^0.24.7",
     "humanize-number": "^0.0.2",
     "jsoneditor": "^10.4.2",
@@ -50,7 +51,7 @@
     "react-redux": "^9.1.2",
     "react-resizable": "^3.0.5",
     "sass": "^1.83.0",
-    "sigma": "^2.4.0",
+    "sigma": "^3.0.3",
     "three": "^0.178.0",
     "uuid": "^11.1.1"
   },

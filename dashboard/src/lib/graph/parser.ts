@@ -1,6 +1,7 @@
 import { DOMParser } from '@xmldom/xmldom';
 import type { NodeData, EdgeData } from './types';
 import { Edge, Node } from 'litegraphdb/dist/types/types';
+import { LayoutViewport, buildBlockUnit, packWithLabels } from './packLayout';
 
 // export function parseGexf(gexfContent: string) {
 //   const parser = new DOMParser();
@@ -78,7 +79,7 @@ import { Edge, Node } from 'litegraphdb/dist/types/types';
 //   return { nodes: parsedNodes, edges: parsedEdges };
 // }
 
-function buildNodeData(node: Node, position: { x: number; y: number; z: number }): NodeData {
+export function buildNodeData(node: Node, position: { x: number; y: number; z: number }): NodeData {
   const labels = [...(node.Labels || [])];
   const tags = { ...(node.Tags || {}) };
 
@@ -316,13 +317,17 @@ export function parseCircularNodeDeterministic(
   });
 }
 
+/**
+ * The by label layout: one level per label (in the order of `fixedLevels`, then as labels are met), top to bottom
+ * (left to right when horizontal). Each level is wrapped into a grid so the whole layout takes roughly the shape of
+ * the viewport. `labels` names the nodes whose label is always drawn, so their cells are wide enough for it.
+ */
 export function parseNodeGroupedByLabel(
   nodes: Node[],
   showGraphHorizontal = false,
-  horizontalSpacing = 200,
-  verticalSpacing = 200,
-  depthSpacing = 1000
+  options: { viewport?: LayoutViewport; labels?: Record<string, string> } = {}
 ): NodeData[] {
+  const depthSpacing = 1000;
   const fixedLevels = {
     StoragePool: 0,
     BucketMetadata: 1,
@@ -356,29 +361,24 @@ export function parseNodeGroupedByLabel(
     levelGroups[level].push(node);
   }
 
+  const levels = Object.keys(levelGroups)
+    .map((level) => parseInt(level))
+    .sort((left, right) => left - right);
+  const packed = packWithLabels(
+    (labelScale) =>
+      levels.map((level) =>
+        levelGroups[level].map((node) =>
+          buildBlockUnit([{ id: node.GUID, label: options.labels?.[node.GUID] }], { labelScale })
+        )
+      ),
+    { viewport: options.viewport, horizontal: showGraphHorizontal, unitGap: 0, lineGap: 0 }
+  );
+
   const result: NodeData[] = [];
-
-  Object.entries(levelGroups).forEach(([levelStr, group]) => {
-    const level = parseInt(levelStr);
-    const groupSize = group.length;
-
-    group.forEach((node, i) => {
-      const offset = (groupSize - 1) / 2; // center align
-      const x = showGraphHorizontal
-        ? level * horizontalSpacing // Root on left, children go right
-        : (i - offset) * horizontalSpacing;
-
-      const y = showGraphHorizontal
-        ? (i - offset) * verticalSpacing // Stack vertically
-        : -level * verticalSpacing; // Root on top, children below
-
-      result.push(
-        buildNodeData(node, {
-          x,
-          y,
-          z: level * depthSpacing,
-        })
-      );
+  levels.forEach((level) => {
+    levelGroups[level].forEach((node) => {
+      const position = packed.positions.get(node.GUID) || { x: 0, y: 0 };
+      result.push(buildNodeData(node, { x: position.x, y: position.y, z: level * depthSpacing }));
     });
   });
 

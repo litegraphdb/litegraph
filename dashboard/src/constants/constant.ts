@@ -48,5 +48,9 @@ export const paths = {
 
 export const keepUnusedDataFor = 900; //15mins
 
-export const MAX_NODES_TO_FETCH = 500;
+// The most nodes the home graph canvas draws: the full-graph gate (a graph with more nodes cannot use the Full graph
+// mode), the Explore/Search canvas cap, and the "too many nodes" message all use it.
+export const MAX_VISUALIZABLE_NODES = 500;
+// Alias kept so pages that page through nodes are unchanged.
+export const MAX_NODES_TO_FETCH = MAX_VISUALIZABLE_NODES;
 export const MAX_NODES_AND_EDGES_TO_FETCH_IN_SINGLE_REQUEST = 50;

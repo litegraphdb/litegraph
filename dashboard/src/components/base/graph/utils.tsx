@@ -1,12 +1,18 @@
 import { NodeData } from '@/lib/graph/types';
-import { defaultNodeColor, nodeLightColorByType, universalNodeColors } from './constant';
+import { nodeLightColorByType } from './constant';
+import { graphPalette, typeColor } from './graph-2d/graphStyle';
 
 const maxLegends = 16;
 
-export const getLegendsForNodes = (nodes: NodeData[]) => {
+/**
+ * Legend entries (type and color) for the node types present, at most 16. Types without a fixed color hash into the
+ * theme's palette, so a type keeps its color across graphs and sessions.
+ */
+export const getLegendsForNodes = (nodes: NodeData[], theme?: string) => {
   const priorityLegends = new Map<string, { legend: string; color: string }>();
   const customLegends = new Map<string, { legend: string; color: string }>();
   let hasUnknownNodeType = false;
+  const takenColors = new Set<string>();
   // Separate legends into priority (nodeLightColorByType) and custom
   nodes.forEach((node) => {
     if (!node.type) {
@@ -17,10 +23,9 @@ export const getLegendsForNodes = (nodes: NodeData[]) => {
     } else {
       // Only add if not already present to avoid changing colors for same legend
       if (node.type && !customLegends.has(node.type)) {
-        customLegends.set(node.type, {
-          legend: node.type,
-          color: universalNodeColors[customLegends.size % universalNodeColors.length],
-        });
+        const color = typeColor(node.type, theme, takenColors);
+        takenColors.add(color);
+        customLegends.set(node.type, { legend: node.type, color });
       }
     }
   });
@@ -41,7 +46,9 @@ export const getLegendsForNodes = (nodes: NodeData[]) => {
   const legends = [
     ...priorityArray,
     ...customArray,
-    ...(includeUnknownNodeType ? [{ legend: 'Unknown', color: defaultNodeColor }] : []),
+    ...(includeUnknownNodeType
+      ? [{ legend: 'Unknown', color: graphPalette(theme).unknownNode }]
+      : []),
   ];
   const mapLegends: Record<string, { legend: string; color: string }> = {};
   legends.forEach((legend) => {

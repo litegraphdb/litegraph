@@ -1,0 +1,142 @@
+// The Home overview: two sections (counters, shortcuts), each a grid of four columns that drops to two and then one
+// as the content area narrows. Container queries follow the content area, not the window, so a collapsed or
+// expanded sidebar is accounted for.
+.overview {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ant-margin-xl, 32px);
+  margin-bottom: var(--ant-margin-lg, 24px);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ant-margin, 16px);
+}
+
+.heading {
+  display: block;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ant-margin, 16px);
+}
+
+@container (max-width: 960px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card {
+  height: 100%;
+  border-radius: var(--ant-border-radius-lg, 8px);
+
+  :global(.ant-card-body) {
+    height: 100%;
+    padding: var(--ant-padding-lg, 24px) var(--ant-padding-lg, 24px);
+  }
+}
+
+.cardRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ant-margin, 16px);
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+// The dashboard's icon treatment for tiles: the primary color on its light background, in a rounded square.
+.iconTile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--ant-border-radius-lg, 8px);
+  font-size: 20px;
+  color: var(--ant-color-primary);
+  background-color: var(--ant-color-primary-bg);
+}
+
+.kpiLabel {
+  font-size: var(--ant-font-size, 14px);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.kpiScope {
+  font-size: var(--ant-font-size-sm, 12px);
+  color: var(--ant-color-text-tertiary) !important;
+  line-height: 1.3;
+}
+
+.kpiValue {
+  margin-top: var(--ant-margin-xs, 8px);
+
+  :global(.ant-statistic-content) {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+}
+
+.ctaLink {
+  display: block;
+  height: 100%;
+  text-decoration: none;
+}
+
+.ctaTitle {
+  font-size: var(--ant-font-size-lg, 16px);
+  line-height: 1.35;
+}
+
+.ctaDescription {
+  font-size: var(--ant-font-size, 14px);
+  line-height: 1.4;
+}
+
+.chevron {
+  align-self: center;
+  flex-shrink: 0;
+  color: var(--ant-color-text-quaternary);
+  font-size: var(--ant-font-size-sm, 12px);
+}
+
+// One column on small screens: tighter padding, and the icon above the text so the text keeps the full width.
+// Last in the file, so it overrides the card rules above.
+@container (max-width: 520px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card :global(.ant-card-body) {
+    padding: var(--ant-padding, 16px);
+  }
+
+  .cardRow {
+    flex-direction: column;
+    gap: var(--ant-margin-sm, 12px);
+  }
+
+  .iconTile {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+
+  .chevron {
+    display: none;
+  }
+}

@@ -1,15 +1,9 @@
 import type { Edge, Node } from 'litegraphdb/dist/types/types';
 import type { EdgeData, NodeData } from './types';
+import { BlockItem, LayoutViewport, PackUnit, buildBlockUnit, packWithLabels } from './packLayout';
 
 export const DEFAULT_COLLAPSE_THRESHOLD = 4;
 
-const DEPTH_BAND_GAP = 360;
-const DEPTH_BAND_WIDTH = 260;
-const NODE_GAP_X = 88;
-const NODE_GAP_Y = 90;
-const CLUSTER_GAP_Y = 82;
-const CLUSTER_HEADER_SPACE = 58;
-const MAX_CLUSTER_COLUMNS = 4;
 const MIN_ADAPTIVE_LAYERING_NODES = 12;
 const MAX_SIGNATURE_TAG_KEYS = 2;
 const MAX_SIGNATURE_TYPES = 1;
@@ -29,11 +23,6 @@ type ClusterInfo = {
   label: string;
   dominantType: string;
   predecessorClusterIds: Set<string>;
-};
-
-type Position = {
-  x: number;
-  y: number;
 };
 
 type LayoutSummary = {
@@ -134,13 +123,6 @@ function buildBaseEdge(edge: Edge): EdgeData {
     relationType: getRelationType(edge),
     rawEdgeIds: [edge.GUID],
     edgeCount: 1,
-  };
-}
-
-function rotatePoint(point: Position): Position {
-  return {
-    x: point.y,
-    y: -point.x,
   };
 }
 
@@ -727,41 +709,16 @@ function getClusterBarycenter(cluster: ClusterInfo, orderByClusterId: Map<string
   return predecessorOrders.reduce((total, value) => total + value, 0) / predecessorOrders.length;
 }
 
-function layoutClusterNodes(nodes: NodeData[], cluster: ClusterInfo, showGraphHorizontal: boolean) {
-  const columns =
-    nodes.length > 1
-      ? Math.min(MAX_CLUSTER_COLUMNS, Math.max(2, Math.ceil(Math.sqrt(nodes.length))))
-      : 1;
-  const rows = Math.max(1, Math.ceil(nodes.length / columns));
-  const blockWidth = (columns - 1) * NODE_GAP_X;
-  const blockHeight = (rows - 1) * NODE_GAP_Y;
-  const headerSpace = nodes.length >= DEFAULT_COLLAPSE_THRESHOLD ? CLUSTER_HEADER_SPACE : 0;
-  const startX = cluster.depth * DEPTH_BAND_GAP + Math.max(0, (DEPTH_BAND_WIDTH - blockWidth) / 2);
-
-  return {
-    columns,
-    rows,
-    blockWidth,
-    blockHeight,
-    headerSpace,
-    startX,
-    apply(nodeIndex: number, currentY: number) {
-      const row = nodeIndex % rows;
-      const column = Math.floor(nodeIndex / rows);
-      const horizontalPoint = {
-        x: startX + column * NODE_GAP_X,
-        y: currentY + headerSpace + row * NODE_GAP_Y,
-      };
-
-      return showGraphHorizontal ? horizontalPoint : rotatePoint(horizontalPoint);
-    },
-  };
-}
-
+/**
+ * The by depth layout: nodes are grouped into clusters of related nodes and placed in levels along the edges, top to
+ * bottom (left to right when horizontal). Each cluster is a block; a level's blocks wrap into further lines so the
+ * whole layout takes roughly the shape of the viewport. `labels` names the nodes whose label is always drawn.
+ */
 export function buildSmartDepthLayout(
   rawNodes: Node[],
   rawEdges: Edge[],
-  showGraphHorizontal: boolean
+  showGraphHorizontal: boolean,
+  options: { viewport?: LayoutViewport; labels?: Record<string, string> } = {}
 ) {
   const baseNodes = rawNodes.map((node) => buildBaseNode(node));
   const nodeIds = baseNodes.map((node) => node.id);
@@ -818,34 +775,44 @@ export function buildSmartDepthLayout(
 
   const { clusters, clusterByNodeId } = buildClusterInfos(baseNodes, layoutEdges);
   const clustersByDepth = sortClustersByDepth(clusters);
-  const positionedNodes: NodeData[] = [];
-
-  Array.from(clustersByDepth.entries())
+  const orderedLevels = Array.from(clustersByDepth.entries())
     .sort(([leftDepth], [rightDepth]) => leftDepth - rightDepth)
-    .forEach(([, depthClusters]) => {
-      let currentY = 0;
+    .map(([, depthClusters]) => depthClusters);
+  const clusterNodesOf = (cluster: ClusterInfo) =>
+    cluster.nodeIds.map((nodeId) => nodeById.get(nodeId)).filter(Boolean) as NodeData[];
+  const packed = packWithLabels(
+    (labelScale) =>
+      orderedLevels.map((depthClusters) =>
+        depthClusters.map((cluster) =>
+          buildBlockUnit(
+            clusterNodesOf(cluster).map((node) => ({
+              id: node.id,
+              label: options.labels?.[node.id],
+            })),
+            { horizontal: showGraphHorizontal, labelScale }
+          )
+        )
+      ),
+    { viewport: options.viewport, horizontal: showGraphHorizontal }
+  );
 
-      depthClusters.forEach((cluster) => {
-        const clusterNodes = cluster.nodeIds
-          .map((nodeId) => nodeById.get(nodeId))
-          .filter(Boolean) as NodeData[];
-        const layout = layoutClusterNodes(clusterNodes, cluster, showGraphHorizontal);
-
-        clusterNodes.forEach((node, index) => {
-          const position = layout.apply(index, currentY);
-          positionedNodes.push({
-            ...node,
-            ...position,
-            clusterId: cluster.id,
-            clusterLabel: cluster.label,
-            depth: cluster.depth,
-            size: getNodeSize(node.id, degreeByNodeId, maxDegree),
-          });
+  const positionedNodes: NodeData[] = [];
+  orderedLevels.forEach((depthClusters) => {
+    depthClusters.forEach((cluster) => {
+      clusterNodesOf(cluster).forEach((node) => {
+        const position = packed.positions.get(node.id) || { x: 0, y: 0 };
+        positionedNodes.push({
+          ...node,
+          x: position.x,
+          y: position.y,
+          clusterId: cluster.id,
+          clusterLabel: cluster.label,
+          depth: cluster.depth,
+          size: getNodeSize(node.id, degreeByNodeId, maxDegree),
         });
-
-        currentY += layout.headerSpace + layout.blockHeight + CLUSTER_GAP_Y;
       });
     });
+  });
 
   const positionedNodeById = new Map(positionedNodes.map((node) => [node.id, node]));
   const positionedEdges = baseEdges.filter((edge) => {
@@ -939,6 +906,83 @@ function buildSyntheticEdgeLabel(edge: EdgeData, edgeCount: number) {
   return edgeCount > 1 ? `${label} x${edgeCount}` : label;
 }
 
+// Packs the shown nodes of collapse related by depth: one unit per closed group (as wide as its label), per opened
+// group (its anchor over its members), per other cluster, and per node outside a cluster. Returns copies.
+function repackByDepth(
+  visibleNodes: NodeData[],
+  collapsedClusterIds: string[],
+  expandedClusterIds: string[],
+  options: { viewport: LayoutViewport; horizontal: boolean }
+): NodeData[] {
+  const collapsed = new Set(collapsedClusterIds);
+  const expanded = new Set(expandedClusterIds);
+  // Reading order of the layout the nodes came from: line by line, then along the line.
+  const readingKey = (node: NodeData) =>
+    options.horizontal ? [node.x, -node.y] : [-node.y, node.x];
+  const compareReading = (left: NodeData, right: NodeData) => {
+    const [leftCross, leftMain] = readingKey(left);
+    const [rightCross, rightMain] = readingKey(right);
+    return leftCross !== rightCross ? leftCross - rightCross : leftMain - rightMain;
+  };
+  const labelOf = (node: NodeData) =>
+    node.alwaysShowLabel || node.nodeKind === 'group' ? node.label : undefined;
+
+  type Group = { depth: number; first: NodeData; members: NodeData[]; header?: NodeData };
+  const groups = new Map<string, Group>();
+  const ensure = (key: string, node: NodeData) => {
+    const existing = groups.get(key);
+    if (existing) return existing;
+    const group: Group = { depth: node.depth || 0, first: node, members: [] };
+    groups.set(key, group);
+    return group;
+  };
+  visibleNodes.forEach((node) => {
+    if (node.nodeKind === 'group-anchor' && node.groupTargetId) {
+      ensure(`cluster:${node.groupTargetId}`, node).header = node;
+      return;
+    }
+    const key =
+      node.nodeKind === 'group' && node.groupTargetId
+        ? `cluster:${node.groupTargetId}`
+        : node.clusterId && !collapsed.has(node.clusterId)
+          ? `cluster:${node.clusterId}`
+          : `node:${node.id}`;
+    const group = ensure(key, node);
+    group.members.push(node);
+    if (compareReading(node, group.first) < 0) group.first = node;
+  });
+
+  const depths = Array.from(new Set(Array.from(groups.values()).map((group) => group.depth))).sort(
+    (left, right) => left - right
+  );
+  const ordered = depths.map((depth) =>
+    Array.from(groups.values())
+      .filter((group) => group.depth === depth && group.members.length > 0)
+      .sort((left, right) => compareReading(left.first, right.first))
+  );
+  const packed = packWithLabels(
+    (labelScale): PackUnit[][] =>
+      ordered.map((level) =>
+        level.map((group) => {
+          const items: BlockItem[] = [...group.members]
+            .sort(compareReading)
+            .map((node) => ({ id: node.id, label: labelOf(node) }));
+          const header =
+            group.header && expanded.has(group.header.groupTargetId || '')
+              ? { id: group.header.id, label: group.header.label }
+              : undefined;
+          return buildBlockUnit(items, { horizontal: options.horizontal, header, labelScale });
+        })
+      ),
+    options
+  );
+
+  return visibleNodes.map((node) => {
+    const position = packed.positions.get(node.id);
+    return position ? { ...node, x: position.x, y: position.y } : { ...node };
+  });
+}
+
 export function buildCollapsibleDisplayGraph(
   nodes: NodeData[],
   edges: EdgeData[],
@@ -946,6 +990,12 @@ export function buildCollapsibleDisplayGraph(
     collapseThreshold?: number;
     collapseRelatedNodes?: boolean;
     expandedClusterIds?: Iterable<string>;
+    /**
+     * When set, the shown nodes are packed again for the viewport: a closed group takes the room of its label, not of
+     * its members, so groups sit close together and their labels do not overlap. Needs `depth` on the nodes.
+     */
+    viewport?: LayoutViewport;
+    horizontal?: boolean;
   }
 ) {
   const collapseThreshold = options?.collapseThreshold || DEFAULT_COLLAPSE_THRESHOLD;
@@ -1055,8 +1105,15 @@ export function buildCollapsibleDisplayGraph(
     existingEdge.isSynthetic = true;
   });
 
+  const shownNodes = options?.viewport
+    ? repackByDepth(visibleNodes, collapsedClusterResultIds, expandedClusterResultIds, {
+        viewport: options.viewport,
+        horizontal: !!options.horizontal,
+      })
+    : visibleNodes;
+
   return {
-    nodes: visibleNodes.sort((leftNode, rightNode) => {
+    nodes: shownNodes.sort((leftNode, rightNode) => {
       if (leftNode.x !== rightNode.x) return leftNode.x - rightNode.x;
       return leftNode.y - rightNode.y;
     }),

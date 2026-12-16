@@ -13,13 +13,16 @@ const customJestConfig = {
     '^@/(.*)$': '<rootDir>/src/$1',
     '^antd/es/(.*)$': '<rootDir>/node_modules/antd/lib/$1',
     uuid: require.resolve('uuid'),
+    // jsdom has no WebGL; sigma's program modules need it at load time.
+    '^sigma/rendering$': '<rootDir>/src/tests/mocks/sigmaPrograms.ts',
+    '^@sigma/node-border$': '<rootDir>/src/tests/mocks/sigmaPrograms.ts',
   },
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   testEnvironmentOptions: {
     customExportConditions: [''],
   },
   transformIgnorePatterns: [
-    'node_modules/(?!react-hot-toast|@react-sigma/core|graphology|sigma|msw|@mswjs|until-async|next-intl|use-intl)',
+    'node_modules/(?!react-hot-toast|@react-sigma/core|@sigma|graphology|sigma|msw|@mswjs|until-async|next-intl|use-intl)',
   ],
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',

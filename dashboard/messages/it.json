@@ -371,7 +371,8 @@
       "export": "Esporta"
     },
     "exportSubgraphDisabled": "Seleziona un nodo per esportarne il sottografo.",
-    "copyGuid": "Copia GUID"
+    "copyGuid": "Copia GUID",
+    "canvasExportHelp": "Esporta i {count} nodi dell’area di lavoro e gli archi tra loro."
   },
   "language": {
     "en": "English",
@@ -479,6 +480,54 @@
     "pageTitle": "Home",
     "addNode": "Aggiungi nodo",
     "addEdge": "Aggiungi edge",
+    "overview": {
+      "kpis": {
+        "heading": "In sintesi",
+        "graphs": "Grafi",
+        "nodes": "Nodi",
+        "edges": "Archi",
+        "vectors": "Vettori",
+        "labels": "Etichette",
+        "tags": "Tag",
+        "users": "Utenti",
+        "requests": "Richieste",
+        "credentials": "Credenziali",
+        "chatThreads": "Conversazioni chat",
+        "inSelectedGraph": "nel grafo selezionato",
+        "inTenant": "nel tenant",
+        "last24h": "ultime 24 ore",
+        "yours": "tue",
+        "tenantScopeTooltip": "Conteggiato su tutto il tenant, indipendentemente dal grafo selezionato.",
+        "graphScopeTooltip": "Conteggiato nel grafo selezionato nell'intestazione.",
+        "requestsTooltip": "Richieste gestite dal server per questo tenant nelle ultime 24 ore, dalla cronologia delle richieste.",
+        "chatThreadsTooltip": "Le tue conversazioni chat in questo tenant."
+      },
+      "cta": {
+        "heading": "Azioni rapide",
+        "browseGraphs": "Sfoglia grafi",
+        "browseGraphsDesc": "Crea, ispeziona e gestisci grafi",
+        "browseNodes": "Nodi",
+        "browseNodesDesc": "Visualizza, cerca e modifica i nodi",
+        "browseEdges": "Archi",
+        "browseEdgesDesc": "Visualizza, cerca e modifica gli archi",
+        "labelsTags": "Etichette e tag",
+        "labelsTagsDesc": "Gestisci etichette e tag",
+        "vectorSearch": "Vettori",
+        "vectorSearchDesc": "Gestisci gli embedding ed esegui ricerche per similarità",
+        "chat": "Chat",
+        "chatDesc": "Fai domande sui tuoi grafi",
+        "requestHistory": "Cronologia richieste",
+        "requestHistoryDesc": "Esamina richieste API ed errori recenti",
+        "apiExplorer": "API Explorer",
+        "apiExplorerDesc": "Prova le chiamate REST in modo interattivo",
+        "algorithms": "Algoritmi",
+        "algorithmsDesc": "Esegui algoritmi sui grafi come i percorsi minimi",
+        "users": "Utenti",
+        "usersDesc": "Gestisci gli utenti del tenant",
+        "backups": "Backup",
+        "backupsDesc": "Crea e ripristina backup del database"
+      }
+    },
     "observability": {
       "title": "Osservabilità:",
       "grafana": "Grafana",
@@ -494,11 +543,13 @@
     "tooManyNodes": "Esistono troppi nodi per visualizzare correttamente il grafo. Vengono mostrati i primi {count} nodi.",
     "controls": {
       "button": "Controlli",
-      "clearSubGraph": "Cancella sottografo",
-      "searchSubGraph": "Cerca sottografo",
       "threeD": "3D",
+      "layout": "Layout",
+      "layoutFree": "Libero",
+      "layoutFreeTooltip": "I nodi restano dove sono; i nuovi nodi vengono disposti attorno al nodo da cui provengono.",
+      "layoutByLabel": "Per etichetta",
+      "layoutByDepth": "Per profondità",
       "horizontalLayout": "Layout orizzontale",
-      "depthAwareLayout": "Layout basato sulla profondità",
       "depthAwareTooltip": "Cicli e collegamenti densi vengono gestiti automaticamente affinché il layout di profondità rimanga leggibile.",
       "collapseRelatedNodes": "Comprimi nodi correlati",
       "collapseRelatedTooltip": "Fai clic sui nodi raggruppati per espanderli. I gruppi vengono dedotti dalle etichette, dalle chiavi tag informative e dai pattern di connessione.",
@@ -521,7 +572,10 @@
       "addEdgeTooltip": "Aggiungi edge",
       "addEdge": "Aggiungi edge",
       "deleteConfirmTitle": "Sei sicuro di voler eliminare il nodo \"{name}\"?",
-      "deleteConfirmText": "Questa azione eliminerà il nodo."
+      "deleteConfirmText": "Questa azione eliminerà il nodo.",
+      "expandNeighbors": "Espandi",
+      "collapse": "Comprimi (rimuove {count})",
+      "removeFromView": "Rimuovi dalla vista"
     },
     "edge": {
       "title": "Informazioni sull'edge",
@@ -540,21 +594,69 @@
       "deleteConfirmTitle": "Sei sicuro di voler eliminare l'edge \"{name}\"?",
       "deleteConfirmText": "Questa azione eliminerà l'edge."
     },
-    "nodeSearch": {
-      "title": "Cerca nodi",
-      "placeholder": "Cerca nodi per nome...",
-      "searchFailed": "Impossibile cercare i nodi. Riprova.",
-      "noNodesFound": "Nessun nodo trovato",
-      "enterSearchTerm": "Inserisci un termine di ricerca per trovare i nodi",
-      "total": "Totale {count} nodi",
-      "columns": {
-        "name": "Nome",
-        "nameTooltip": "Nome visualizzato del nodo",
+    "explore": {
+      "modes": {
+        "ariaLabel": "Modalità di visualizzazione del grafo",
+        "overview": "Panoramica",
+        "full": "Grafo completo",
+        "explore": "Esplora",
+        "search": "Cerca",
+        "fullTooltip": "Mostra tutti i nodi e gli archi del grafo.",
+        "fullDisabledTooltip": "Questo grafo ha {count} nodi; la vista completa ne supporta fino a {max}. Usa Esplora o Cerca.",
+        "exploreTooltip": "Parti da un nodo, poi espandi e comprimi nodo per nodo.",
+        "searchTooltip": "Parti dai nodi che corrispondono a una ricerca.",
+        "overviewTooltip": "Statistiche del grafo e attività comuni"
+      },
+      "start": {
+        "title": "Esplora da un nodo",
+        "help": "Trova un nodo per nome o parti da uno dei nodi più connessi. I suoi vicini diretti vengono caricati attorno.",
+        "searchPlaceholder": "Cerca nodi per nome",
+        "pickAria": "Parti da {name}",
+        "degree": "{count, plural, one {# arco} other {# archi}}",
+        "noMatches": "Nessun nodo corrisponde a quel nome.",
+        "suggestionsTitle": "Parti da un nodo ben connesso",
+        "suggestionsFailed": "Impossibile caricare i nodi più connessi.",
+        "noSuggestions": "Questo grafo non ha ancora nodi."
+      },
+      "search": {
+        "title": "Sottografo da ricerca",
+        "help": "Popola l’area di lavoro con i nodi che corrispondono a tutti i campi compilati.",
+        "name": "Il nome contiene",
+        "namePlaceholder": "Parte del nome di un nodo",
         "labels": "Etichette",
-        "labelsTooltip": "Etichette di classificazione",
-        "guid": "GUID",
-        "guidTooltip": "Identificatore univoco globale"
-      }
+        "labelsPlaceholder": "Digita un’etichetta e premi Invio",
+        "tags": "Tag",
+        "tagsPlaceholder": "chiave=valore, poi premi Invio",
+        "dataQuery": "Ricerca testuale nei dati",
+        "dataQueryPlaceholder": "Parole nei dati del nodo, ad es. invoice AND overdue",
+        "includeNeighbors": "Includi i vicini diretti",
+        "maxResults": "Risultati max",
+        "run": "Esegui",
+        "invalidTags": "I tag vanno scritti come chiave=valore: {tags}",
+        "needCriterion": "Compila almeno un campo per cercare.",
+        "noResults": "Nessun nodo corrisponde a questa ricerca.",
+        "badRequest": "Il server ha rifiutato la ricerca: {message}",
+        "failed": "Ricerca non riuscita. Riprova."
+      },
+      "status": "{nodes, plural, one {# nodo} other {# nodi}} · {edges, plural, one {# arco} other {# archi}}",
+      "searchMore": "Cerca altro",
+      "searchMoreExploreTitle": "Aggiungi un nodo all’area di lavoro",
+      "searchMoreSearchTitle": "Aggiungi risultati all’area di lavoro",
+      "clearCanvas": "Svuota area di lavoro",
+      "clearConfirmTitle": "Svuotare l’area di lavoro?",
+      "clearConfirmText": "Tutti i {count} nodi verranno rimossi dalla vista. Nel grafo non viene eliminato nulla.",
+      "cancel": "Annulla",
+      "capNotice": "Vengono mostrati {max} nodi, il massimo dell’area di lavoro. Comprimi o rimuovi nodi per fare spazio.",
+      "searchResults": "{count, plural, one {Aggiunto # nodo corrispondente.} other {Aggiunti # nodi corrispondenti.}}",
+      "searchTruncated": "Aggiunti i primi {shown} di {total} nodi corrispondenti. Restringi la ricerca per vedere gli altri.",
+      "noNeighbors": "{name} non ha vicini.",
+      "collapsedNothing": "Niente da rimuovere: altre espansioni o nodi iniziali mantengono i vicini di {name}.",
+      "expanding": "Espansione di {name}…",
+      "loading": "Caricamento…",
+      "expandFailed": "Impossibile espandere {name}.",
+      "neighborsFailed": "Impossibile caricare i vicini dei risultati.",
+      "edgesFailed": "Impossibile caricare gli archi tra i nodi dell’area di lavoro.",
+      "refreshFailed": "Alcuni nodi non sono stati ricaricati."
     }
   },
   "search": {

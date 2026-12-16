@@ -49,12 +49,12 @@ export type GraphImportResult = {
   GuidMap: Record<string, string>;
 };
 
-const getBaseUrl = (): string => {
+export const getBaseUrl = (): string => {
   const endpoint = sdk.config.endpoint || '/';
   return endpoint.endsWith('/') ? endpoint.slice(0, -1) : endpoint;
 };
 
-const buildHeaders = (accept: string, contentType?: string): Record<string, string> => {
+export const buildHeaders = (accept: string, contentType?: string): Record<string, string> => {
   const headers: Record<string, string> = { Accept: accept };
   const defaults = (sdk.config as unknown as { defaultHeaders?: Record<string, string> })
     .defaultHeaders;
@@ -65,7 +65,9 @@ const buildHeaders = (accept: string, contentType?: string): Record<string, stri
   return headers;
 };
 
-const buildQuery = (params: Record<string, string | number | boolean | undefined>): string => {
+export const buildQuery = (
+  params: Record<string, string | number | boolean | undefined>
+): string => {
   const entries = Object.entries(params).filter(
     ([, value]) => value !== undefined && value !== null && value !== ''
   );
@@ -78,7 +80,7 @@ const buildQuery = (params: Record<string, string | number | boolean | undefined
   );
 };
 
-const extractErrorMessage = async (response: Response): Promise<string> => {
+export const extractErrorMessage = async (response: Response): Promise<string> => {
   let message = `HTTP ${response.status} ${response.statusText}`;
   try {
     const text = await response.text();
@@ -123,7 +125,10 @@ export const exportGraphJsonl = async (
   const url = `${getBaseUrl()}/v1.0/tenants/${encodeURIComponent(
     tenantGuid
   )}/graphs/${encodeURIComponent(graphGuid)}/export/jsonl${buildQuery(query)}`;
-  const response = await fetch(url, { method: 'GET', headers: buildHeaders('application/x-ndjson') });
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: buildHeaders('application/x-ndjson'),
+  });
   if (!response.ok) throw new Error(await extractErrorMessage(response));
   return response.text();
 };

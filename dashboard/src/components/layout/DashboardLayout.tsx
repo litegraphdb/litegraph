@@ -341,6 +341,9 @@ const DashboardLayout = ({
               flex: 1,
               overflowY: 'auto',
               background: 'var(--ant-color-bg-base)',
+              // A column, so a page can fill what the banners above it leave (PageContainer `fill`).
+              display: 'flex',
+              flexDirection: 'column',
             }}
             data-testid="layout-children"
           >

@@ -371,7 +371,8 @@
       "export": "エクスポート"
     },
     "exportSubgraphDisabled": "サブグラフをエクスポートするノードを選択してください。",
-    "copyGuid": "GUIDをコピー"
+    "copyGuid": "GUIDをコピー",
+    "canvasExportHelp": "キャンバス上の {count} 個のノードとその間のエッジをエクスポートします。"
   },
   "language": {
     "en": "English",
@@ -479,6 +480,54 @@
     "pageTitle": "ホーム",
     "addNode": "ノードを追加",
     "addEdge": "エッジを追加",
+    "overview": {
+      "kpis": {
+        "heading": "概要",
+        "graphs": "グラフ",
+        "nodes": "ノード",
+        "edges": "エッジ",
+        "vectors": "ベクトル",
+        "labels": "ラベル",
+        "tags": "タグ",
+        "users": "ユーザー",
+        "requests": "リクエスト",
+        "credentials": "資格情報",
+        "chatThreads": "チャットの会話",
+        "inSelectedGraph": "選択中のグラフ",
+        "inTenant": "テナント全体",
+        "last24h": "過去 24 時間",
+        "yours": "自分の",
+        "tenantScopeTooltip": "選択中のグラフに関係なく、テナント全体で集計します。",
+        "graphScopeTooltip": "ヘッダーで選択したグラフ内で集計します。",
+        "requestsTooltip": "過去 24 時間にサーバーがこのテナントで処理したリクエスト数(リクエスト履歴より)。",
+        "chatThreadsTooltip": "このテナントでのあなたのチャットの会話。"
+      },
+      "cta": {
+        "heading": "クイックアクション",
+        "browseGraphs": "グラフを参照",
+        "browseGraphsDesc": "グラフの作成・確認・管理",
+        "browseNodes": "ノード",
+        "browseNodesDesc": "ノードの表示・検索・編集",
+        "browseEdges": "エッジ",
+        "browseEdgesDesc": "エッジの表示・検索・編集",
+        "labelsTags": "ラベルとタグ",
+        "labelsTagsDesc": "ラベルとタグの管理",
+        "vectorSearch": "ベクトル",
+        "vectorSearchDesc": "埋め込みの管理と類似検索",
+        "chat": "チャット",
+        "chatDesc": "グラフについて質問する",
+        "requestHistory": "リクエスト履歴",
+        "requestHistoryDesc": "最近の API リクエストとエラーを確認",
+        "apiExplorer": "API Explorer",
+        "apiExplorerDesc": "REST 呼び出しを対話的に試す",
+        "algorithms": "アルゴリズム",
+        "algorithmsDesc": "最短経路などのグラフアルゴリズムを実行",
+        "users": "ユーザー",
+        "usersDesc": "テナントのユーザーを管理",
+        "backups": "バックアップ",
+        "backupsDesc": "データベースのバックアップを作成・復元"
+      }
+    },
     "observability": {
       "title": "可観測性:",
       "grafana": "Grafana",
@@ -494,11 +543,13 @@
     "tooManyNodes": "グラフを適切に描画するにはノードが多すぎます。最初の {count} ノードを表示しています。",
     "controls": {
       "button": "コントロール",
-      "clearSubGraph": "サブグラフをクリア",
-      "searchSubGraph": "サブグラフを検索",
       "threeD": "3D",
+      "layout": "レイアウト",
+      "layoutFree": "自由",
+      "layoutFreeTooltip": "ノードは現在の位置に留まり、新しいノードは元のノードの周りに配置されます。",
+      "layoutByLabel": "ラベル別",
+      "layoutByDepth": "深さ別",
       "horizontalLayout": "水平レイアウト",
-      "depthAwareLayout": "深度対応レイアウト",
       "depthAwareTooltip": "循環や密なバックリンクは自動的に処理されるため、深度レイアウトは読みやすさを保ちます。",
       "collapseRelatedNodes": "関連ノードを折りたたむ",
       "collapseRelatedTooltip": "グループ化されたノードをクリックすると展開します。グループはラベル、有意なタグキー、接続パターンから推測されます。",
@@ -521,7 +572,10 @@
       "addEdgeTooltip": "エッジを追加",
       "addEdge": "エッジを追加",
       "deleteConfirmTitle": "「{name}」ノードを削除してもよろしいですか？",
-      "deleteConfirmText": "この操作によりノードが削除されます。"
+      "deleteConfirmText": "この操作によりノードが削除されます。",
+      "expandNeighbors": "展開",
+      "collapse": "折りたたむ ({count} 個を除去)",
+      "removeFromView": "表示から除く"
     },
     "edge": {
       "title": "エッジ情報",
@@ -540,21 +594,69 @@
       "deleteConfirmTitle": "「{name}」エッジを削除してもよろしいですか？",
       "deleteConfirmText": "この操作によりエッジが削除されます。"
     },
-    "nodeSearch": {
-      "title": "ノードを検索",
-      "placeholder": "名前でノードを検索...",
-      "searchFailed": "ノードの検索に失敗しました。もう一度お試しください。",
-      "noNodesFound": "ノードが見つかりません",
-      "enterSearchTerm": "ノードを検索するための検索語を入力してください",
-      "total": "合計 {count} ノード",
-      "columns": {
-        "name": "名前",
-        "nameTooltip": "ノードの表示名",
+    "explore": {
+      "modes": {
+        "ariaLabel": "グラフ表示モード",
+        "overview": "概要",
+        "full": "グラフ全体",
+        "explore": "探索",
+        "search": "検索",
+        "fullTooltip": "グラフのすべてのノードとエッジを表示します。",
+        "fullDisabledTooltip": "このグラフには {count} 個のノードがあります。全体表示は {max} 個までです。探索または検索を使用してください。",
+        "exploreTooltip": "1 つのノードから始め、ノードごとに展開・折りたたみます。",
+        "searchTooltip": "検索に一致するノードから始めます。",
+        "overviewTooltip": "グラフの統計と一般的なタスク"
+      },
+      "start": {
+        "title": "ノードから探索",
+        "help": "名前でノードを探すか、最も接続の多いノードから始めます。直接の隣接ノードが周囲に読み込まれます。",
+        "searchPlaceholder": "名前でノードを検索",
+        "pickAria": "{name} から開始",
+        "degree": "{count, plural, other {# 本のエッジ}}",
+        "noMatches": "その名前に一致するノードはありません。",
+        "suggestionsTitle": "接続の多いノードから開始",
+        "suggestionsFailed": "最も接続の多いノードを読み込めませんでした。",
+        "noSuggestions": "このグラフにはまだノードがありません。"
+      },
+      "search": {
+        "title": "検索によるサブグラフ",
+        "help": "入力したすべての項目に一致するノードをキャンバスに配置します。",
+        "name": "名前に含む",
+        "namePlaceholder": "ノード名の一部",
         "labels": "ラベル",
-        "labelsTooltip": "分類ラベル",
-        "guid": "GUID",
-        "guidTooltip": "グローバル一意識別子"
-      }
+        "labelsPlaceholder": "ラベルを入力して Enter",
+        "tags": "タグ",
+        "tagsPlaceholder": "キー=値 を入力して Enter",
+        "dataQuery": "データの全文検索",
+        "dataQueryPlaceholder": "ノードデータ内の語 (例: invoice AND overdue)",
+        "includeNeighbors": "直接の隣接ノードを含める",
+        "maxResults": "最大件数",
+        "run": "実行",
+        "invalidTags": "タグは キー=値 の形式で入力してください: {tags}",
+        "needCriterion": "少なくとも 1 つの項目を入力してください。",
+        "noResults": "この検索に一致するノードはありません。",
+        "badRequest": "サーバーが検索を拒否しました: {message}",
+        "failed": "検索に失敗しました。もう一度お試しください。"
+      },
+      "status": "{nodes, plural, other {# ノード}} · {edges, plural, other {# エッジ}}",
+      "searchMore": "さらに検索",
+      "searchMoreExploreTitle": "キャンバスにノードを追加",
+      "searchMoreSearchTitle": "検索結果をキャンバスに追加",
+      "clearCanvas": "キャンバスをクリア",
+      "clearConfirmTitle": "キャンバスをクリアしますか？",
+      "clearConfirmText": "表示から {count} 個のノードをすべて取り除きます。グラフからは何も削除されません。",
+      "cancel": "キャンセル",
+      "capNotice": "キャンバスに表示できる上限の {max} 個のノードを表示しています。ノードを折りたたむか取り除いて空きを作ってください。",
+      "searchResults": "{count, plural, other {一致するノードを # 個追加しました。}}",
+      "searchTruncated": "一致する {total} 個のうち最初の {shown} 個を追加しました。ほかを表示するには検索を絞り込んでください。",
+      "noNeighbors": "{name} には隣接ノードがありません。",
+      "collapsedNothing": "取り除くものはありません: ほかの展開や開始ノードが {name} の隣接ノードを保持しています。",
+      "expanding": "{name} を展開中…",
+      "loading": "読み込み中…",
+      "expandFailed": "{name} を展開できませんでした。",
+      "neighborsFailed": "検索結果の隣接ノードを読み込めませんでした。",
+      "edgesFailed": "キャンバス上のノード間のエッジを読み込めませんでした。",
+      "refreshFailed": "一部のノードを再読み込みできませんでした。"
     }
   },
   "search": {

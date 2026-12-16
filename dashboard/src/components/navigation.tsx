@@ -81,13 +81,20 @@ const Navigation = ({
         </LitegraphTooltip>
       </LitegraphFlex>
       {showFlush && (
-        <LitegraphFlex className="mt mb-sm" gap={10} justify="center" align="center">
-          <LitegraphTooltip title={t('flushTitle')}>
-            <Button size="small" type="default" icon={<DatabaseOutlined />} onClick={() => setOpen(true)}>
-              {collapsed ? '' : t('flushToDisk')}
-            </Button>
-          </LitegraphTooltip>
-        </LitegraphFlex>
+        <div className={styles.flushRow}>
+          <LitegraphFlex gap={10} justify="center" align="center">
+            <LitegraphTooltip title={t('flushTitle')}>
+              <Button
+                size="small"
+                type="default"
+                icon={<DatabaseOutlined />}
+                onClick={() => setOpen(true)}
+              >
+                {collapsed ? '' : t('flushToDisk')}
+              </Button>
+            </LitegraphTooltip>
+          </LitegraphFlex>
+        </div>
       )}
       <div className={styles.navScroll}>
         <MenuItems menuItems={menuItems} className={styles.navMenu} />

@@ -371,7 +371,8 @@
       "export": "Exporter"
     },
     "exportSubgraphDisabled": "Sélectionnez un nœud pour exporter son sous-graphe.",
-    "copyGuid": "Copier le GUID"
+    "copyGuid": "Copier le GUID",
+    "canvasExportHelp": "Exporte les {count} nœuds du canevas et les arêtes entre eux."
   },
   "language": {
     "en": "English",
@@ -479,6 +480,54 @@
     "pageTitle": "Accueil",
     "addNode": "Ajouter un nœud",
     "addEdge": "Ajouter une arête",
+    "overview": {
+      "kpis": {
+        "heading": "En un coup d'œil",
+        "graphs": "Graphes",
+        "nodes": "Nœuds",
+        "edges": "Arêtes",
+        "vectors": "Vecteurs",
+        "labels": "Étiquettes",
+        "tags": "Tags",
+        "users": "Utilisateurs",
+        "requests": "Requêtes",
+        "credentials": "Identifiants",
+        "chatThreads": "Conversations de chat",
+        "inSelectedGraph": "dans le graphe sélectionné",
+        "inTenant": "dans le tenant",
+        "last24h": "dernières 24 heures",
+        "yours": "les vôtres",
+        "tenantScopeTooltip": "Compté sur l'ensemble du tenant, quel que soit le graphe sélectionné.",
+        "graphScopeTooltip": "Compté dans le graphe sélectionné dans l'en-tête.",
+        "requestsTooltip": "Requêtes traitées par le serveur pour ce tenant au cours des dernières 24 heures, d'après l'historique des requêtes.",
+        "chatThreadsTooltip": "Vos conversations de chat dans ce tenant."
+      },
+      "cta": {
+        "heading": "Actions rapides",
+        "browseGraphs": "Parcourir les graphes",
+        "browseGraphsDesc": "Créer, inspecter et gérer des graphes",
+        "browseNodes": "Nœuds",
+        "browseNodesDesc": "Afficher, rechercher et modifier les nœuds",
+        "browseEdges": "Arêtes",
+        "browseEdgesDesc": "Afficher, rechercher et modifier les arêtes",
+        "labelsTags": "Étiquettes et tags",
+        "labelsTagsDesc": "Gérer les étiquettes et les tags",
+        "vectorSearch": "Vecteurs",
+        "vectorSearchDesc": "Gérer les embeddings et lancer des recherches par similarité",
+        "chat": "Chat",
+        "chatDesc": "Posez des questions sur vos graphes",
+        "requestHistory": "Historique des requêtes",
+        "requestHistoryDesc": "Consulter les requêtes API et les erreurs récentes",
+        "apiExplorer": "API Explorer",
+        "apiExplorerDesc": "Essayer des appels REST de manière interactive",
+        "algorithms": "Algorithmes",
+        "algorithmsDesc": "Exécuter des algorithmes de graphe comme les plus courts chemins",
+        "users": "Utilisateurs",
+        "usersDesc": "Gérer les utilisateurs du tenant",
+        "backups": "Sauvegardes",
+        "backupsDesc": "Créer et restaurer des sauvegardes de la base de données"
+      }
+    },
     "observability": {
       "title": "Observabilité :",
       "grafana": "Grafana",
@@ -494,11 +543,13 @@
     "tooManyNodes": "Trop de nœuds existent pour afficher correctement le graphe. Affichage des {count} premiers nœuds.",
     "controls": {
       "button": "Contrôles",
-      "clearSubGraph": "Effacer le sous-graphe",
-      "searchSubGraph": "Rechercher dans le sous-graphe",
       "threeD": "3D",
+      "layout": "Disposition",
+      "layoutFree": "Libre",
+      "layoutFreeTooltip": "Les nœuds restent en place ; les nouveaux nœuds sont placés autour du nœud dont ils proviennent.",
+      "layoutByLabel": "Par étiquette",
+      "layoutByDepth": "Par profondeur",
       "horizontalLayout": "Disposition horizontale",
-      "depthAwareLayout": "Disposition selon la profondeur",
       "depthAwareTooltip": "Les cycles et les liens de retour denses sont gérés automatiquement afin que la disposition en profondeur reste lisible.",
       "collapseRelatedNodes": "Réduire les nœuds liés",
       "collapseRelatedTooltip": "Cliquez sur les nœuds groupés pour les développer. Les groupes sont déduits des étiquettes, des clés de balise informatives et des schémas de connexion.",
@@ -521,7 +572,10 @@
       "addEdgeTooltip": "Ajouter une arête",
       "addEdge": "Ajouter une arête",
       "deleteConfirmTitle": "Voulez-vous vraiment supprimer le nœud « {name} » ?",
-      "deleteConfirmText": "Cette action supprimera le nœud."
+      "deleteConfirmText": "Cette action supprimera le nœud.",
+      "expandNeighbors": "Développer",
+      "collapse": "Réduire (retire {count})",
+      "removeFromView": "Retirer de la vue"
     },
     "edge": {
       "title": "Informations sur l'arête",
@@ -540,21 +594,69 @@
       "deleteConfirmTitle": "Voulez-vous vraiment supprimer l'arête « {name} » ?",
       "deleteConfirmText": "Cette action supprimera l'arête."
     },
-    "nodeSearch": {
-      "title": "Rechercher des nœuds",
-      "placeholder": "Rechercher des nœuds par nom...",
-      "searchFailed": "Échec de la recherche de nœuds. Veuillez réessayer.",
-      "noNodesFound": "Aucun nœud trouvé",
-      "enterSearchTerm": "Saisissez un terme de recherche pour trouver des nœuds",
-      "total": "Total {count} nœuds",
-      "columns": {
-        "name": "Nom",
-        "nameTooltip": "Nom d'affichage du nœud",
-        "labels": "Étiquettes",
-        "labelsTooltip": "Étiquettes de classification",
-        "guid": "GUID",
-        "guidTooltip": "Identifiant unique global"
-      }
+    "explore": {
+      "modes": {
+        "ariaLabel": "Mode d'affichage du graphe",
+        "overview": "Aperçu",
+        "full": "Graphe complet",
+        "explore": "Explorer",
+        "search": "Rechercher",
+        "fullTooltip": "Afficher tous les nœuds et arêtes du graphe.",
+        "fullDisabledTooltip": "Ce graphe compte {count} nœuds ; la vue complète en prend en charge {max} au maximum. Utilisez Explorer ou Rechercher.",
+        "exploreTooltip": "Partir d’un nœud, puis développer et réduire nœud par nœud.",
+        "searchTooltip": "Partir des nœuds qui correspondent à une recherche.",
+        "overviewTooltip": "Statistiques du graphe et tâches courantes"
+      },
+      "start": {
+        "title": "Explorer à partir d’un nœud",
+        "help": "Trouvez un nœud par son nom ou partez de l’un des nœuds les plus connectés. Ses voisins directs sont chargés autour de lui.",
+        "searchPlaceholder": "Rechercher des nœuds par nom",
+        "pickAria": "Partir de {name}",
+        "degree": "{count, plural, one {# arête} other {# arêtes}}",
+        "noMatches": "Aucun nœud ne correspond à ce nom.",
+        "suggestionsTitle": "Partir d’un nœud bien connecté",
+        "suggestionsFailed": "Impossible de charger les nœuds les plus connectés.",
+        "noSuggestions": "Ce graphe n’a pas encore de nœuds."
+      },
+      "search": {
+        "title": "Sous-graphe par recherche",
+        "help": "Remplit le canevas avec les nœuds qui correspondent à tous les champs renseignés.",
+        "name": "Le nom contient",
+        "namePlaceholder": "Partie d’un nom de nœud",
+        "labels": "Libellés",
+        "labelsPlaceholder": "Saisissez un libellé puis Entrée",
+        "tags": "Tags",
+        "tagsPlaceholder": "clé=valeur puis Entrée",
+        "dataQuery": "Recherche textuelle dans les données",
+        "dataQueryPlaceholder": "Mots dans les données du nœud, p. ex. invoice AND overdue",
+        "includeNeighbors": "Inclure les voisins directs",
+        "maxResults": "Résultats max.",
+        "run": "Lancer",
+        "invalidTags": "Les tags doivent être écrits sous la forme clé=valeur : {tags}",
+        "needCriterion": "Renseignez au moins un champ pour rechercher.",
+        "noResults": "Aucun nœud ne correspond à cette recherche.",
+        "badRequest": "Le serveur a refusé la recherche : {message}",
+        "failed": "La recherche a échoué. Réessayez."
+      },
+      "status": "{nodes, plural, one {# nœud} other {# nœuds}} · {edges, plural, one {# arête} other {# arêtes}}",
+      "searchMore": "Rechercher plus",
+      "searchMoreExploreTitle": "Ajouter un nœud au canevas",
+      "searchMoreSearchTitle": "Ajouter des résultats au canevas",
+      "clearCanvas": "Vider le canevas",
+      "clearConfirmTitle": "Vider le canevas ?",
+      "clearConfirmText": "Les {count} nœuds seront retirés de la vue. Rien n’est supprimé du graphe.",
+      "cancel": "Annuler",
+      "capNotice": "Affichage de {max} nœuds, le maximum du canevas. Réduisez ou retirez des nœuds pour faire de la place.",
+      "searchResults": "{count, plural, one {# nœud correspondant ajouté.} other {# nœuds correspondants ajoutés.}}",
+      "searchTruncated": "Les {shown} premiers des {total} nœuds correspondants ont été ajoutés. Affinez la recherche pour voir les autres.",
+      "noNeighbors": "{name} n’a pas de voisins.",
+      "collapsedNothing": "Rien à retirer : d’autres expansions ou nœuds de départ conservent les voisins de {name}.",
+      "expanding": "Développement de {name}…",
+      "loading": "Chargement…",
+      "expandFailed": "Impossible de développer {name}.",
+      "neighborsFailed": "Impossible de charger les voisins des résultats.",
+      "edgesFailed": "Impossible de charger les arêtes entre les nœuds du canevas.",
+      "refreshFailed": "Certains nœuds n’ont pas pu être rechargés."
     }
   },
   "search": {

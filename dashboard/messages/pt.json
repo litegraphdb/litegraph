@@ -371,7 +371,8 @@
       "export": "Exportar"
     },
     "exportSubgraphDisabled": "Selecione um nó para exportar seu subgrafo.",
-    "copyGuid": "Copiar GUID"
+    "copyGuid": "Copiar GUID",
+    "canvasExportHelp": "Exporta os {count} nós da tela e as arestas entre eles."
   },
   "language": {
     "en": "English",
@@ -479,6 +480,54 @@
     "pageTitle": "Início",
     "addNode": "Adicionar nó",
     "addEdge": "Adicionar aresta",
+    "overview": {
+      "kpis": {
+        "heading": "Visão rápida",
+        "graphs": "Grafos",
+        "nodes": "Nós",
+        "edges": "Arestas",
+        "vectors": "Vetores",
+        "labels": "Rótulos",
+        "tags": "Tags",
+        "users": "Usuários",
+        "requests": "Requisições",
+        "credentials": "Credenciais",
+        "chatThreads": "Conversas de chat",
+        "inSelectedGraph": "no grafo selecionado",
+        "inTenant": "no tenant",
+        "last24h": "últimas 24 horas",
+        "yours": "suas",
+        "tenantScopeTooltip": "Contado em todo o tenant, independentemente do grafo selecionado.",
+        "graphScopeTooltip": "Contado no grafo selecionado no cabeçalho.",
+        "requestsTooltip": "Requisições atendidas pelo servidor para este tenant nas últimas 24 horas, segundo o histórico de requisições.",
+        "chatThreadsTooltip": "Suas conversas de chat neste tenant."
+      },
+      "cta": {
+        "heading": "Ações rápidas",
+        "browseGraphs": "Explorar grafos",
+        "browseGraphsDesc": "Criar, inspecionar e gerenciar grafos",
+        "browseNodes": "Nós",
+        "browseNodesDesc": "Ver, pesquisar e editar nós",
+        "browseEdges": "Arestas",
+        "browseEdgesDesc": "Ver, pesquisar e editar arestas",
+        "labelsTags": "Rótulos e tags",
+        "labelsTagsDesc": "Gerenciar rótulos e tags",
+        "vectorSearch": "Vetores",
+        "vectorSearchDesc": "Gerenciar embeddings e executar buscas por similaridade",
+        "chat": "Chat",
+        "chatDesc": "Faça perguntas sobre seus grafos",
+        "requestHistory": "Histórico de requisições",
+        "requestHistoryDesc": "Revisar requisições e erros recentes da API",
+        "apiExplorer": "API Explorer",
+        "apiExplorerDesc": "Experimentar chamadas REST de forma interativa",
+        "algorithms": "Algoritmos",
+        "algorithmsDesc": "Executar algoritmos de grafos como caminhos mais curtos",
+        "users": "Usuários",
+        "usersDesc": "Gerenciar os usuários do tenant",
+        "backups": "Backups",
+        "backupsDesc": "Criar e restaurar backups do banco de dados"
+      }
+    },
     "observability": {
       "title": "Observabilidade:",
       "grafana": "Grafana",
@@ -494,11 +543,13 @@
     "tooManyNodes": "Existem nós demais para renderizar o grafo corretamente. Exibindo os primeiros {count} nós.",
     "controls": {
       "button": "Controles",
-      "clearSubGraph": "Limpar subgrafo",
-      "searchSubGraph": "Buscar subgrafo",
       "threeD": "3D",
+      "layout": "Layout",
+      "layoutFree": "Livre",
+      "layoutFreeTooltip": "Os nós ficam onde estão; novos nós são posicionados ao redor do nó de onde vieram.",
+      "layoutByLabel": "Por rótulo",
+      "layoutByDepth": "Por profundidade",
       "horizontalLayout": "Layout horizontal",
-      "depthAwareLayout": "Layout por profundidade",
       "depthAwareTooltip": "Ciclos e retroligações densas são tratados automaticamente para que o layout por profundidade permaneça legível.",
       "collapseRelatedNodes": "Recolher nós relacionados",
       "collapseRelatedTooltip": "Clique nos nós agrupados para expandir. Os grupos são inferidos a partir de rótulos, chaves de tag informativas e padrões de conexão.",
@@ -521,7 +572,10 @@
       "addEdgeTooltip": "Adicionar aresta",
       "addEdge": "Adicionar aresta",
       "deleteConfirmTitle": "Tem certeza de que deseja excluir o nó \"{name}\"?",
-      "deleteConfirmText": "Esta ação excluirá o nó."
+      "deleteConfirmText": "Esta ação excluirá o nó.",
+      "expandNeighbors": "Expandir",
+      "collapse": "Recolher (remove {count})",
+      "removeFromView": "Remover da visualização"
     },
     "edge": {
       "title": "Informações da aresta",
@@ -540,21 +594,69 @@
       "deleteConfirmTitle": "Tem certeza de que deseja excluir a aresta \"{name}\"?",
       "deleteConfirmText": "Esta ação excluirá a aresta."
     },
-    "nodeSearch": {
-      "title": "Buscar nós",
-      "placeholder": "Buscar nós por nome...",
-      "searchFailed": "Falha ao buscar nós. Tente novamente.",
-      "noNodesFound": "Nenhum nó encontrado",
-      "enterSearchTerm": "Insira um termo de busca para encontrar nós",
-      "total": "Total de {count} nós",
-      "columns": {
-        "name": "Nome",
-        "nameTooltip": "Nome de exibição do nó",
+    "explore": {
+      "modes": {
+        "ariaLabel": "Modo de visualização do grafo",
+        "overview": "Visão geral",
+        "full": "Grafo completo",
+        "explore": "Explorar",
+        "search": "Pesquisar",
+        "fullTooltip": "Mostrar todos os nós e arestas do grafo.",
+        "fullDisabledTooltip": "Este grafo tem {count} nós; a visão completa suporta até {max}. Use Explorar ou Pesquisar.",
+        "exploreTooltip": "Comece de um nó e expanda ou recolha nó a nó.",
+        "searchTooltip": "Comece pelos nós que correspondem a uma pesquisa.",
+        "overviewTooltip": "Estatísticas do grafo e tarefas comuns"
+      },
+      "start": {
+        "title": "Explorar a partir de um nó",
+        "help": "Encontre um nó pelo nome ou comece por um dos nós mais conectados. Seus vizinhos diretos são carregados ao redor dele.",
+        "searchPlaceholder": "Pesquisar nós pelo nome",
+        "pickAria": "Começar por {name}",
+        "degree": "{count, plural, one {# aresta} other {# arestas}}",
+        "noMatches": "Nenhum nó corresponde a esse nome.",
+        "suggestionsTitle": "Começar por um nó bem conectado",
+        "suggestionsFailed": "Não foi possível carregar os nós mais conectados.",
+        "noSuggestions": "Este grafo ainda não tem nós."
+      },
+      "search": {
+        "title": "Subgrafo por pesquisa",
+        "help": "Preenche a tela com os nós que correspondem a todos os campos preenchidos.",
+        "name": "O nome contém",
+        "namePlaceholder": "Parte do nome de um nó",
         "labels": "Rótulos",
-        "labelsTooltip": "Rótulos de classificação",
-        "guid": "GUID",
-        "guidTooltip": "Identificador globalmente único"
-      }
+        "labelsPlaceholder": "Digite um rótulo e pressione Enter",
+        "tags": "Tags",
+        "tagsPlaceholder": "chave=valor e pressione Enter",
+        "dataQuery": "Pesquisa de texto nos dados",
+        "dataQueryPlaceholder": "Palavras nos dados do nó, ex.: invoice AND overdue",
+        "includeNeighbors": "Incluir vizinhos diretos",
+        "maxResults": "Máx. de resultados",
+        "run": "Executar",
+        "invalidTags": "As tags devem ser escritas como chave=valor: {tags}",
+        "needCriterion": "Preencha pelo menos um campo para pesquisar.",
+        "noResults": "Nenhum nó corresponde a esta pesquisa.",
+        "badRequest": "O servidor recusou a pesquisa: {message}",
+        "failed": "A pesquisa falhou. Tente novamente."
+      },
+      "status": "{nodes, plural, one {# nó} other {# nós}} · {edges, plural, one {# aresta} other {# arestas}}",
+      "searchMore": "Pesquisar mais",
+      "searchMoreExploreTitle": "Adicionar um nó à tela",
+      "searchMoreSearchTitle": "Adicionar resultados à tela",
+      "clearCanvas": "Limpar tela",
+      "clearConfirmTitle": "Limpar a tela?",
+      "clearConfirmText": "Isso remove todos os {count} nós da visualização. Nada é excluído do grafo.",
+      "cancel": "Cancelar",
+      "capNotice": "Mostrando {max} nós, o máximo que a tela exibe. Recolha ou remova nós para abrir espaço.",
+      "searchResults": "{count, plural, one {# nó correspondente adicionado.} other {# nós correspondentes adicionados.}}",
+      "searchTruncated": "Adicionados os primeiros {shown} de {total} nós correspondentes. Refine a pesquisa para ver outros.",
+      "noNeighbors": "{name} não tem vizinhos.",
+      "collapsedNothing": "Nada a remover: outras expansões ou nós iniciais mantêm os vizinhos de {name}.",
+      "expanding": "Expandindo {name}…",
+      "loading": "Carregando…",
+      "expandFailed": "Não foi possível expandir {name}.",
+      "neighborsFailed": "Não foi possível carregar os vizinhos dos resultados.",
+      "edgesFailed": "Não foi possível carregar as arestas entre os nós da tela.",
+      "refreshFailed": "Alguns nós não puderam ser recarregados."
     }
   },
   "search": {

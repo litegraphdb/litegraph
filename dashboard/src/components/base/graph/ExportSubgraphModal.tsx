@@ -17,7 +17,10 @@ interface ExportSubgraphModalProps {
   isVisible: boolean;
   setIsVisible: (visible: boolean) => void;
   graphGuid: string;
-  startNodeGuid: string;
+  startNodeGuid?: string;
+  // Exports exactly these nodes (the Explore/Search canvas) and the edges among them, instead of a traversal from
+  // `startNodeGuid`.
+  canvasNodeGuids?: string[];
   onSuccess?: () => void;
 }
 
@@ -33,8 +36,11 @@ const ExportSubgraphModal: React.FC<ExportSubgraphModalProps> = ({
   setIsVisible,
   graphGuid,
   startNodeGuid,
+  canvasNodeGuids,
   onSuccess,
 }) => {
+  const isCanvasExport = !!canvasNodeGuids;
+  const canExport = isCanvasExport ? (canvasNodeGuids?.length || 0) > 0 : !!startNodeGuid;
   const t = useTranslations('importExport');
   const tCommon = useTranslations('common');
   const tenant = useCurrentTenant();
@@ -67,7 +73,10 @@ const ExportSubgraphModal: React.FC<ExportSubgraphModalProps> = ({
   };
 
   const handleSubmit = async () => {
-    if (!tenant?.GUID || !startNodeGuid) return;
+    if (!tenant?.GUID || !canExport) return;
+    // A canvas export starts from every canvas node and walks one hop with MaxNodes equal to the canvas size:
+    // no node outside the canvas fits, but every edge between two canvas nodes is walked and kept.
+    const startNodeGuids = isCanvasExport ? canvasNodeGuids || [] : [startNodeGuid || ''];
     try {
       const jsonl = await exportSubgraphJsonl({
         tenantGuid: tenant.GUID,
@@ -75,10 +84,10 @@ const ExportSubgraphModal: React.FC<ExportSubgraphModalProps> = ({
         request: {
           TenantGUID: tenant.GUID,
           GraphGUID: graphGuid,
-          StartNodeGUIDs: [startNodeGuid],
-          MaxDepth: maxDepth,
-          Direction: direction,
-          MaxNodes: 0,
+          StartNodeGUIDs: startNodeGuids,
+          MaxDepth: isCanvasExport ? 1 : maxDepth,
+          Direction: isCanvasExport ? 'Both' : direction,
+          MaxNodes: isCanvasExport ? startNodeGuids.length : 0,
           MaxEdges: 0,
           MaxEdgeCost: maxEdgeCost,
           IncludeData: includeData,
@@ -88,15 +97,16 @@ const ExportSubgraphModal: React.FC<ExportSubgraphModalProps> = ({
         },
       }).unwrap();
       const blob = new Blob([jsonl], { type: 'application/x-ndjson' });
-      saveAs(blob, `subgraph-${startNodeGuid}.jsonl`);
+      saveAs(
+        blob,
+        isCanvasExport ? `canvas-${graphGuid}.jsonl` : `subgraph-${startNodeGuid}.jsonl`
+      );
       toast.success(t('toast.exportSuccess'));
       setIsVisible(false);
       onSuccess?.();
     } catch (error) {
       const message =
-        (error as any)?.data?.message ||
-        (error as any)?.message ||
-        t('toast.exportFailed');
+        (error as any)?.data?.message || (error as any)?.message || t('toast.exportFailed');
       toast.error(message);
     }
   };
@@ -116,7 +126,7 @@ const ExportSubgraphModal: React.FC<ExportSubgraphModalProps> = ({
             type="primary"
             onClick={handleSubmit}
             loading={isLoading}
-            disabled={!startNodeGuid}
+            disabled={!canExport}
           >
             {tCommon('actions.export')}
           </LitegraphButton>
@@ -124,36 +134,44 @@ const ExportSubgraphModal: React.FC<ExportSubgraphModalProps> = ({
       }
     >
       <LitegraphFlex vertical gap={16}>
-        <LitegraphFlex vertical gap={4}>
-          <LitegraphText weight={600}>{t('fields.startNode')}</LitegraphText>
-          <LitegraphText style={{ fontFamily: 'monospace', fontSize: 12 }}>
-            {startNodeGuid}
+        {isCanvasExport ? (
+          <LitegraphText data-testid="export-subgraph-canvas-summary">
+            {t('canvasExportHelp', { count: canvasNodeGuids?.length || 0 })}
           </LitegraphText>
-          <LitegraphText type="secondary" fontSize={12}>
-            {t('startNodeHelp')}
-          </LitegraphText>
-        </LitegraphFlex>
+        ) : (
+          <>
+            <LitegraphFlex vertical gap={4}>
+              <LitegraphText weight={600}>{t('fields.startNode')}</LitegraphText>
+              <LitegraphText style={{ fontFamily: 'monospace', fontSize: 12 }}>
+                {startNodeGuid}
+              </LitegraphText>
+              <LitegraphText type="secondary" fontSize={12}>
+                {t('startNodeHelp')}
+              </LitegraphText>
+            </LitegraphFlex>
 
-        <LitegraphFlex vertical gap={4}>
-          <LitegraphText weight={600}>{t('fields.maxDepth')}</LitegraphText>
-          <InputNumber
-            data-testid="export-subgraph-max-depth"
-            min={1}
-            value={maxDepth}
-            onChange={(value) => setMaxDepth(typeof value === 'number' ? value : 1)}
-            style={{ width: '100%' }}
-          />
-        </LitegraphFlex>
+            <LitegraphFlex vertical gap={4}>
+              <LitegraphText weight={600}>{t('fields.maxDepth')}</LitegraphText>
+              <InputNumber
+                data-testid="export-subgraph-max-depth"
+                min={1}
+                value={maxDepth}
+                onChange={(value) => setMaxDepth(typeof value === 'number' ? value : 1)}
+                style={{ width: '100%' }}
+              />
+            </LitegraphFlex>
 
-        <LitegraphFlex vertical gap={4}>
-          <LitegraphText weight={600}>{t('fields.direction')}</LitegraphText>
-          <LitegraphSelect
-            data-testid="export-subgraph-direction"
-            value={direction}
-            options={directionOptions}
-            onChange={(value) => setDirection(value as SubgraphDirection)}
-          />
-        </LitegraphFlex>
+            <LitegraphFlex vertical gap={4}>
+              <LitegraphText weight={600}>{t('fields.direction')}</LitegraphText>
+              <LitegraphSelect
+                data-testid="export-subgraph-direction"
+                value={direction}
+                options={directionOptions}
+                onChange={(value) => setDirection(value as SubgraphDirection)}
+              />
+            </LitegraphFlex>
+          </>
+        )}
 
         <LitegraphFlex justify="space-between" align="center" gap={20}>
           <LitegraphText weight={600}>{t('fields.includeData')}</LitegraphText>

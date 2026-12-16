@@ -371,7 +371,8 @@
       "export": "Exportieren"
     },
     "exportSubgraphDisabled": "Wählen Sie einen Knoten aus, um seinen Subgraph zu exportieren.",
-    "copyGuid": "GUID kopieren"
+    "copyGuid": "GUID kopieren",
+    "canvasExportHelp": "Exportiert die {count} Knoten der Arbeitsfläche und die Kanten zwischen ihnen."
   },
   "language": {
     "en": "English",
@@ -479,6 +480,54 @@
     "pageTitle": "Startseite",
     "addNode": "Knoten hinzufügen",
     "addEdge": "Kante hinzufügen",
+    "overview": {
+      "kpis": {
+        "heading": "Auf einen Blick",
+        "graphs": "Graphen",
+        "nodes": "Knoten",
+        "edges": "Kanten",
+        "vectors": "Vektoren",
+        "labels": "Labels",
+        "tags": "Tags",
+        "users": "Benutzer",
+        "requests": "Anfragen",
+        "credentials": "Anmeldedaten",
+        "chatThreads": "Chat-Unterhaltungen",
+        "inSelectedGraph": "im ausgewählten Graphen",
+        "inTenant": "im Mandanten",
+        "last24h": "letzte 24 Stunden",
+        "yours": "Ihre",
+        "tenantScopeTooltip": "Im gesamten Mandanten gezählt, unabhängig vom ausgewählten Graphen.",
+        "graphScopeTooltip": "Im in der Kopfzeile ausgewählten Graphen gezählt.",
+        "requestsTooltip": "Anfragen, die der Server in den letzten 24 Stunden für diesen Mandanten verarbeitet hat, laut Anfrageverlauf.",
+        "chatThreadsTooltip": "Ihre Chat-Unterhaltungen in diesem Mandanten."
+      },
+      "cta": {
+        "heading": "Schnellaktionen",
+        "browseGraphs": "Graphen durchsuchen",
+        "browseGraphsDesc": "Graphen erstellen, prüfen und verwalten",
+        "browseNodes": "Knoten",
+        "browseNodesDesc": "Knoten anzeigen, suchen und bearbeiten",
+        "browseEdges": "Kanten",
+        "browseEdgesDesc": "Kanten anzeigen, suchen und bearbeiten",
+        "labelsTags": "Labels & Tags",
+        "labelsTagsDesc": "Labels und Tags verwalten",
+        "vectorSearch": "Vektoren",
+        "vectorSearchDesc": "Embeddings verwalten und Ähnlichkeitssuchen ausführen",
+        "chat": "Chat",
+        "chatDesc": "Fragen zu Ihren Graphen stellen",
+        "requestHistory": "Anfrageverlauf",
+        "requestHistoryDesc": "Aktuelle API-Anfragen und Fehler prüfen",
+        "apiExplorer": "API Explorer",
+        "apiExplorerDesc": "REST-Aufrufe interaktiv ausprobieren",
+        "algorithms": "Algorithmen",
+        "algorithmsDesc": "Graphalgorithmen wie kürzeste Pfade ausführen",
+        "users": "Benutzer",
+        "usersDesc": "Die Benutzer des Mandanten verwalten",
+        "backups": "Sicherungen",
+        "backupsDesc": "Datenbanksicherungen erstellen und wiederherstellen"
+      }
+    },
     "observability": {
       "title": "Observability:",
       "grafana": "Grafana",
@@ -494,11 +543,13 @@
     "tooManyNodes": "Es sind zu viele Knoten vorhanden, um den Graph korrekt darzustellen. Es werden die ersten {count} Knoten angezeigt.",
     "controls": {
       "button": "Steuerung",
-      "clearSubGraph": "Subgraph löschen",
-      "searchSubGraph": "Subgraph durchsuchen",
       "threeD": "3D",
+      "layout": "Layout",
+      "layoutFree": "Frei",
+      "layoutFreeTooltip": "Knoten bleiben, wo sie sind; neue Knoten werden um den Knoten platziert, von dem sie stammen.",
+      "layoutByLabel": "Nach Label",
+      "layoutByDepth": "Nach Tiefe",
       "horizontalLayout": "Horizontales Layout",
-      "depthAwareLayout": "Tiefenbasiertes Layout",
       "depthAwareTooltip": "Zyklen und dichte Rückverweise werden automatisch behandelt, sodass das Tiefen-Layout lesbar bleibt.",
       "collapseRelatedNodes": "Verwandte Knoten einklappen",
       "collapseRelatedTooltip": "Klicken Sie auf gruppierte Knoten, um sie auszuklappen. Gruppen werden aus Labels, aussagekräftigen Tag-Schlüsseln und Verbindungsmustern abgeleitet.",
@@ -521,7 +572,10 @@
       "addEdgeTooltip": "Kante hinzufügen",
       "addEdge": "Kante hinzufügen",
       "deleteConfirmTitle": "Möchten Sie den Knoten \"{name}\" wirklich löschen?",
-      "deleteConfirmText": "Diese Aktion löscht den Knoten."
+      "deleteConfirmText": "Diese Aktion löscht den Knoten.",
+      "expandNeighbors": "Erweitern",
+      "collapse": "Einklappen (entfernt {count})",
+      "removeFromView": "Aus der Ansicht entfernen"
     },
     "edge": {
       "title": "Kanteninformationen",
@@ -540,21 +594,69 @@
       "deleteConfirmTitle": "Möchten Sie die Kante \"{name}\" wirklich löschen?",
       "deleteConfirmText": "Diese Aktion löscht die Kante."
     },
-    "nodeSearch": {
-      "title": "Knoten suchen",
-      "placeholder": "Knoten nach Namen suchen...",
-      "searchFailed": "Suche nach Knoten fehlgeschlagen. Bitte versuchen Sie es erneut.",
-      "noNodesFound": "Keine Knoten gefunden",
-      "enterSearchTerm": "Geben Sie einen Suchbegriff ein, um Knoten zu finden",
-      "total": "Insgesamt {count} Knoten",
-      "columns": {
-        "name": "Name",
-        "nameTooltip": "Anzeigename des Knotens",
+    "explore": {
+      "modes": {
+        "ariaLabel": "Ansichtsmodus des Graphen",
+        "overview": "Übersicht",
+        "full": "Ganzer Graph",
+        "explore": "Erkunden",
+        "search": "Suchen",
+        "fullTooltip": "Alle Knoten und Kanten des Graphen anzeigen.",
+        "fullDisabledTooltip": "Dieser Graph hat {count} Knoten; die Gesamtansicht unterstützt bis zu {max}. Verwenden Sie Erkunden oder Suchen.",
+        "exploreTooltip": "Von einem Knoten aus starten und Knoten für Knoten aus- und einklappen.",
+        "searchTooltip": "Mit den Knoten starten, die zu einer Suche passen.",
+        "overviewTooltip": "Graphstatistiken und häufige Aufgaben"
+      },
+      "start": {
+        "title": "Von einem Knoten aus erkunden",
+        "help": "Suchen Sie einen Knoten nach Namen oder starten Sie bei einem der am stärksten verbundenen Knoten. Seine direkten Nachbarn werden um ihn herum geladen.",
+        "searchPlaceholder": "Knoten nach Namen suchen",
+        "pickAria": "Bei {name} starten",
+        "degree": "{count, plural, one {# Kante} other {# Kanten}}",
+        "noMatches": "Kein Knoten passt zu diesem Namen.",
+        "suggestionsTitle": "Bei einem gut verbundenen Knoten starten",
+        "suggestionsFailed": "Die am stärksten verbundenen Knoten konnten nicht geladen werden.",
+        "noSuggestions": "Dieser Graph hat noch keine Knoten."
+      },
+      "search": {
+        "title": "Teilgraph per Suche",
+        "help": "Füllt die Arbeitsfläche mit den Knoten, die zu allen ausgefüllten Feldern passen.",
+        "name": "Name enthält",
+        "namePlaceholder": "Teil eines Knotennamens",
         "labels": "Labels",
-        "labelsTooltip": "Klassifizierungslabels",
-        "guid": "GUID",
-        "guidTooltip": "Global eindeutiger Bezeichner"
-      }
+        "labelsPlaceholder": "Label eingeben und Enter drücken",
+        "tags": "Tags",
+        "tagsPlaceholder": "Schlüssel=Wert, dann Enter drücken",
+        "dataQuery": "Textsuche in den Daten",
+        "dataQueryPlaceholder": "Wörter in den Knotendaten, z. B. invoice AND overdue",
+        "includeNeighbors": "Direkte Nachbarn einbeziehen",
+        "maxResults": "Max. Ergebnisse",
+        "run": "Ausführen",
+        "invalidTags": "Tags müssen als Schlüssel=Wert angegeben werden: {tags}",
+        "needCriterion": "Füllen Sie mindestens ein Feld aus.",
+        "noResults": "Kein Knoten passt zu dieser Suche.",
+        "badRequest": "Der Server hat die Suche abgelehnt: {message}",
+        "failed": "Die Suche ist fehlgeschlagen. Bitte erneut versuchen."
+      },
+      "status": "{nodes, plural, one {# Knoten} other {# Knoten}} · {edges, plural, one {# Kante} other {# Kanten}}",
+      "searchMore": "Weitere suchen",
+      "searchMoreExploreTitle": "Knoten zur Arbeitsfläche hinzufügen",
+      "searchMoreSearchTitle": "Suchergebnisse zur Arbeitsfläche hinzufügen",
+      "clearCanvas": "Arbeitsfläche leeren",
+      "clearConfirmTitle": "Arbeitsfläche leeren?",
+      "clearConfirmText": "Damit werden alle {count} Knoten aus der Ansicht entfernt. Im Graphen wird nichts gelöscht.",
+      "cancel": "Abbrechen",
+      "capNotice": "Es werden {max} Knoten angezeigt, das Maximum der Arbeitsfläche. Klappen Sie Knoten ein oder entfernen Sie welche, um Platz zu schaffen.",
+      "searchResults": "{count, plural, one {# passender Knoten hinzugefügt.} other {# passende Knoten hinzugefügt.}}",
+      "searchTruncated": "Die ersten {shown} von {total} passenden Knoten wurden hinzugefügt. Grenzen Sie die Suche ein, um weitere zu sehen.",
+      "noNeighbors": "{name} hat keine Nachbarn.",
+      "collapsedNothing": "Nichts zu entfernen: andere Erweiterungen oder Startknoten halten die Nachbarn von {name}.",
+      "expanding": "{name} wird erweitert…",
+      "loading": "Wird geladen…",
+      "expandFailed": "{name} konnte nicht erweitert werden.",
+      "neighborsFailed": "Die Nachbarn der Suchergebnisse konnten nicht geladen werden.",
+      "edgesFailed": "Die Kanten zwischen den Knoten der Arbeitsfläche konnten nicht geladen werden.",
+      "refreshFailed": "Einige Knoten konnten nicht neu geladen werden."
     }
   },
   "search": {

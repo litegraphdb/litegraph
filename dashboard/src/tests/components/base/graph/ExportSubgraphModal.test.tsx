@@ -80,4 +80,37 @@ describe('ExportSubgraphModal', () => {
     expect(toast.success).toHaveBeenCalled();
     expect(setIsVisible).toHaveBeenCalledWith(false);
   });
+
+  it('exports exactly the canvas nodes and the edges among them', async () => {
+    importExport.exportSubgraphJsonl.mockResolvedValue('canvas-jsonl');
+    const initialState = createMockInitialState();
+    renderWithRedux(
+      <ExportSubgraphModal
+        isVisible
+        setIsVisible={() => {}}
+        graphGuid={mockGraphGUID}
+        canvasNodeGuids={['a', 'b', 'c']}
+      />,
+      initialState,
+      undefined,
+      true
+    );
+
+    expect(screen.getByTestId('export-subgraph-canvas-summary')).toHaveTextContent(
+      'Exports the 3 nodes on the canvas and the edges between them.'
+    );
+    expect(screen.queryByTestId('export-subgraph-max-depth')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+
+    await waitFor(() => expect(importExport.exportSubgraphJsonl).toHaveBeenCalled());
+    const request = importExport.exportSubgraphJsonl.mock.calls[0][2];
+    expect(request.StartNodeGUIDs).toEqual(['a', 'b', 'c']);
+    expect(request.MaxDepth).toBe(1);
+    expect(request.MaxNodes).toBe(3);
+    expect(request.Direction).toBe('Both');
+    await waitFor(() =>
+      expect(saveAs).toHaveBeenCalledWith(expect.anything(), `canvas-${mockGraphGUID}.jsonl`)
+    );
+  });
 });

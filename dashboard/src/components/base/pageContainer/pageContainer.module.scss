@@ -32,3 +32,20 @@
     background: #94a3b8;
   }
 }
+
+// A page that fills the viewport below the header instead of growing with its content (the home page's graph
+// modes): the content area is a flex column its children can fill, and it reflows when a banner above it closes.
+.fill {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+
+  .pageContent {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+  }
+}

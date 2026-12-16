@@ -371,7 +371,8 @@
       "export": "خروجی"
     },
     "exportSubgraphDisabled": "برای خروجی گرفتن زیرگراف، یک گره انتخاب کنید.",
-    "copyGuid": "کپی GUID"
+    "copyGuid": "کپی GUID",
+    "canvasExportHelp": "{count} گره بوم و یال‌های میان آن‌ها را صادر می‌کند."
   },
   "language": {
     "en": "English",
@@ -479,6 +480,54 @@
     "pageTitle": "خانه",
     "addNode": "افزودن گره",
     "addEdge": "افزودن یال",
+    "overview": {
+      "kpis": {
+        "heading": "در یک نگاه",
+        "graphs": "گراف‌ها",
+        "nodes": "گره‌ها",
+        "edges": "یال‌ها",
+        "vectors": "بردارها",
+        "labels": "برچسب‌ها",
+        "tags": "تگ‌ها",
+        "users": "کاربران",
+        "requests": "درخواست‌ها",
+        "credentials": "اعتبارنامه‌ها",
+        "chatThreads": "گفتگوهای چت",
+        "inSelectedGraph": "در گراف انتخاب‌شده",
+        "inTenant": "در مستأجر",
+        "last24h": "۲۴ ساعت گذشته",
+        "yours": "مال شما",
+        "tenantScopeTooltip": "در کل مستأجر شمرده می‌شود، صرف‌نظر از گراف انتخاب‌شده.",
+        "graphScopeTooltip": "در گرافی که در سرصفحه انتخاب شده شمرده می‌شود.",
+        "requestsTooltip": "درخواست‌هایی که سرور در ۲۴ ساعت گذشته برای این مستأجر پاسخ داده است، طبق تاریخچه درخواست‌ها.",
+        "chatThreadsTooltip": "گفتگوهای چت شما در این مستأجر."
+      },
+      "cta": {
+        "heading": "اقدامات سریع",
+        "browseGraphs": "مرور گراف‌ها",
+        "browseGraphsDesc": "ایجاد، بررسی و مدیریت گراف‌ها",
+        "browseNodes": "گره‌ها",
+        "browseNodesDesc": "مشاهده، جستجو و ویرایش گره‌ها",
+        "browseEdges": "یال‌ها",
+        "browseEdgesDesc": "مشاهده، جستجو و ویرایش یال‌ها",
+        "labelsTags": "برچسب‌ها و تگ‌ها",
+        "labelsTagsDesc": "مدیریت برچسب‌ها و تگ‌ها",
+        "vectorSearch": "بردارها",
+        "vectorSearchDesc": "مدیریت embeddingها و اجرای جستجوی شباهت",
+        "chat": "چت",
+        "chatDesc": "درباره گراف‌های خود سؤال بپرسید",
+        "requestHistory": "تاریخچه درخواست‌ها",
+        "requestHistoryDesc": "بررسی درخواست‌ها و خطاهای اخیر API",
+        "apiExplorer": "API Explorer",
+        "apiExplorerDesc": "فراخوانی‌های REST را به‌صورت تعاملی امتحان کنید",
+        "algorithms": "الگوریتم‌ها",
+        "algorithmsDesc": "اجرای الگوریتم‌های گراف مانند کوتاه‌ترین مسیرها",
+        "users": "کاربران",
+        "usersDesc": "مدیریت کاربران مستأجر",
+        "backups": "پشتیبان‌ها",
+        "backupsDesc": "ایجاد و بازیابی پشتیبان پایگاه داده"
+      }
+    },
     "observability": {
       "title": "مشاهده‌پذیری:",
       "grafana": "Grafana",
@@ -494,11 +543,13 @@
     "tooManyNodes": "گره‌های بسیار زیادی برای رندر صحیح گراف وجود دارد. {count} گره اول نمایش داده می‌شود.",
     "controls": {
       "button": "کنترل‌ها",
-      "clearSubGraph": "پاک کردن زیرگراف",
-      "searchSubGraph": "جستجوی زیرگراف",
       "threeD": "سه‌بعدی",
+      "layout": "چیدمان",
+      "layoutFree": "آزاد",
+      "layoutFreeTooltip": "گره‌ها در جای خود می‌مانند؛ گره‌های جدید پیرامون گره‌ای که از آن آمده‌اند قرار می‌گیرند.",
+      "layoutByLabel": "بر اساس برچسب",
+      "layoutByDepth": "بر اساس عمق",
       "horizontalLayout": "چیدمان افقی",
-      "depthAwareLayout": "چیدمان مبتنی بر عمق",
       "depthAwareTooltip": "چرخه‌ها و بازپیوندهای متراکم به‌طور خودکار مدیریت می‌شوند تا چیدمان عمق خوانا بماند.",
       "collapseRelatedNodes": "جمع کردن گره‌های مرتبط",
       "collapseRelatedTooltip": "برای گسترش، روی گره‌های گروه‌بندی‌شده کلیک کنید. گروه‌ها از برچسب‌ها، کلیدهای تگ آگاهی‌بخش و الگوهای اتصال استنباط می‌شوند.",
@@ -521,7 +572,10 @@
       "addEdgeTooltip": "افزودن یال",
       "addEdge": "افزودن یال",
       "deleteConfirmTitle": "آیا مطمئن هستید که می‌خواهید گره «{name}» را حذف کنید؟",
-      "deleteConfirmText": "این عملیات گره را حذف خواهد کرد."
+      "deleteConfirmText": "این عملیات گره را حذف خواهد کرد.",
+      "expandNeighbors": "گسترش",
+      "collapse": "بستن ({count} حذف می‌شود)",
+      "removeFromView": "حذف از نما"
     },
     "edge": {
       "title": "اطلاعات یال",
@@ -540,21 +594,69 @@
       "deleteConfirmTitle": "آیا مطمئن هستید که می‌خواهید یال «{name}» را حذف کنید؟",
       "deleteConfirmText": "این عملیات یال را حذف خواهد کرد."
     },
-    "nodeSearch": {
-      "title": "جستجوی گره‌ها",
-      "placeholder": "جستجوی گره‌ها بر اساس نام...",
-      "searchFailed": "جستجوی گره‌ها ناموفق بود. لطفاً دوباره تلاش کنید.",
-      "noNodesFound": "هیچ گرهی یافت نشد",
-      "enterSearchTerm": "برای یافتن گره‌ها یک عبارت جستجو وارد کنید",
-      "total": "مجموع {count} گره",
-      "columns": {
-        "name": "نام",
-        "nameTooltip": "نام نمایشی گره",
+    "explore": {
+      "modes": {
+        "ariaLabel": "حالت نمایش گراف",
+        "overview": "نمای کلی",
+        "full": "گراف کامل",
+        "explore": "کاوش",
+        "search": "جستجو",
+        "fullTooltip": "همه گره‌ها و یال‌های گراف را نشان بده.",
+        "fullDisabledTooltip": "این گراف {count} گره دارد؛ نمای کامل حداکثر {max} گره را پشتیبانی می‌کند. از کاوش یا جستجو استفاده کنید.",
+        "exploreTooltip": "از یک گره شروع کنید و گره به گره باز و بسته کنید.",
+        "searchTooltip": "از گره‌هایی که با یک جستجو مطابقت دارند شروع کنید.",
+        "overviewTooltip": "آمار گراف و کارهای رایج"
+      },
+      "start": {
+        "title": "کاوش از یک گره",
+        "help": "یک گره را با نام پیدا کنید یا از یکی از پراتصال‌ترین گره‌ها شروع کنید. همسایه‌های مستقیم آن در اطرافش بارگذاری می‌شوند.",
+        "searchPlaceholder": "جستجوی گره‌ها با نام",
+        "pickAria": "شروع از {name}",
+        "degree": "{count, plural, one {# یال} other {# یال}}",
+        "noMatches": "هیچ گرهی با این نام مطابقت ندارد.",
+        "suggestionsTitle": "شروع از یک گره پراتصال",
+        "suggestionsFailed": "پراتصال‌ترین گره‌ها بارگذاری نشدند.",
+        "noSuggestions": "این گراف هنوز گرهی ندارد."
+      },
+      "search": {
+        "title": "زیرگراف با جستجو",
+        "help": "بوم را با گره‌هایی پر می‌کند که با همه فیلدهای پرشده مطابقت دارند.",
+        "name": "نام شامل",
+        "namePlaceholder": "بخشی از نام گره",
         "labels": "برچسب‌ها",
-        "labelsTooltip": "برچسب‌های دسته‌بندی",
-        "guid": "GUID",
-        "guidTooltip": "شناسه یکتای سراسری"
-      }
+        "labelsPlaceholder": "یک برچسب بنویسید و Enter را بزنید",
+        "tags": "تگ‌ها",
+        "tagsPlaceholder": "کلید=مقدار، سپس Enter",
+        "dataQuery": "جستجوی متنی در داده‌ها",
+        "dataQueryPlaceholder": "واژه‌هایی در داده‌های گره، مثلاً invoice AND overdue",
+        "includeNeighbors": "شامل همسایه‌های مستقیم",
+        "maxResults": "حداکثر نتایج",
+        "run": "اجرا",
+        "invalidTags": "تگ‌ها باید به صورت کلید=مقدار نوشته شوند: {tags}",
+        "needCriterion": "برای جستجو دست‌کم یک فیلد را پر کنید.",
+        "noResults": "هیچ گرهی با این جستجو مطابقت ندارد.",
+        "badRequest": "سرور جستجو را رد کرد: {message}",
+        "failed": "جستجو ناموفق بود. دوباره تلاش کنید."
+      },
+      "status": "{nodes, plural, one {# گره} other {# گره}} · {edges, plural, one {# یال} other {# یال}}",
+      "searchMore": "جستجوی بیشتر",
+      "searchMoreExploreTitle": "افزودن گره به بوم",
+      "searchMoreSearchTitle": "افزودن نتایج جستجو به بوم",
+      "clearCanvas": "پاک کردن بوم",
+      "clearConfirmTitle": "بوم پاک شود؟",
+      "clearConfirmText": "همه {count} گره از نما حذف می‌شوند. چیزی از گراف حذف نمی‌شود.",
+      "cancel": "لغو",
+      "capNotice": "{max} گره نمایش داده می‌شود، بیشترین تعدادی که بوم نشان می‌دهد. برای ایجاد جا، گره‌ها را ببندید یا حذف کنید.",
+      "searchResults": "{count, plural, one {# گره مطابق اضافه شد.} other {# گره مطابق اضافه شد.}}",
+      "searchTruncated": "{shown} گره نخست از {total} گره مطابق اضافه شد. برای دیدن بقیه، جستجو را محدودتر کنید.",
+      "noNeighbors": "{name} همسایه‌ای ندارد.",
+      "collapsedNothing": "چیزی برای حذف نیست: گسترش‌ها یا گره‌های آغازین دیگر همسایه‌های {name} را نگه می‌دارند.",
+      "expanding": "در حال گسترش {name}…",
+      "loading": "در حال بارگذاری…",
+      "expandFailed": "گسترش {name} ممکن نشد.",
+      "neighborsFailed": "همسایه‌های نتایج جستجو بارگذاری نشدند.",
+      "edgesFailed": "یال‌های میان گره‌های بوم بارگذاری نشدند.",
+      "refreshFailed": "برخی گره‌ها دوباره بارگذاری نشدند."
     }
   },
   "search": {

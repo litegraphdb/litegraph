@@ -22,6 +22,9 @@ export interface NodeData {
   groupTargetId?: string;
   memberNodeIds?: string[];
   alwaysShowLabel?: boolean;
+  // Explore/Search canvas: drawn size (sigma units) and why the node is on the canvas.
+  displaySize?: number;
+  canvasRole?: 'seed' | 'expanded' | 'seed-expanded' | 'member';
 }
 
 export interface EdgeData {

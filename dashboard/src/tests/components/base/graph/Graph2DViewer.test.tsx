@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
+import { graphPalette } from '@/components/base/graph/graph-2d/graphStyle';
 import Graph2DViewer from '@/components/base/graph/graph-2d/Graph2DViewer';
 import { useAppContext } from '@/hooks/appHooks';
 import { ThemeEnum } from '@/types/types';
@@ -14,10 +15,16 @@ jest.mock('@react-sigma/core', () => ({
       ...settings,
       nodeReducer: typeof settings.nodeReducer === 'function' ? 'function' : settings.nodeReducer,
       edgeReducer: typeof settings.edgeReducer === 'function' ? 'function' : settings.edgeReducer,
-      labelRenderer:
-        typeof settings.labelRenderer === 'function' ? 'function' : settings.labelRenderer,
-      hoverRenderer:
-        typeof settings.hoverRenderer === 'function' ? 'function' : settings.hoverRenderer,
+      defaultDrawNodeLabel:
+        typeof settings.defaultDrawNodeLabel === 'function'
+          ? 'function'
+          : settings.defaultDrawNodeLabel,
+      defaultDrawNodeHover:
+        typeof settings.defaultDrawNodeHover === 'function'
+          ? 'function'
+          : settings.defaultDrawNodeHover,
+      nodeProgramClasses: Object.keys(settings.nodeProgramClasses || {}),
+      edgeProgramClasses: Object.keys(settings.edgeProgramClasses || {}),
     };
 
     return (
@@ -168,8 +175,8 @@ describe('Graph2DViewer', () => {
     const settingsElement = screen.getByTestId('sigma-settings');
     const settings = JSON.parse(settingsElement.textContent || '{}');
 
-    expect(settings.defaultNodeColor).toBe('#999');
-    expect(settings.defaultEdgeColor).toBe('#999');
+    expect(settings.defaultNodeColor).toBe(graphPalette(ThemeEnum.LIGHT).unknownNode);
+    expect(settings.defaultEdgeColor).toBe(graphPalette(ThemeEnum.LIGHT).edge);
   });
 
   it('renders with dark theme settings', () => {
@@ -183,8 +190,8 @@ describe('Graph2DViewer', () => {
     const settingsElement = screen.getByTestId('sigma-settings');
     const settings = JSON.parse(settingsElement.textContent || '{}');
 
-    expect(settings.defaultNodeColor).toBe('#999');
-    expect(settings.defaultEdgeColor).toBe('#999');
+    expect(settings.defaultNodeColor).toBe(graphPalette(ThemeEnum.DARK).unknownNode);
+    expect(settings.defaultEdgeColor).toBe(graphPalette(ThemeEnum.DARK).edge);
   });
 
   it('configures label rendering when showLabel is true', () => {
@@ -213,8 +220,7 @@ describe('Graph2DViewer', () => {
     const settingsElement = screen.getByTestId('sigma-settings');
     const settings = JSON.parse(settingsElement.textContent || '{}');
 
-    expect(settings.enableEdgeHoverEvents).toBe(true);
-    expect(settings.enableEdgeClickEvents).toBe(true);
+    expect(settings.enableEdgeEvents).toBe(true);
   });
 
   it('configures camera ratios correctly', () => {
@@ -223,7 +229,7 @@ describe('Graph2DViewer', () => {
     const settingsElement = screen.getByTestId('sigma-settings');
     const settings = JSON.parse(settingsElement.textContent || '{}');
 
-    expect(settings.minCameraRatio).toBe(0.1);
+    expect(settings.minCameraRatio).toBe(0.05);
     expect(settings.maxCameraRatio).toBe(10);
   });
 
@@ -233,27 +239,22 @@ describe('Graph2DViewer', () => {
     const settingsElement = screen.getByTestId('sigma-settings');
     const settings = JSON.parse(settingsElement.textContent || '{}');
 
-    expect(settings.labelSize).toBe(14);
-    expect(settings.labelWeight).toBe('bold');
-    expect(settings.edgeLabelSize).toBe(12);
+    expect(settings.labelSize).toBe(12);
+    expect(settings.labelWeight).toBe('600');
+    expect(settings.edgeLabelSize).toBe(11);
   });
 
-  it('applies node reducer function', () => {
+  it('draws nodes with the ring program and edges with small arrows', () => {
     render(<Graph2DViewer {...defaultProps} />);
 
     const settingsElement = screen.getByTestId('sigma-settings');
     const settings = JSON.parse(settingsElement.textContent || '{}');
 
-    expect(settings.nodeReducer).toBe('function');
-  });
-
-  it('applies edge reducer function', () => {
-    render(<Graph2DViewer {...defaultProps} />);
-
-    const settingsElement = screen.getByTestId('sigma-settings');
-    const settings = JSON.parse(settingsElement.textContent || '{}');
-
-    expect(settings.edgeReducer).toBe('function');
+    expect(settings.defaultNodeType).toBe('ring');
+    expect(settings.defaultEdgeType).toBe('arrow');
+    expect(settings.nodeProgramClasses).toEqual(expect.arrayContaining(['ring', 'circle']));
+    expect(settings.edgeProgramClasses).toEqual(expect.arrayContaining(['arrow', 'line']));
+    expect(settings.minEdgeThickness).toBeLessThan(1);
   });
 
   it('applies label renderer function', () => {
@@ -262,7 +263,7 @@ describe('Graph2DViewer', () => {
     const settingsElement = screen.getByTestId('sigma-settings');
     const settings = JSON.parse(settingsElement.textContent || '{}');
 
-    expect(settings.labelRenderer).toBe('function');
+    expect(settings.defaultDrawNodeLabel).toBe('function');
   });
 
   it('applies hover renderer function', () => {
@@ -271,7 +272,7 @@ describe('Graph2DViewer', () => {
     const settingsElement = screen.getByTestId('sigma-settings');
     const settings = JSON.parse(settingsElement.textContent || '{}');
 
-    expect(settings.hoverRenderer).toBe('function');
+    expect(settings.defaultDrawNodeHover).toBe('function');
   });
 
   it('uses MultiDirectedGraph as graph type', () => {

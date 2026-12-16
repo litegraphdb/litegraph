@@ -43,40 +43,75 @@
   box-sizing: border-box;
 }
 
-// Tighten the vertical rhythm of the table-of-contents so the grouped
-// sections (HOME / DATA / METADATA / MANAGE / SECURE / ADMINISTER) and their
-// items read as a compact list rather than a spread-out one.
-.navMenu {
-  border-inline-end: none !important;
-  padding: 0;
+// The flush control sits apart from the navigation below it (a wrapper: antd's Flex resets its own margins).
+.flushRow {
+  padding-top: var(--ant-padding-sm, 12px);
+  padding-bottom: var(--ant-padding-lg, 24px);
+}
 
-  :global(.ant-menu-item),
-  :global(.ant-menu-submenu-title) {
-    height: 26px;
-    line-height: 26px;
-    margin-block: 0;
-    padding-inline: 16px !important;
+// The grouped navigation (WORKSPACE / ADMINISTRATION): comfortable item height, spacing between items and between
+// sections, and inner padding from the design tokens.
+.navMenu:global(.ant-menu) {
+  // antd sizes menu items from these component variables; the doubled class outranks antd's own definition of
+  // them (`.css-var-*.ant-menu-css-var`).
+  &.navMenu {
+    --ant-menu-item-height: 36px;
+    --ant-menu-item-margin-block: 2px;
+    --ant-menu-item-margin-inline: var(--ant-margin-xs, 8px);
+    --ant-menu-item-padding-inline: var(--ant-padding-sm, 12px);
+    --ant-menu-item-border-radius: var(--ant-border-radius-lg, 8px);
   }
 
-  // Section group headers: smaller, tighter, with just enough separation.
-  :global(.ant-menu-item-group-title) {
-    padding: 4px 16px 1px;
+  border-inline-end: none !important;
+  padding: 0 0 var(--ant-padding, 16px);
+
+  :global(.ant-menu-item .ant-menu-item-icon) {
+    font-size: 15px;
+  }
+
+  :global(.ant-menu-item .ant-menu-item-icon + .ant-menu-title-content) {
+    margin-inline-start: var(--ant-margin-sm, 12px);
+  }
+
+  // Section headers: small caps text aligned with the item icons, with room above and a little below.
+  &.navMenu :global(.ant-menu-item-group-title) {
+    padding: var(--ant-padding-xs, 8px) 20px var(--ant-padding-xxs, 4px);
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    line-height: 1.2;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
     color: var(--ant-color-text-tertiary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  // Collapse the extra gap AntD inserts between adjacent groups.
+  &.navMenu :global(.ant-menu-item-group + .ant-menu-item-group) {
+    margin-top: var(--ant-margin-lg, 24px);
+  }
+}
+
+// Collapsed sidebar: icons centered in the narrow rail; section names give way to a thin divider.
+.sidebarContainer:global(.ant-layout-sider-collapsed) .navMenu.navMenu:global(.ant-menu) {
+  :global(.ant-menu-item .ant-menu-item-icon + .ant-menu-title-content) {
+    margin-inline-start: 0;
+  }
+
+  :global(.ant-menu-item-group-title) {
+    height: 1px;
+    padding: 0;
+    margin: var(--ant-margin-xs, 8px) var(--ant-margin, 16px);
+    font-size: 0;
+    background-color: var(--ant-color-border-secondary);
+  }
+
+  :global(.ant-menu-item-group:first-child .ant-menu-item-group-title) {
+    background-color: transparent;
+    margin-top: 0;
+  }
+
   :global(.ant-menu-item-group + .ant-menu-item-group) {
-    margin-top: 1px;
-  }
-
-  :global(.ant-menu-item-group-list) {
-    :global(.ant-menu-item) {
-      margin-block: 0;
-    }
+    margin-top: var(--ant-margin-sm, 12px);
   }
 }

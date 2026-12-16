@@ -1,0 +1,137 @@
+.startContainer {
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--ant-padding-lg, 24px) var(--ant-padding, 16px);
+}
+
+.startPanel {
+  width: 100%;
+  max-width: 520px;
+  margin: auto 0;
+  padding: var(--ant-padding-lg, 24px);
+  border-radius: 12px;
+  background-color: var(--ant-color-bg-elevated);
+  border: 1px solid var(--ant-color-border-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.startPanel.wide {
+  max-width: 760px;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--ant-padding-sm, 12px) var(--ant-padding, 16px);
+}
+
+.runButton {
+  margin-left: auto;
+}
+
+.startPanel.unframed {
+  max-width: none;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.pickButton {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center;
+  gap: var(--ant-padding-sm, 12px);
+  height: auto !important;
+  min-height: 32px;
+  text-align: left;
+}
+
+.pickName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.pickMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.panelHeading {
+  margin-bottom: var(--ant-margin, 16px);
+}
+
+// Form items sit in the grid, which spaces them; antd's own bottom margin would double the gap.
+.fieldGrid {
+  margin-bottom: var(--ant-margin, 16px);
+
+  :global(.ant-form-item) {
+    margin-bottom: 0;
+  }
+}
+
+.panelMessage {
+  margin-bottom: var(--ant-margin, 16px);
+}
+
+// The dashboard's empty state (FallBack) inside a start panel: centered, compact.
+.panelEmpty {
+  padding: var(--ant-padding-sm, 12px) 0;
+  margin-bottom: var(--ant-margin-sm, 12px);
+  border-radius: var(--ant-border-radius-lg, 8px);
+  background-color: var(--ant-color-fill-quaternary);
+}
+
+.canvasStatus,
+.canvasBusy {
+  position: absolute;
+  bottom: 10px;
+  z-index: 1000;
+  padding: 2px var(--ant-padding-sm, 12px);
+  border-radius: var(--ant-border-radius-lg, 8px);
+  font-size: var(--ant-font-size-sm, 12px);
+  color: var(--ant-color-text-secondary);
+  background-color: var(--ant-color-bg-elevated);
+  border: 1px solid var(--ant-color-border-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.canvasStatus {
+  left: 10px;
+}
+
+.canvasActions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1001;
+  display: flex;
+  gap: var(--ant-padding-xs, 8px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+// Near the top, under the canvas actions: the canvas can extend below the window, and a notice at its bottom edge
+// would go unseen.
+.canvasNotice {
+  position: absolute !important;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(640px, calc(100% - 260px));
+  z-index: 1000;
+  box-shadow: var(--shadow-md);
+}
+
+// Next to the node and edge counts, so it never covers the legend at the top left.
+.canvasBusy {
+  left: 50%;
+  transform: translateX(-50%);
+}

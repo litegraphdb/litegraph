@@ -12,6 +12,7 @@ const PageContainer = ({
   id,
   pageTitle,
   pageTitleRightContent,
+  fill = false,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -20,9 +21,18 @@ const PageContainer = ({
   pageTitle?: React.ReactNode;
   pageTitleRightContent?: React.ReactNode;
   showGraphSelector?: boolean;
+  /** Fill the height below the header instead of growing with the content (children can use `flex: 1`). */
+  fill?: boolean;
 }) => {
   return (
-    <Content className={classNames(className, !withoutWhiteBG && styles.pageContainer)} id={id}>
+    <Content
+      className={classNames(
+        className,
+        !withoutWhiteBG && styles.pageContainer,
+        fill && styles.fill
+      )}
+      id={id}
+    >
       {(pageTitle || pageTitleRightContent) && (
         <>
           <LitegraphFlex

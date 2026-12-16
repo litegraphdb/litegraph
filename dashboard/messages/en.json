@@ -375,7 +375,8 @@
       "export": "Export"
     },
     "exportSubgraphDisabled": "Select a node to export its subgraph.",
-    "copyGuid": "Copy GUID"
+    "copyGuid": "Copy GUID",
+    "canvasExportHelp": "Exports the {count} nodes on the canvas and the edges between them."
   },
   "language": {
     "en": "English",
@@ -485,32 +486,50 @@
     "addEdge": "Add Edge",
     "overview": {
       "kpis": {
+        "heading": "At a glance",
         "graphs": "Graphs",
         "nodes": "Nodes",
         "edges": "Edges",
+        "vectors": "Vectors",
         "labels": "Labels",
         "tags": "Tags",
-        "vectors": "Vectors",
+        "users": "Users",
+        "requests": "Requests",
+        "credentials": "Credentials",
+        "chatThreads": "Chat conversations",
         "inSelectedGraph": "in selected graph",
         "inTenant": "in tenant",
-        "selectGraphHint": "Select a graph to see counts",
-        "tenantScopeTooltip": "Counted across the entire tenant, regardless of the graph selected in the sidebar.",
-        "graphScopeTooltip": "Counted within the graph currently selected in the sidebar."
+        "last24h": "last 24 hours",
+        "yours": "yours",
+        "tenantScopeTooltip": "Counted across the entire tenant, regardless of the selected graph.",
+        "graphScopeTooltip": "Counted within the graph selected in the header.",
+        "requestsTooltip": "Requests the server handled for this tenant in the last 24 hours, from the request history.",
+        "chatThreadsTooltip": "Your chat conversations in this tenant."
       },
       "cta": {
         "heading": "Quick actions",
         "browseGraphs": "Browse graphs",
         "browseGraphsDesc": "Create, inspect, and manage graphs",
         "browseNodes": "Nodes",
-        "browseNodesDesc": "View and edit nodes",
+        "browseNodesDesc": "View, search, and edit nodes",
         "browseEdges": "Edges",
-        "browseEdgesDesc": "View and edit edges",
-        "metadata": "Labels, tags & vectors",
-        "metadataDesc": "Manage metadata and embeddings",
+        "browseEdgesDesc": "View, search, and edit edges",
+        "labelsTags": "Labels & tags",
+        "labelsTagsDesc": "Manage labels and tags",
+        "vectorSearch": "Vectors",
+        "vectorSearchDesc": "Manage embeddings and run similarity search",
+        "chat": "Chat",
+        "chatDesc": "Ask questions about your graphs",
+        "requestHistory": "Request history",
+        "requestHistoryDesc": "Review recent API requests and errors",
         "apiExplorer": "API Explorer",
         "apiExplorerDesc": "Try REST calls interactively",
-        "vectorSearch": "Vectors",
-        "vectorSearchDesc": "Manage vectors and run similarity search"
+        "algorithms": "Algorithms",
+        "algorithmsDesc": "Run graph algorithms such as shortest paths",
+        "users": "Users",
+        "usersDesc": "Manage the tenant's users",
+        "backups": "Backups",
+        "backupsDesc": "Create and restore database backups"
       }
     },
     "observability": {
@@ -528,11 +547,13 @@
     "tooManyNodes": "Too many nodes exist to properly render the graph. Showing the first {count} nodes.",
     "controls": {
       "button": "Controls",
-      "clearSubGraph": "Clear Sub Graph",
-      "searchSubGraph": "Search Sub Graph",
       "threeD": "3D",
+      "layout": "Layout",
+      "layoutFree": "Free",
+      "layoutFreeTooltip": "Nodes stay where they are; new nodes are placed around the node they came from.",
+      "layoutByLabel": "By label",
+      "layoutByDepth": "By depth",
       "horizontalLayout": "Horizontal layout",
-      "depthAwareLayout": "Depth-aware layout",
       "depthAwareTooltip": "Cycles and dense back-links are handled automatically so the depth layout stays readable.",
       "collapseRelatedNodes": "Collapse related nodes",
       "collapseRelatedTooltip": "Click grouped nodes to expand. Groups are inferred from labels, informative tag keys, and connection patterns.",
@@ -555,7 +576,10 @@
       "addEdgeTooltip": "Add Edge",
       "addEdge": "Add Edge",
       "deleteConfirmTitle": "Are you sure you want to delete \"{name}\" node?",
-      "deleteConfirmText": "This action will delete node."
+      "deleteConfirmText": "This action will delete node.",
+      "expandNeighbors": "Expand",
+      "collapse": "Collapse (removes {count})",
+      "removeFromView": "Remove from view"
     },
     "edge": {
       "title": "Edge Information",
@@ -574,21 +598,69 @@
       "deleteConfirmTitle": "Are you sure you want to delete \"{name}\" edge?",
       "deleteConfirmText": "This action will delete edge."
     },
-    "nodeSearch": {
-      "title": "Search Nodes",
-      "placeholder": "Search nodes by name...",
-      "searchFailed": "Failed to search nodes. Please try again.",
-      "noNodesFound": "No nodes found",
-      "enterSearchTerm": "Enter a search term to find nodes",
-      "total": "Total {count} nodes",
-      "columns": {
-        "name": "Name",
-        "nameTooltip": "Node display name",
+    "explore": {
+      "modes": {
+        "ariaLabel": "Graph view mode",
+        "overview": "Overview",
+        "full": "Full graph",
+        "explore": "Explore",
+        "search": "Search",
+        "fullTooltip": "Show every node and edge of the graph.",
+        "fullDisabledTooltip": "This graph has {count} nodes; full view supports up to {max}. Use Explore or Search.",
+        "exploreTooltip": "Start from one node, then expand and collapse node by node.",
+        "searchTooltip": "Start from the nodes that match a search.",
+        "overviewTooltip": "Graph statistics and common tasks"
+      },
+      "start": {
+        "title": "Explore from a node",
+        "help": "Find a node by name, or start from one of the most connected nodes. Its direct neighbors are loaded around it.",
+        "searchPlaceholder": "Search nodes by name",
+        "pickAria": "Start from {name}",
+        "degree": "{count, plural, one {# edge} other {# edges}}",
+        "noMatches": "No nodes match that name.",
+        "suggestionsTitle": "Start from a well-connected node",
+        "suggestionsFailed": "The most connected nodes could not be loaded.",
+        "noSuggestions": "This graph has no nodes yet."
+      },
+      "search": {
+        "title": "Subgraph by search",
+        "help": "Seed the canvas with the nodes that match every field you fill in.",
+        "name": "Name contains",
+        "namePlaceholder": "Part of a node name",
         "labels": "Labels",
-        "labelsTooltip": "Classification labels",
-        "guid": "GUID",
-        "guidTooltip": "Globally unique identifier"
-      }
+        "labelsPlaceholder": "Type a label and press Enter",
+        "tags": "Tags",
+        "tagsPlaceholder": "key=value, then press Enter",
+        "dataQuery": "Data text query",
+        "dataQueryPlaceholder": "Words in the node data, e.g. invoice AND overdue",
+        "includeNeighbors": "Include direct neighbors",
+        "maxResults": "Max results",
+        "run": "Run",
+        "invalidTags": "Tags must be written as key=value: {tags}",
+        "needCriterion": "Fill in at least one field to search.",
+        "noResults": "No nodes match this search.",
+        "badRequest": "The server rejected the search: {message}",
+        "failed": "The search failed. Try again."
+      },
+      "status": "{nodes, plural, one {# node} other {# nodes}} · {edges, plural, one {# edge} other {# edges}}",
+      "searchMore": "Search more",
+      "searchMoreExploreTitle": "Add a node to the canvas",
+      "searchMoreSearchTitle": "Add search results to the canvas",
+      "clearCanvas": "Clear canvas",
+      "clearConfirmTitle": "Clear the canvas?",
+      "clearConfirmText": "This removes all {count} nodes from the view. Nothing is deleted from the graph.",
+      "cancel": "Cancel",
+      "capNotice": "Showing {max} nodes, the most the canvas displays. Collapse or remove nodes to make room.",
+      "searchResults": "{count, plural, one {# matching node added.} other {# matching nodes added.}}",
+      "searchTruncated": "Added the first {shown} of {total} matching nodes. Narrow the search to see others.",
+      "noNeighbors": "{name} has no neighbors.",
+      "collapsedNothing": "Nothing to remove: other expansions or seeds keep the neighbors of {name}.",
+      "expanding": "Expanding {name}…",
+      "loading": "Loading…",
+      "expandFailed": "Could not expand {name}.",
+      "neighborsFailed": "The neighbors of the search results could not be loaded.",
+      "edgesFailed": "The edges between canvas nodes could not be loaded.",
+      "refreshFailed": "Some nodes could not be reloaded."
     }
   },
   "search": {

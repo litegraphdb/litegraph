@@ -19,6 +19,7 @@ import {
 } from '@/lib/graph/parser';
 import { EdgeData, NodeData } from '@/lib/graph/types';
 import { buildSmartDepthLayout } from '@/lib/graph/smartLayout';
+import { LayoutViewport } from '@/lib/graph/packLayout';
 import {
   MAX_NODES_AND_EDGES_TO_FETCH_IN_SINGLE_REQUEST,
   MAX_NODES_TO_FETCH,
@@ -251,7 +252,8 @@ export const useLazyLoadEdgesAndNodes = (
   graphId: string,
   showGraphHorizontal: boolean,
   topologicalSortNodes: boolean,
-  maxNodesToFetch: number = MAX_NODES_TO_FETCH
+  maxNodesToFetch: number = MAX_NODES_TO_FETCH,
+  viewport?: LayoutViewport
 ) => {
   const [nodesForGraph, setNodesForGraph] = useState<NodeData[]>([]);
   const [edgesForGraph, setEdgesForGraph] = useState<EdgeData[]>([]);
@@ -361,14 +363,14 @@ export const useLazyLoadEdgesAndNodes = (
       setNodesForGraph(processedNodes);
       setEdgesForGraph([]); // No edges while loading
     } else {
-      const smartLayout = buildSmartDepthLayout(nodes, edges, showGraphHorizontal);
+      const smartLayout = buildSmartDepthLayout(nodes, edges, showGraphHorizontal, { viewport });
       setIsCyclic(smartLayout.isCyclic);
       let uniqueNodes: NodeData[] = [];
 
       if (topologicalSortNodes) {
         uniqueNodes = smartLayout.nodes;
       } else {
-        uniqueNodes = parseNodeGroupedByLabel(nodes, showGraphHorizontal);
+        uniqueNodes = parseNodeGroupedByLabel(nodes, showGraphHorizontal, { viewport });
       }
 
       setNodesForGraph(uniqueNodes);
@@ -404,6 +406,8 @@ export const useLazyLoadEdgesAndNodes = (
     showGraphHorizontal,
     renderNodesRandomly,
     topologicalSortNodes,
+    viewport?.width,
+    viewport?.height,
   ]);
 
   // On graph change, start with circular layout and fetch fresh edges

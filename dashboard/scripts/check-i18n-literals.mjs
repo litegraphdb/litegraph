@@ -51,6 +51,10 @@ const ENFORCED_FILES = [
   'components/layout/LoginLayout.tsx',
   'components/navigation.tsx',
   'components/route-guard/CapabilityRouteGuard.tsx',
+  'components/base/graph/GraphViewer.tsx',
+  'components/base/graph/GraphModeSwitch.tsx',
+  'components/base/graph/explore/ExploreStartPanel.tsx',
+  'components/base/graph/explore/SearchStartPanel.tsx',
 ];
 
 // JSX attributes whose string values are user-facing.
@@ -147,7 +151,8 @@ const scanFile = (file) => {
     if (trimmed.includes('eslint-disable')) return;
     let m;
     // 1) toast / message calls with a raw string literal.
-    const toastRe = /\b(?:toast|message)\.(?:success|error|warning|info|loading)\(\s*(['"])(.*?)\1/g;
+    const toastRe =
+      /\b(?:toast|message)\.(?:success|error|warning|info|loading)\(\s*(['"])(.*?)\1/g;
     while ((m = toastRe.exec(line))) {
       if (looksLikeCopy(m[2])) {
         findings.push({ rel, line: idx + 1, kind: 'toast/message', text: m[2] });
@@ -188,12 +193,18 @@ const scanFile = (file) => {
 targetFiles().forEach(scanFile);
 
 if (findings.length > 0) {
-  console.error(`\n✖ i18n literal check failed: ${findings.length} hard-coded string(s) found in fully-migrated files.\n`);
+  console.error(
+    `\n✖ i18n literal check failed: ${findings.length} hard-coded string(s) found in fully-migrated files.\n`
+  );
   for (const f of findings) {
     console.error(`  ${f.rel}:${f.line}  [${f.kind}]  "${f.text}"`);
   }
-  console.error('\nMove these strings into messages/*.json and use useTranslations()/getTranslator().\n');
+  console.error(
+    '\nMove these strings into messages/*.json and use useTranslations()/getTranslator().\n'
+  );
   process.exit(1);
 }
 
-console.log('✓ i18n literal check passed — no hard-coded user-facing strings in fully-migrated files.');
+console.log(
+  '✓ i18n literal check passed — no hard-coded user-facing strings in fully-migrated files.'
+);

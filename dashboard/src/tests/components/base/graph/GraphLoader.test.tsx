@@ -21,12 +21,16 @@ const mockUpdateNodeAttributes = jest.fn();
 const mockClear = jest.fn();
 const mockCameraOn = jest.fn();
 const mockCameraRemoveListener = jest.fn();
+const mockAnimatedReset = jest.fn();
 const mockViewportToGraph = jest.fn(() => ({ x: 100, y: 200 }));
 const mockRefresh = jest.fn();
 const mockRemoveAllListeners = jest.fn();
 const mockGetCustomBBox = jest.fn();
 const mockSetCustomBBox = jest.fn();
 const mockGetBBox = jest.fn();
+const mockSetSetting = jest.fn();
+const mockResize = jest.fn();
+const mockContainer = document.createElement('div');
 
 jest.mock('@react-sigma/core', () => ({
   useLoadGraph: () => mockLoadGraph,
@@ -35,6 +39,7 @@ jest.mock('@react-sigma/core', () => ({
     getCamera: () => ({
       on: mockCameraOn,
       removeListener: mockCameraRemoveListener,
+      animatedReset: mockAnimatedReset,
     }),
     getGraph: () => ({
       addNode: mockAddNode,
@@ -46,6 +51,10 @@ jest.mock('@react-sigma/core', () => ({
       forEachEdge: mockForEachEdge,
       updateNodeAttributes: mockUpdateNodeAttributes,
       clear: mockClear,
+      hasNode: () => true,
+      neighbors: () => [],
+      source: () => 'node1',
+      target: () => 'node2',
     }),
     viewportToGraph: mockViewportToGraph,
     refresh: mockRefresh,
@@ -53,7 +62,22 @@ jest.mock('@react-sigma/core', () => ({
     getCustomBBox: mockGetCustomBBox,
     setCustomBBox: mockSetCustomBBox,
     getBBox: mockGetBBox,
+    setSetting: mockSetSetting,
+    resize: mockResize,
+    getContainer: () => mockContainer,
+    getDimensions: () => ({ width: 0, height: 0 }),
   }),
+}));
+
+// Layout transitions: the animation finishes at once.
+const mockAnimateNodes = jest.fn(
+  (_graph: unknown, _targets: unknown, _options: unknown, done?: () => void) => {
+    done?.();
+    return () => undefined;
+  }
+);
+jest.mock('sigma/utils', () => ({
+  animateNodes: (...args: [unknown, unknown, unknown, (() => void)?]) => mockAnimateNodes(...args),
 }));
 
 // Mock the app context
@@ -344,12 +368,18 @@ describe('GraphLoader Component', () => {
     const enterEdgeEvent = { edge: 'edge1' };
     const leaveEdgeEvent = { edge: 'edge1' };
 
+    // Hovering an edge highlights it through the edge reducer, then redraws.
     registeredEvents.enterEdge(enterEdgeEvent);
-    expect(mockUpdateEdgeAttributes).toHaveBeenCalledWith('edge1', expect.any(Function));
     expect(mockRefresh).toHaveBeenCalled();
+    const edgeReducer = mockSetSetting.mock.calls
+      .filter(([name]: [string]) => name === 'edgeReducer')
+      .pop()[1];
+    expect(edgeReducer('edge1', { size: 1, color: '#000' }).size).toBeGreaterThan(1);
 
+    mockRefresh.mockClear();
     registeredEvents.leaveEdge(leaveEdgeEvent);
-    expect(mockUpdateEdgeAttributes).toHaveBeenCalledWith('edge1', expect.any(Function));
+    expect(mockRefresh).toHaveBeenCalled();
+    expect(edgeReducer('edge1', { size: 1, color: '#000' }).size).toBe(1);
   });
 
   it('handles node dragging', async () => {
@@ -374,6 +404,8 @@ describe('GraphLoader Component', () => {
     mockViewportToGraph.mockReturnValueOnce({ x: 0, y: 0 }).mockReturnValueOnce({ x: 100, y: 200 });
     const downNodeEvent = { node: 'node1', event: { x: 0, y: 0 } };
     const mousemoveEvent = {
+      x: 30,
+      y: 40,
       preventSigmaDefault: jest.fn(),
       original: {
         preventDefault: jest.fn(),
@@ -442,6 +474,8 @@ describe('GraphLoader Component', () => {
     mockViewportToGraph.mockReturnValueOnce({ x: 0, y: 0 }).mockReturnValueOnce({ x: 100, y: 200 });
     const downNodeEvent = { node: 'node1', event: { x: 0, y: 0 } };
     const mousemoveEvent = {
+      x: 30,
+      y: 40,
       preventSigmaDefault: jest.fn(),
       original: {
         preventDefault: jest.fn(),
@@ -465,7 +499,7 @@ describe('GraphLoader Component', () => {
     updatedRegisteredEvents.mousemovebody(mousemoveEvent);
 
     // Verify viewport conversion and event prevention
-    expect(mockViewportToGraph).toHaveBeenCalledWith(mousemoveEvent);
+    expect(mockViewportToGraph).toHaveBeenCalledWith({ x: 30, y: 40 });
     expect(mockSetNodeAttribute).toHaveBeenCalledWith('node1', 'x', 200);
     expect(mockSetNodeAttribute).toHaveBeenCalledWith('node1', 'y', 300);
     expect(mousemoveEvent.preventSigmaDefault).toHaveBeenCalled();
@@ -493,6 +527,8 @@ describe('GraphLoader Component', () => {
 
     const registeredEvents = mockRegisterEvents.mock.calls[0][0];
     const mousemoveEvent = {
+      x: 30,
+      y: 40,
       preventSigmaDefault: jest.fn(),
       original: {
         preventDefault: jest.fn(),
@@ -529,6 +565,8 @@ describe('GraphLoader Component', () => {
 
     const registeredEvents = mockRegisterEvents.mock.calls[0][0];
     const mousemoveEvent = {
+      x: 30,
+      y: 40,
       preventSigmaDefault: jest.fn(),
       original: {
         preventDefault: jest.fn(),
@@ -643,6 +681,8 @@ describe('GraphLoader Component', () => {
     mockViewportToGraph.mockReturnValueOnce({ x: 0, y: 0 }).mockReturnValueOnce({ x: 100, y: 200 });
     const downNodeEvent = { node: 'node1', event: { x: 0, y: 0 } };
     const mousemoveEvent = {
+      x: 30,
+      y: 40,
       preventSigmaDefault: jest.fn(),
       original: {
         preventDefault: jest.fn(),
@@ -691,6 +731,8 @@ describe('GraphLoader Component', () => {
     mockViewportToGraph.mockReturnValueOnce({ x: 0, y: 0 }).mockReturnValueOnce({ x: 100, y: 200 });
     const downNodeEvent = { node: 'node1', event: { x: 0, y: 0 } };
     const mousemoveEvent = {
+      x: 30,
+      y: 40,
       preventSigmaDefault: jest.fn(),
       original: {
         preventDefault: jest.fn(),
@@ -714,7 +756,7 @@ describe('GraphLoader Component', () => {
     updatedRegisteredEvents.mousemovebody(mousemoveEvent);
 
     // Verify that dragging operations are performed
-    expect(mockViewportToGraph).toHaveBeenCalledWith(mousemoveEvent);
+    expect(mockViewportToGraph).toHaveBeenCalledWith({ x: 30, y: 40 });
     expect(mockSetNodeAttribute).toHaveBeenCalledWith('node1', 'x', 200);
     expect(mockSetNodeAttribute).toHaveBeenCalledWith('node1', 'y', 300);
 
@@ -744,6 +786,63 @@ describe('GraphLoader Component', () => {
 
     // The component creates a new Graph instance regardless of empty arrays
     expect(mockLoadGraph).toHaveBeenCalledWith(expect.any(Object));
+  });
+
+  it('moves nodes from their previous positions when given a layout transition', async () => {
+    const transition = {
+      from: new Map([
+        ['node1', { x: 0, y: 0 }],
+        ['node2', { x: 200, y: 200 }],
+      ]),
+      fit: true,
+      done: false,
+    };
+    renderWithRedux(
+      <GraphLoader
+        gexfContent=""
+        setTooltip={mockSetTooltip}
+        setEdgeTooltip={mockSetEdgeTooltip}
+        nodeTooltip={mockNodeTooltip}
+        edgeTooltip={mockEdgeTooltip}
+        nodes={mockNodes}
+        edges={mockEdges}
+        transition={transition}
+      />,
+      createMockInitialState()
+    );
+
+    await waitFor(() => expect(mockAnimateNodes).toHaveBeenCalledTimes(1));
+    // Only node1 moved: it starts where it was and is animated to its new place over 300 ms.
+    const loaded = mockLoadGraph.mock.calls[0][0];
+    expect(loaded.getNodeAttribute('node1', 'x')).toBe(0);
+    expect(loaded.getNodeAttribute('node2', 'x')).toBe(200);
+    expect(mockAnimateNodes.mock.calls[0][1]).toEqual({ node1: { x: 100, y: 100 } });
+    expect(mockAnimateNodes.mock.calls[0][2]).toEqual(expect.objectContaining({ duration: 300 }));
+    expect(transition.done).toBe(true);
+    // The camera frames the new layout: sigma normalizes against the graph again and the camera is reset.
+    expect(mockSetCustomBBox).toHaveBeenCalledWith(null);
+    expect(mockAnimatedReset).toHaveBeenCalledWith({ duration: 300 });
+  });
+
+  it('draws nodes in place when the transition was already played', async () => {
+    renderWithRedux(
+      <GraphLoader
+        gexfContent=""
+        setTooltip={mockSetTooltip}
+        setEdgeTooltip={mockSetEdgeTooltip}
+        nodeTooltip={mockNodeTooltip}
+        edgeTooltip={mockEdgeTooltip}
+        nodes={mockNodes}
+        edges={mockEdges}
+        transition={{ from: new Map([['node1', { x: 0, y: 0 }]]), fit: true, done: true }}
+      />,
+      createMockInitialState()
+    );
+
+    await waitFor(() => expect(mockLoadGraph).toHaveBeenCalled());
+    expect(mockLoadGraph.mock.calls[0][0].getNodeAttribute('node1', 'x')).toBe(100);
+    expect(mockAnimateNodes).not.toHaveBeenCalled();
+    expect(mockAnimatedReset).not.toHaveBeenCalled();
   });
 
   it('cleans up event listeners on unmount', async () => {

@@ -371,7 +371,8 @@
       "export": "匯出"
     },
     "exportSubgraphDisabled": "選擇一個節點嚟匯出佢嘅子圖。",
-    "copyGuid": "複製 GUID"
+    "copyGuid": "複製 GUID",
+    "canvasExportHelp": "匯出畫布上嘅 {count} 個節點同佢哋之間嘅邊。"
   },
   "language": {
     "en": "English",
@@ -479,6 +480,54 @@
     "pageTitle": "首頁",
     "addNode": "新增節點",
     "addEdge": "新增邊",
+    "overview": {
+      "kpis": {
+        "heading": "一覽",
+        "graphs": "圖",
+        "nodes": "節點",
+        "edges": "邊",
+        "vectors": "向量",
+        "labels": "標籤",
+        "tags": "Tag",
+        "users": "用戶",
+        "requests": "請求",
+        "credentials": "憑證",
+        "chatThreads": "聊天對話",
+        "inSelectedGraph": "喺已揀嘅圖",
+        "inTenant": "喺租戶",
+        "last24h": "過去 24 小時",
+        "yours": "你嘅",
+        "tenantScopeTooltip": "喺成個租戶計,唔理揀咗邊個圖。",
+        "graphScopeTooltip": "喺頁首揀咗嘅圖入面計。",
+        "requestsTooltip": "伺服器過去 24 小時為呢個租戶處理嘅請求(來自請求記錄)。",
+        "chatThreadsTooltip": "你喺呢個租戶嘅聊天對話。"
+      },
+      "cta": {
+        "heading": "快捷操作",
+        "browseGraphs": "瀏覽圖",
+        "browseGraphsDesc": "建立、檢查同管理圖",
+        "browseNodes": "節點",
+        "browseNodesDesc": "睇、搜尋同編輯節點",
+        "browseEdges": "邊",
+        "browseEdgesDesc": "睇、搜尋同編輯邊",
+        "labelsTags": "標籤同 Tag",
+        "labelsTagsDesc": "管理標籤同 Tag",
+        "vectorSearch": "向量",
+        "vectorSearchDesc": "管理嵌入同做相似度搜尋",
+        "chat": "聊天",
+        "chatDesc": "問關於你啲圖嘅問題",
+        "requestHistory": "請求記錄",
+        "requestHistoryDesc": "查看最近嘅 API 請求同錯誤",
+        "apiExplorer": "API Explorer",
+        "apiExplorerDesc": "互動咁試 REST 呼叫",
+        "algorithms": "演算法",
+        "algorithmsDesc": "執行最短路徑等圖演算法",
+        "users": "用戶",
+        "usersDesc": "管理租戶嘅用戶",
+        "backups": "備份",
+        "backupsDesc": "建立同還原資料庫備份"
+      }
+    },
     "observability": {
       "title": "可觀測性：",
       "grafana": "Grafana",
@@ -494,11 +543,13 @@
     "tooManyNodes": "節點太多，冇辦法正常呈現個圖。顯示緊頭 {count} 個節點。",
     "controls": {
       "button": "控制項",
-      "clearSubGraph": "清除子圖",
-      "searchSubGraph": "搜尋子圖",
       "threeD": "3D",
+      "layout": "佈局",
+      "layoutFree": "自由",
+      "layoutFreeTooltip": "節點留喺原位;新節點會擺喺佢哋嚟自嘅節點周圍。",
+      "layoutByLabel": "按標籤",
+      "layoutByDepth": "按深度",
       "horizontalLayout": "水平版面",
-      "depthAwareLayout": "深度感知版面",
       "depthAwareTooltip": "循環同密集嘅回連會自動處理，令深度版面保持易睇。",
       "collapseRelatedNodes": "收埋相關節點",
       "collapseRelatedTooltip": "㩒分組節點就展開。分組係根據標籤、有用嘅標記鍵同連接模式推斷出嚟。",
@@ -521,7 +572,10 @@
       "addEdgeTooltip": "新增邊",
       "addEdge": "新增邊",
       "deleteConfirmTitle": "你係咪確定要刪除「{name}」節點？",
-      "deleteConfirmText": "呢個操作會刪除節點。"
+      "deleteConfirmText": "呢個操作會刪除節點。",
+      "expandNeighbors": "展開",
+      "collapse": "收埋（移走 {count} 個）",
+      "removeFromView": "由檢視移走"
     },
     "edge": {
       "title": "邊資訊",
@@ -540,21 +594,69 @@
       "deleteConfirmTitle": "你係咪確定要刪除「{name}」邊？",
       "deleteConfirmText": "呢個操作會刪除邊。"
     },
-    "nodeSearch": {
-      "title": "搜尋節點",
-      "placeholder": "按名稱搜尋節點…",
-      "searchFailed": "搜尋節點失敗。請再試。",
-      "noNodesFound": "搵唔到節點",
-      "enterSearchTerm": "輸入搜尋字詞嚟搵節點",
-      "total": "總共 {count} 個節點",
-      "columns": {
-        "name": "名稱",
-        "nameTooltip": "節點顯示名稱",
+    "explore": {
+      "modes": {
+        "ariaLabel": "圖表檢視模式",
+        "overview": "概覽",
+        "full": "完整圖",
+        "explore": "探索",
+        "search": "搜尋",
+        "fullTooltip": "顯示圖入面所有節點同邊。",
+        "fullDisabledTooltip": "呢個圖有 {count} 個節點；完整檢視最多支援 {max} 個。請用探索或者搜尋。",
+        "exploreTooltip": "由一個節點開始，再逐個節點展開同收埋。",
+        "searchTooltip": "由符合搜尋嘅節點開始。",
+        "overviewTooltip": "圖統計資料同常用工作"
+      },
+      "start": {
+        "title": "由節點開始探索",
+        "help": "用名稱搵節點，或者由連接最多嘅節點之一開始。佢嘅直接鄰居會喺佢周圍載入。",
+        "searchPlaceholder": "用名稱搜尋節點",
+        "pickAria": "由 {name} 開始",
+        "degree": "{count, plural, other {# 條邊}}",
+        "noMatches": "冇節點符合呢個名稱。",
+        "suggestionsTitle": "由連接多嘅節點開始",
+        "suggestionsFailed": "載入唔到連接最多嘅節點。",
+        "noSuggestions": "呢個圖仲未有節點。"
+      },
+      "search": {
+        "title": "用搜尋建立子圖",
+        "help": "將符合你填寫嘅所有欄位嘅節點放上畫布。",
+        "name": "名稱包含",
+        "namePlaceholder": "節點名稱嘅一部分",
         "labels": "標籤",
-        "labelsTooltip": "分類標籤",
-        "guid": "GUID",
-        "guidTooltip": "全域唯一識別碼"
-      }
+        "labelsPlaceholder": "輸入標籤再按 Enter",
+        "tags": "標記",
+        "tagsPlaceholder": "鍵=值，再按 Enter",
+        "dataQuery": "資料全文查詢",
+        "dataQueryPlaceholder": "節點資料入面嘅字，例如 invoice AND overdue",
+        "includeNeighbors": "包括直接鄰居",
+        "maxResults": "最多結果",
+        "run": "執行",
+        "invalidTags": "標記要寫成 鍵=值：{tags}",
+        "needCriterion": "請至少填一個欄位先搜尋。",
+        "noResults": "冇節點符合呢個搜尋。",
+        "badRequest": "伺服器拒絕咗個搜尋：{message}",
+        "failed": "搜尋失敗，請再試。"
+      },
+      "status": "{nodes, plural, other {# 個節點}} · {edges, plural, other {# 條邊}}",
+      "searchMore": "再搜尋",
+      "searchMoreExploreTitle": "加節點落畫布",
+      "searchMoreSearchTitle": "加搜尋結果落畫布",
+      "clearCanvas": "清除畫布",
+      "clearConfirmTitle": "清除畫布？",
+      "clearConfirmText": "咁會由檢視移走全部 {count} 個節點。圖入面唔會刪除任何嘢。",
+      "cancel": "取消",
+      "capNotice": "而家顯示緊 {max} 個節點，已經係畫布上限。請收埋或者移走節點騰出位。",
+      "searchResults": "{count, plural, other {已加入 # 個符合嘅節點。}}",
+      "searchTruncated": "已加入 {total} 個符合節點入面嘅頭 {shown} 個。收窄搜尋去睇其他。",
+      "noNeighbors": "{name} 冇鄰居。",
+      "collapsedNothing": "冇嘢要移走：其他展開或者起始節點仲保留住 {name} 嘅鄰居。",
+      "expanding": "展開緊 {name}…",
+      "loading": "載入緊…",
+      "expandFailed": "展開唔到 {name}。",
+      "neighborsFailed": "載入唔到搜尋結果嘅鄰居。",
+      "edgesFailed": "載入唔到畫布節點之間嘅邊。",
+      "refreshFailed": "有啲節點重新載入唔到。"
     }
   },
   "search": {
