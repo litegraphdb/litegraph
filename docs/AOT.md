@@ -198,7 +198,7 @@ The suites that pin JSON output, so that none of this changed what LiteGraph wri
 - `Aot.Server`: every server type, the default settings file, chat stream events and tool transcripts, the OpenAPI
   document, first-boot seed data, and the chat tool schemas as the model provider receives them, against baselines
   captured before the server work; plus metadata coverage and SSL settings with a real certificate.
-- `Mcp.Protocol.ToolsListBaseline`: all 211 MCP tools in `tools/list`, byte for byte.
+- `Mcp.Protocol.ToolsListBaseline`: all 212 MCP tools in `tools/list`, byte for byte.
 
 ## For Contributors
 

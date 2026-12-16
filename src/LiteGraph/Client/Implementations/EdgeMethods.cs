@@ -447,6 +447,39 @@
         }
 
         /// <inheritdoc />
+        public async IAsyncEnumerable<Edge> ReadEdgesAmongNodes(
+            Guid tenantGuid,
+            Guid graphGuid,
+            List<Guid> nodeGuids,
+            int maxResults = EdgesAmongNodesRequest.DefaultMaxResults,
+            [EnumeratorCancellation] CancellationToken token = default)
+        {
+            if (nodeGuids == null || nodeGuids.Count < 1)
+                throw new ArgumentException("At least one node GUID is required.", nameof(nodeGuids));
+
+            List<Guid> distinct = nodeGuids.Distinct().ToList();
+            if (distinct.Count > EdgesAmongNodesRequest.MaximumNodeGuids)
+                throw new ArgumentOutOfRangeException(nameof(nodeGuids), "At most " + EdgesAmongNodesRequest.MaximumNodeGuids + " distinct node GUIDs are permitted; " + distinct.Count + " were supplied.");
+
+            if (maxResults < 1 || maxResults > EdgesAmongNodesRequest.MaximumMaxResults)
+                throw new ArgumentOutOfRangeException(nameof(maxResults), "MaxResults must be between 1 and " + EdgesAmongNodesRequest.MaximumMaxResults + ".");
+
+            token.ThrowIfCancellationRequested();
+            await _Client.ValidateTenantExists(tenantGuid, token).ConfigureAwait(false);
+            await _Client.ValidateGraphExists(tenantGuid, graphGuid, token).ConfigureAwait(false);
+
+            await foreach (Edge obj in _Repo.Edge.ReadEdgesAmongNodes(
+                tenantGuid,
+                graphGuid,
+                distinct,
+                maxResults,
+                token).WithCancellation(token).ConfigureAwait(false))
+            {
+                yield return await PopulateEdge(obj, false, false, token).ConfigureAwait(false);
+            }
+        }
+
+        /// <inheritdoc />
         public async Task<Edge> Update(Edge edge, CancellationToken token = default)
         {
             if (edge == null) throw new ArgumentNullException(nameof(edge));

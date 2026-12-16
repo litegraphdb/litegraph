@@ -1900,6 +1900,25 @@
             return new ResponseContext(req, EnumerationResultBuilder.FromList(req.Edges, req.Skip, req.MaxKeys));
         }
 
+        internal async Task<ResponseContext> EdgesAmongNodes(RequestContext req, CancellationToken token = default)
+        {
+            if (req == null) throw new ArgumentNullException(nameof(req));
+            if (req.EdgesAmongNodesRequest == null) throw new ArgumentException("A request body containing NodeGUIDs is required.");
+
+            List<Edge> edges = new List<Edge>();
+            await foreach (Edge edge in _LiteGraph.Edge.ReadEdgesAmongNodes(
+                req.TenantGUID.Value,
+                req.GraphGUID.Value,
+                req.EdgesAmongNodesRequest.NodeGUIDs,
+                req.EdgesAmongNodesRequest.MaxResults,
+                token).WithCancellation(token).ConfigureAwait(false))
+            {
+                edges.Add(edge);
+            }
+
+            return new ResponseContext(req, edges);
+        }
+
         internal async Task<ResponseContext> EdgeSearch(RequestContext req, CancellationToken token = default)
         {
             if (req == null) throw new ArgumentNullException(nameof(req));

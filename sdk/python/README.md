@@ -8,7 +8,7 @@ This SDK is part of the [LiteGraph monorepo](../../README.md). For other languag
 
 LiteGraph is a lightweight graph database with relational and vector support built using SQLite, designed to power knowledge and artificial intelligence persistence and retrieval.
 
-Current release: v7.0.0.
+Current release: v10.4.0.
 
 ## Features
 
@@ -309,6 +309,7 @@ print(RequestHistory.delete_many(path="/v1.0/health")["Deleted"])
 | List Edges           | GET    | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/edges`           | Retrieve all edges in a graph |
 | Search Edges         | POST   | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/edges/search`    | Search for edges              |
 | Read First Edge      | POST   | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/edges/first`     | First matching edge, or None  |
+| Read Edges Among     | POST   | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/edges/among`     | Edges with both ends in a set of nodes |
 | Enumerate Edges      | POST   | `v2.0/tenants/{tenant_guid}/graphs/{graph_id}/edges`           | Enumerate edges (v2.0)        |
 | Exists Edges         | HEAD   | `v1.0/tenants/{tenant_guid}/graphs/{graph_id}/edges/{edge_id}` | Check if an edge exists       |
 
@@ -758,6 +759,13 @@ search_request = {
     }
 }
 edge_results = Edge.search(graph_guid="graph-guid", **search_request)
+
+# Read every edge whose From and To are both in a set of nodes
+# (1 to 1000 distinct node GUIDs; max_results 1 to 100000, default 10000).
+# Returns a plain list of EdgeModel.
+edges = Edge.read_among_nodes(
+    "graph-guid", ["node-guid-1", "node-guid-2", "node-guid-3"], max_results=5000
+)
 ```
 
 ## Route and Traversal

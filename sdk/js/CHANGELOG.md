@@ -2,6 +2,12 @@
 
 ## Current Version
 
+v10.4.0
+
+- Added `readEdgesAmongNodes(graphGuid, nodeGuids, maxResults, cancellationToken)` (`POST /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/among`, LiteGraph Server 10.4 or later) with its TypeScript declaration: every edge whose two ends are both in `nodeGuids` (1 to 1000 distinct GUIDs); `maxResults` from 1 to 100000, server default 10000
+
+## Previous Versions
+
 v10.1.0
 
 - Added `DataQuery` to `SearchRequest` and the `searchGraphs`, `searchNodes`, and `searchEdges` request shapes (JSDoc and TypeScript): a full-text query over the `Data` property (LiteGraph Server 10.3 or later); null or absent means no text filter
@@ -39,8 +45,6 @@ v6.0.0
 - Added v6 REST coverage for native graph queries, graph transactions, authorization, and request history
 - Added v6 request/response models for query, transaction, and authorization workflows
 - Updated package metadata for the LiteGraph v6.0.0 release
-
-## Previous Versions
 
 v1.0.0
 

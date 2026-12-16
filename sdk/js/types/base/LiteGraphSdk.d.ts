@@ -903,6 +903,18 @@ export default class LiteGraphSdk extends SdkBase {
      */
     getEdgesBetween(graphGuid: string, fromNodeGuid: string, toNodeGuid: string, optionsOrCancellationToken?: any | AbortController, cancellationToken?: AbortController): Promise<EnumerationResult>;
     /**
+     * Read every edge in a graph whose From and To nodes are both in the supplied set of node GUIDs.
+     * Sends POST v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/among.
+     * @param {string} graphGuid - Graph GUID.
+     * @param {string[]} nodeGuids - Node GUIDs (1 to 1000 distinct values).
+     * @param {number} [maxResults] - Maximum number of edges to return (integer, 1-100000). When omitted, the server default (10000) applies.
+     * @param {AbortController} [cancellationToken] - Optional cancellation token for cancelling the request.
+     * @returns {Promise<Edge[]>} - The edges whose endpoints are both in nodeGuids.
+     * @throws {Error} When graphGuid or nodeGuids is null or empty, nodeGuids has more than 1000 entries or duplicates,
+     *   or maxResults is not an integer between 1 and 100000.
+     */
+    readEdgesAmongNodes(graphGuid: string, nodeGuids: string[], maxResults?: number, cancellationToken?: AbortController): Promise<Edge[]>;
+    /**
      * Get all edges to or from a node as a paginated enumeration result.
      * @param {string} graphGuid - Graph GUID.
      * @param {string} nodeGuid - Node GUID.

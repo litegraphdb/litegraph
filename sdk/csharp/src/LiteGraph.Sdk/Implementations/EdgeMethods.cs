@@ -193,6 +193,34 @@
         }
 
         /// <inheritdoc />
+        public async Task<List<Edge>> ReadAmongNodes(
+            Guid tenantGuid,
+            Guid graphGuid,
+            List<Guid> nodeGuids,
+            int maxResults = EdgesAmongNodesRequest.DefaultMaxResults,
+            CancellationToken token = default)
+        {
+            if (nodeGuids == null || nodeGuids.Count < 1)
+                throw new ArgumentException("At least one node GUID is required.", nameof(nodeGuids));
+
+            List<Guid> distinct = nodeGuids.Distinct().ToList();
+            if (distinct.Count > EdgesAmongNodesRequest.MaximumNodeGuids)
+                throw new ArgumentOutOfRangeException(nameof(nodeGuids), "At most " + EdgesAmongNodesRequest.MaximumNodeGuids + " distinct node GUIDs are permitted; " + distinct.Count + " were supplied.");
+
+            if (maxResults < 1 || maxResults > EdgesAmongNodesRequest.MaximumMaxResults)
+                throw new ArgumentOutOfRangeException(nameof(maxResults), "MaxResults must be between 1 and " + EdgesAmongNodesRequest.MaximumMaxResults + ".");
+
+            EdgesAmongNodesRequest req = new EdgesAmongNodesRequest
+            {
+                NodeGUIDs = distinct,
+                MaxResults = maxResults
+            };
+
+            string url = _Sdk.Endpoint + "v1.0/tenants/" + tenantGuid + "/graphs/" + graphGuid + "/edges/among";
+            return await _Sdk.Post<EdgesAmongNodesRequest, List<Edge>>(url, req, token).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc />
         public async Task<Edge> Update(Edge edge, CancellationToken token = default)
         {
             if (edge == null) throw new ArgumentNullException(nameof(edge));

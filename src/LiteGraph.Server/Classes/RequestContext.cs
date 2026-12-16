@@ -352,6 +352,11 @@
         public ExistenceRequest ExistenceRequest { get; set; } = null;
 
         /// <summary>
+        /// Edges among nodes request.
+        /// </summary>
+        public EdgesAmongNodesRequest EdgesAmongNodesRequest { get; set; } = null;
+
+        /// <summary>
         /// Search request.
         /// </summary>
         public SearchRequest SearchRequest { get; set; } = null;

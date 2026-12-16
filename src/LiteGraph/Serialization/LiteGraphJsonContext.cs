@@ -45,6 +45,7 @@ namespace LiteGraph.Serialization
     [JsonSerializable(typeof(DatabaseSettings))]
     [JsonSerializable(typeof(Edge))]
     [JsonSerializable(typeof(EdgeBetween))]
+    [JsonSerializable(typeof(EdgesAmongNodesRequest))]
     [JsonSerializable(typeof(EnumerationRequest))]
     [JsonSerializable(typeof(ExistenceRequest))]
     [JsonSerializable(typeof(ExistenceResult))]

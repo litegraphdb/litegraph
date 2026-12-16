@@ -413,6 +413,28 @@
         }
 
         /// <inheritdoc />
+        public async IAsyncEnumerable<Edge> ReadEdgesAmongNodes(
+            Guid tenantGuid,
+            Guid graphGuid,
+            List<Guid> nodeGuids,
+            int maxResults,
+            [EnumeratorCancellation] CancellationToken token = default)
+        {
+            if (nodeGuids == null || nodeGuids.Count < 1) yield break;
+            if (maxResults < 1) yield break;
+            token.ThrowIfCancellationRequested();
+
+            DataTable result = await _Repo.ExecuteQueryAsync(EdgeQueries.SelectEdgesAmong(tenantGuid, graphGuid, nodeGuids, maxResults), false, token).ConfigureAwait(false);
+            if (result == null || result.Rows.Count < 1) yield break;
+
+            for (int i = 0; i < result.Rows.Count; i++)
+            {
+                token.ThrowIfCancellationRequested();
+                yield return Converters.EdgeFromDataRow(result.Rows[i]);
+            }
+        }
+
+        /// <inheritdoc />
         public async Task<long> CountDataTextMatches(
             Guid tenantGuid,
             Guid graphGuid,

@@ -8,7 +8,7 @@ This SDK is part of the [LiteGraph monorepo](../../README.md). For other languag
 
 LiteGraph is a lightweight graph database with both relational and vector support, built using SQLite, with support for exporting to GEXF. LiteGraph is intended to be a multi-modal database primarily for providing persistence and retrieval for knowledge and artificial intelligence applications.
 
-Current release: v7.0.0.
+Current release: v10.4.0.
 
 ## Features
 
@@ -435,6 +435,7 @@ LLM chat against your graphs: endpoint management (completion and embedding endp
 | `getEdgesFromNode` | Retrieves edges from a given node. | `graphGuid` (string) - Graph GUID <br> `nodeGuid` (string) - Node GUID <br> `options` (optional) - pagination `{ maxKeys, skip, order, token }` <br> `cancellationToken` (optional) - `AbortSignal` | `Promise<EnumerationResult>` - envelope with `Objects`, `TotalRecords`, `ContinuationToken` | `GET /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/nodes/{nodeGuid}/edges/from` |
 | `getEdgesToNode` | Retrieves edges to a given node. | `graphGuid` (string) - Graph GUID <br> `nodeGuid` (string) - Node GUID <br> `options` (optional) - pagination `{ maxKeys, skip, order, token }` <br> `cancellationToken` (optional) - `AbortSignal` | `Promise<EnumerationResult>` - envelope with `Objects`, `TotalRecords`, `ContinuationToken` | `GET /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/nodes/{nodeGuid}/edges/to` |
 | `getEdgesBetween` | Retrieves edges from one node to another. | `graphGuid` (string) - Graph GUID <br> `fromNodeGuid` (string) - From node GUID <br> `toNodeGuid` (string) - To node GUID <br> `options` (optional) - pagination `{ maxKeys, skip, order, token }` <br> `cancellationToken` (optional) - `AbortSignal` | `Promise<EnumerationResult>` - envelope with `Objects`, `TotalRecords`, `ContinuationToken` | `GET /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/between?from={fromNodeGuid}&to={toNodeGuid}` |
+| `readEdgesAmongNodes` | Reads every edge in a graph whose From and To nodes are both in the supplied set. | `graphGuid` (string) - Graph GUID <br> `nodeGuids` (Array<string>) - 1 to 1000 distinct node GUIDs <br> `maxResults` (optional) - 1 to 100000, server default 10000 <br> `cancellationToken` (optional) - `AbortController` | `Promise<Edge[]>` - plain array of edges | `POST /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/among` |
 | `getAllNodeEdges` | Retrieves all edges to or from a node. | `graphGuid` (string) - Graph GUID <br> `nodeGuid` (string) - Node GUID <br> `options` (optional) - pagination `{ maxKeys, skip, order, token }` <br> `cancellationToken` (optional) - `AbortSignal` | `Promise<EnumerationResult>` - envelope with `Objects`, `TotalRecords`, `ContinuationToken` | `GET /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/nodes/{nodeGuid}/edges` |
 | `getChildrenFromNode` | Retrieves child nodes from a node. | `graphGuid` (string) - Graph GUID <br> `nodeGuid` (string) - Node GUID <br> `options` (optional) - pagination `{ maxKeys, skip, order, token }` <br> `cancellationToken` (optional) - `AbortSignal` | `Promise<EnumerationResult>` - envelope with `Objects`, `TotalRecords`, `ContinuationToken` | `GET /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/nodes/{nodeGuid}/children` |
 | `getParentsFromNode` | Retrieves parent nodes from a node. | `graphGuid` (string) - Graph GUID <br> `nodeGuid` (string) - Node GUID <br> `options` (optional) - pagination `{ maxKeys, skip, order, token }` <br> `cancellationToken` (optional) - `AbortSignal` | `Promise<EnumerationResult>` - envelope with `Objects`, `TotalRecords`, `ContinuationToken` | `GET /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/nodes/{nodeGuid}/parents` |
@@ -844,6 +845,11 @@ api.getEdgesToNode('graph-guid', 'node-guid')
 // Get Edges Between
 api.getEdgesBetween('graph-guid', 'node-guid-1', 'node-guid-2')
     .then(result => console.log(result.Objects))
+    .catch(err => console.error(err));
+
+// Get Edges Among a set of nodes (both endpoints in the set)
+api.readEdgesAmongNodes('graph-guid', ['node-guid-1', 'node-guid-2', 'node-guid-3'], 5000)
+    .then(edges => console.log(edges))
     .catch(err => console.error(err));
 
 // Get All Node Edges

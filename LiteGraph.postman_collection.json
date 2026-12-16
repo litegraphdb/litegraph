@@ -27854,6 +27854,70 @@
 					]
 				},
 				{
+					"id": "4c4c186c-7878-536a-8f98-e646b690f9dc",
+					"name": "Read edges among nodes",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200]);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/v1.0/tenants/:tenantGuid/graphs/:graphGuid/edges/among",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1.0",
+								"tenants",
+								":tenantGuid",
+								"graphs",
+								":graphGuid",
+								"edges",
+								"among"
+							],
+							"variable": [
+								{
+									"key": "tenantGuid",
+									"value": "{{tenantGuid}}",
+									"description": "Tenant GUID."
+								},
+								{
+									"key": "graphGuid",
+									"value": "{{graphGuid}}",
+									"description": "Graph GUID."
+								}
+							]
+						},
+						"description": "Every edge whose `From` and `To` are both in `NodeGUIDs`, in both directions and including self-loops, for example the edges among the nodes drawn on a canvas. `NodeGUIDs` takes 1 to 1,000 distinct GUIDs (duplicates are removed); `MaxResults` is optional, 1 to 100,000, default 10,000. Edges are ordered by creation time, then GUID, and returned without `Data` or subordinates. Node GUIDs from another tenant or graph never match. An empty list or an out-of-range value returns `400`.\n\n**Auth:** Collection bearer token (`{{bearerToken}}`).\n\n**Returns:** Array of `Edge` (not the enumeration envelope).",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"NodeGUIDs\": [\n        \"{{nodeGuid}}\",\n        \"{{nodeGuid2}}\"\n    ],\n    \"MaxResults\": 10000\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
 					"id": "c96a6055-0a73-56ad-a5c8-6a167db4b06b",
 					"name": "Update edge",
 					"event": [

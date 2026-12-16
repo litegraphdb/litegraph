@@ -441,6 +441,32 @@ namespace LiteGraph.McpServer.Registrations
                 });
 
             server.RegisterLiteGraphTool(
+                "edge_among",
+                "Gets the edges whose from and to nodes are both in a set of nodes (both directions, self-loops included), for example the edges among the nodes shown on a canvas. Returns a JSON array of edges ordered by creation time then GUID, without data or subordinates",
+                LiteGraphMcpSchema.Parse("""
+                    {
+                        "type": "object",
+                        "properties": {
+                            "tenantGuid": { "type": "string", "description": "Tenant GUID" },
+                            "graphGuid": { "type": "string", "description": "Graph GUID" },
+                            "nodeGuids": {
+                                "type": "array",
+                                "items": { "type": "string" },
+                                "description": "Array of node GUIDs, 1-1000 distinct GUIDs; duplicates are removed"
+                            },
+                            "maxResults": { "type": "integer", "description": "Maximum edges to return, 1-100000, default 10000" }
+                        },
+                        "required": [ "tenantGuid", "graphGuid", "nodeGuids" ]
+                    }
+                    """),
+                (rpcArgs) =>
+                {
+                    JsonElement? args = LiteGraphMcpServerHelpers.ToJsonElement(rpcArgs);
+                    if (!args.HasValue) throw new ArgumentException("Parameters required");
+                    return ReadEdgesAmongNodes(sdk, args.Value);
+                });
+
+            server.RegisterLiteGraphTool(
                 "edge_search",
                 "Searches for edges",
                 LiteGraphMcpSchema.Parse("""
@@ -904,6 +930,13 @@ namespace LiteGraph.McpServer.Registrations
                 return ReadEdgesBetweenNodes(sdk, tenantGuid, graphGuid, fromNodeGuid, toNodeGuid, order, skip, LiteGraphMcpServerHelpers.GetMaxResults(args));
             });
 
+            server.RegisterLiteGraphMethod("edge_among", (rpcArgs) =>
+            {
+                JsonElement? args = LiteGraphMcpServerHelpers.ToJsonElement(rpcArgs);
+                if (!args.HasValue) throw new ArgumentException("Parameters required");
+                return ReadEdgesAmongNodes(sdk, args.Value);
+            });
+
             server.RegisterLiteGraphMethod("edge_search", (rpcArgs) =>
             {
                 JsonElement? args = LiteGraphMcpServerHelpers.ToJsonElement(rpcArgs);
@@ -1208,6 +1241,13 @@ namespace LiteGraph.McpServer.Registrations
                 Guid toNodeGuid = LiteGraphMcpServerHelpers.GetGuidRequired(args.Value, "toNodeGuid");
                 (EnumerationOrderEnum order, int skip) = LiteGraphMcpServerHelpers.GetEnumerationParams(args.Value);
                 return ReadEdgesBetweenNodes(sdk, tenantGuid, graphGuid, fromNodeGuid, toNodeGuid, order, skip, LiteGraphMcpServerHelpers.GetMaxResults(args));
+            });
+
+            server.RegisterLiteGraphMethod("edge_among", (rpcArgs) =>
+            {
+                JsonElement? args = LiteGraphMcpServerHelpers.ToJsonElement(rpcArgs);
+                if (!args.HasValue) throw new ArgumentException("Parameters required");
+                return ReadEdgesAmongNodes(sdk, args.Value);
             });
 
             server.RegisterLiteGraphMethod("edge_search", (rpcArgs) =>
@@ -1533,6 +1573,29 @@ namespace LiteGraph.McpServer.Registrations
                 + skip
                 + "&max-keys="
                 + maxResults);
+        }
+
+        private static string ReadEdgesAmongNodes(LiteGraphSdk sdk, JsonElement args)
+        {
+            Guid tenantGuid = LiteGraphMcpServerHelpers.GetGuidRequired(args, "tenantGuid");
+            Guid graphGuid = LiteGraphMcpServerHelpers.GetGuidRequired(args, "graphGuid");
+            if (!args.TryGetProperty("nodeGuids", out JsonElement guidsProp) || guidsProp.ValueKind != JsonValueKind.Array)
+                throw new ArgumentException("Node GUIDs array is required");
+
+            List<Guid> nodeGuids = Serializer.DeserializeJson<List<Guid>>(guidsProp.GetRawText());
+            if (nodeGuids == null || nodeGuids.Count < 1) throw new ArgumentException("At least one node GUID is required");
+
+            EdgesAmongNodesRequest request = new EdgesAmongNodesRequest
+            {
+                NodeGUIDs = nodeGuids,
+                MaxResults = LiteGraphMcpServerHelpers.GetIntOrDefault(args, "maxResults", EdgesAmongNodesRequest.DefaultMaxResults)
+            };
+
+            return LiteGraphMcpRestProxy.SendJson(
+                sdk,
+                HttpMethod.Post,
+                EdgeCollectionPath(tenantGuid, graphGuid) + "/among",
+                Serializer.SerializeJson(request, false));
         }
 
         private static string SearchEdges(LiteGraphSdk sdk, SearchRequest request)

@@ -887,6 +887,11 @@
         [EnumMember(Value = "EdgeBetween")]
         EdgeBetween,
         /// <summary>
+        /// EdgesAmongNodes
+        /// </summary>
+        [EnumMember(Value = "EdgesAmongNodes")]
+        EdgesAmongNodes,
+        /// <summary>
         /// EdgeCreate
         /// </summary>
         [EnumMember(Value = "EdgeCreate")]

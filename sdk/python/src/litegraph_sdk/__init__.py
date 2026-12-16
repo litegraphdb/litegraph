@@ -1,6 +1,6 @@
 # ruff: noqa
 
-__version__ = "10.1.0"
+__version__ = "10.4.0"
 
 from .base import BaseClient
 from .configuration import configure, get_client

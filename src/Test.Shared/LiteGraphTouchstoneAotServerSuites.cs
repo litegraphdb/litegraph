@@ -46,6 +46,7 @@ namespace Test.Shared
             typeof(CredentialScopeAssignment),
             typeof(Dictionary<string, object>),
             typeof(Edge),
+            typeof(EdgesAmongNodesRequest),
             typeof(EnumerationRequest),
             typeof(ExistenceRequest),
             typeof(LiteGraph.Server.Classes.GenerateEmbeddingsRequest),

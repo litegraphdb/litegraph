@@ -387,6 +387,27 @@
             CancellationToken token = default);
 
         /// <summary>
+        /// Get the edges whose from and to nodes are both in a set of nodes, for example the edges among the nodes shown on a
+        /// canvas.  Edges are returned in both directions, self-loops on a node in the set are included, and the order is
+        /// creation time (ascending) then GUID.  Duplicate GUIDs are removed before the query.  GUIDs of nodes in another
+        /// tenant or graph never match.  Edges are returned without their data and subordinates (labels, tags, vectors).
+        /// </summary>
+        /// <param name="tenantGuid">Tenant GUID.</param>
+        /// <param name="graphGuid">Graph GUID.</param>
+        /// <param name="nodeGuids">Node GUIDs; at least one and at most <see cref="EdgesAmongNodesRequest.MaximumNodeGuids"/> (1,000) distinct GUIDs.</param>
+        /// <param name="maxResults">Maximum number of edges to return.  Default is 10,000; minimum is 1; maximum is 100,000.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Edges.</returns>
+        /// <exception cref="ArgumentException">Thrown when nodeGuids is null or empty, or the tenant or graph does not exist.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when nodeGuids has more than 1,000 distinct GUIDs or maxResults is outside 1..100,000.</exception>
+        IAsyncEnumerable<Edge> ReadEdgesAmongNodes(
+            Guid tenantGuid,
+            Guid graphGuid,
+            List<Guid> nodeGuids,
+            int maxResults = EdgesAmongNodesRequest.DefaultMaxResults,
+            CancellationToken token = default);
+
+        /// <summary>
         /// Enumerate objects.
         /// </summary>
         /// <param name="query">Enumeration query.</param>

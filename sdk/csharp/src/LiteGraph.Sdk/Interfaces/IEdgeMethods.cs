@@ -202,6 +202,26 @@
             CancellationToken token = default);
 
         /// <summary>
+        /// Get the edges whose from and to nodes are both in a set of nodes, for example the edges among the nodes shown on a
+        /// canvas.  Edges are returned in both directions, self-loops are included, and the order is creation time (ascending)
+        /// then GUID.  Duplicate GUIDs are removed.  Edges are returned without their data and subordinates.
+        /// </summary>
+        /// <param name="tenantGuid">Tenant GUID.</param>
+        /// <param name="graphGuid">Graph GUID.</param>
+        /// <param name="nodeGuids">Node GUIDs; at least one and at most 1,000 distinct GUIDs.</param>
+        /// <param name="maxResults">Maximum number of edges to return.  Default is 10,000; minimum is 1; maximum is 100,000.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Edges.</returns>
+        /// <exception cref="ArgumentException">Thrown when nodeGuids is null or empty.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when nodeGuids has more than 1,000 distinct GUIDs or maxResults is outside 1..100,000.</exception>
+        Task<List<Edge>> ReadAmongNodes(
+            Guid tenantGuid,
+            Guid graphGuid,
+            List<Guid> nodeGuids,
+            int maxResults = EdgesAmongNodesRequest.DefaultMaxResults,
+            CancellationToken token = default);
+
+        /// <summary>
         /// Update edge.
         /// </summary>
         /// <param name="edge">Edge.</param>

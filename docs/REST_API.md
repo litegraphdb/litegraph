@@ -1295,6 +1295,7 @@ The node list routes — `Read many`, both `Read all` variants, `mostconnected`,
 | Read all in tenant       | GET    | /v1.0/tenants/[guid]/edges/all                            |
 | Read all in graph        | GET    | /v1.0/tenants/[guid]/graphs/[guid]/edges/all              |
 | Read between nodes       | GET    | /v1.0/tenants/[guid]/graphs/[guid]/edges/between          |
+| Read among nodes         | POST   | /v1.0/tenants/[guid]/graphs/[guid]/edges/among            |
 | Delete                   | DELETE | /v1.0/tenants/[guid]/graphs/[guid]/edges/[guid]           |
 | Delete all in graph      | DELETE | /v1.0/tenants/[guid]/graphs/[guid]/edges/all              |
 | Delete all in tenant     | DELETE | /v1.0/tenants/[guid]/edges/all                            |
@@ -1305,6 +1306,55 @@ The node list routes — `Read many`, both `Read all` variants, `mostconnected`,
 | Search                   | POST   | /v1.0/tenants/[guid]/graphs/[guid]/edges/search           |
 
 The edge list routes — `Read many`, both `Read all` variants, and `Read between nodes` (`?from=[guid]&to=[guid]`) — return the [enumeration envelope](#enumeration-and-pagination) and accept the shared pagination query parameters.
+
+### Edges among nodes (v10.4)
+
+`POST /v1.0/tenants/[guid]/graphs/[guid]/edges/among` returns every edge whose `From` and `To` are both in `NodeGUIDs`, for example
+the edges among the nodes already drawn on a canvas. Edges in both directions and self-loops on a node in the set are included.
+The response is a plain JSON array of edges (not the enumeration envelope), ordered by `CreatedUtc` then `GUID`, without `Data`
+or subordinates (labels, tags, vectors). Node GUIDs from another tenant or graph never match. It needs the same permission as
+`Read between nodes` (edge read).
+
+| Property    | Type        | Default | Notes                                                                 |
+|-------------|-------------|---------|-----------------------------------------------------------------------|
+| `NodeGUIDs` | array(GUID) | `[]`    | Required. 1 to 1,000 distinct GUIDs; duplicates are removed first.    |
+| `MaxResults`| integer     | 10000   | 1 to 100,000. The first `MaxResults` edges in order are returned.     |
+
+An empty list, more than 1,000 distinct GUIDs, a `MaxResults` outside 1..100,000, a missing body, or a graph that does not exist
+returns `400` with the validation message in `Description`.
+
+Request:
+```
+POST /v1.0/tenants/00000000-0000-0000-0000-000000000000/graphs/00000000-0000-0000-0000-000000000000/edges/among
+{
+    "NodeGUIDs": [
+        "11111111-1111-1111-1111-111111111111",
+        "22222222-2222-2222-2222-222222222222",
+        "33333333-3333-3333-3333-333333333333"
+    ],
+    "MaxResults": 10000
+}
+```
+
+Response (`200`):
+```
+[
+    {
+        "TenantGUID": "00000000-0000-0000-0000-000000000000",
+        "GUID": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF",
+        "GraphGUID": "00000000-0000-0000-0000-000000000000",
+        "Name": "My test edge",
+        "From": "11111111-1111-1111-1111-111111111111",
+        "To": "22222222-2222-2222-2222-222222222222",
+        "Cost": 0,
+        "CreatedUtc": "2026-12-16T10:41:13.243174Z",
+        "LastUpdateUtc": "2026-12-16T10:41:13.243174Z",
+        "Labels": [],
+        "Tags": {},
+        "Vectors": []
+    }
+]
+```
 
 ## Traversal and Networking
 

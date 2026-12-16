@@ -154,6 +154,8 @@ Every node surface is exercised end to end by the `Mcp.Server` suite (each tool 
 | EdgeEnumerate (`edge_enumerate`) | MCP:MCP.Edge.Enumerate; Core:Edge.Enumerate | denial | |
 | EdgeSearch (`edge_search`) | MCP:MCP.Edge.Search | denial | |
 | EdgeBetween (`GET .../edges/between`; `edge_betweennodes`) | MCP:MCP.Edge.BetweenNodes; Core:Edge.ReadEdgesBetweenNodes | denial | |
+| EdgesAmongNodes (`POST .../edges/among`; `edge_among`) | EdgesAmongNodes:Basic / Validation / MaxResults / TenantIsolation (SQLite and PostgreSQL); EdgesAmongNodes:Rest; EdgesAmongNodes:Mcp | 400 for invalid bodies, 401 without credentials (EdgesAmongNodes:Rest) | |
+| Validation caches check the tenant (10.4) | CacheTenant:GraphNodeEdge.Sqlite (cached graph, node, and edge from another tenant are rejected) | Cross-tenant label create rejected | |
 | `POST .../edges/first` (`edge_readfirst`) | MCP:MCP.Edge.ReadFirst; Core:Edge.ReadFirst | denial | Enum quirk: resolves to `EdgeReadAll`; there is no `EdgeReadFirst` enum member (see Findings). |
 | EdgeUpdate (`edge_update`) | MCP:MCP.Edge.Update; Core:Edge.Update | denial | |
 | EdgeExists (`edge_exists`) | MCP:MCP.Edge.Exists; Core:Edge.ExistsByGuid | asserted false after deletes | |
@@ -355,7 +357,7 @@ The bulk of the 205 MCP tools are covered inside the domain tables above: the `M
 | SSL settings with a PFX certificate | `Aot.Server.SslSettings` (real certificate: serializes without the certificate object and round-trips) | — | — |
 | Console tools under Native AOT | CI publishes `lg`, `LiteGraph.SampleDatabase`, and `LoadGenerator` natively and runs them (seed, query, load) | — | — |
 | Docker deployments with native images | CI `deploy` job: all three deployments with `compose.native.yaml`, smoke, and multi-node failover | — | — |
-| MCP tool names, descriptions, and schemas | `Mcp.Protocol.ToolsListBaseline` (211 tools, byte for byte against a baseline captured before the schemas moved from anonymous objects to JSON) | — | — |
+| MCP tool names, descriptions, and schemas | `Mcp.Protocol.ToolsListBaseline` (212 tools, byte for byte against a baseline captured before the schemas moved from anonymous objects to JSON) | — | — |
 
 ## Data text search (v10.3)
 

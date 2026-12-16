@@ -2,6 +2,13 @@
 
 ## Current Version
 
+v10.4.0
+
+- Added `Edge.ReadAmongNodes(tenantGuid, graphGuid, nodeGuids, maxResults, token)` (`POST /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/among`, LiteGraph Server 10.4 or later): every edge whose two ends are both in `nodeGuids` (1 to 1000 distinct GUIDs); `maxResults` from 1 to 100000, default 10000
+- Version aligned with the platform release (10.4.0)
+
+## Previous Versions
+
 v10.2.0
 
 - Native AOT and trimming support: the package sets `IsAotCompatible` and builds with no trim or AOT warnings. See [Native AOT and trimming](../../docs/AOT.md).
@@ -11,8 +18,6 @@ v10.2.0
 - Serializer options are cached instead of rebuilt on every call; `IncludeNullProperties` and `DateTimeFormat` behave as before.
 - Serialized JSON for every model type is unchanged from 10.1.0.
 - Fix: on machines not set to UTC, timestamps in responses were parsed into local time (with the local clock reading), so a value read from the server and sent back moved by the local UTC offset. Timestamps now parse as UTC, and local `DateTime` values are converted to UTC before they are sent.
-
-## Previous Versions
 
 v10.1.0
 

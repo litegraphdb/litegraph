@@ -428,6 +428,20 @@ namespace LiteGraph.GraphRepositories.Sqlite.Queries
                 ");";
         }
 
+        internal static string SelectEdgesAmong(Guid tenantGuid, Guid graphGuid, List<Guid> nodeGuids, int maxResults)
+        {
+            string guidList = string.Join(", ", nodeGuids.Select(g => "'" + g.ToString() + "'"));
+
+            return
+                "SELECT * FROM 'edges' " +
+                "WHERE tenantguid = '" + tenantGuid + "' " +
+                "AND graphguid = '" + graphGuid + "' " +
+                "AND fromguid IN (" + guidList + ") " +
+                "AND toguid IN (" + guidList + ") " +
+                "ORDER BY createdutc ASC, guid ASC " +
+                "LIMIT " + maxResults + ";";
+        }
+
         internal static string SelectConnected(
             Guid tenantGuid,
             Guid graphGuid,

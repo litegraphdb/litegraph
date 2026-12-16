@@ -2,6 +2,12 @@
 
 ## Current Version
 
+v10.4.0
+
+- Added `Edge.read_among_nodes(graph_guid, node_guids, max_results=10000)` (`POST /v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/among`, LiteGraph Server 10.4 or later): every edge whose two ends are both in `node_guids` (1 to 1000 distinct GUIDs); `max_results` from 1 to 100000
+
+## Previous Versions
+
 v10.1.0
 
 - Added `data_query` (alias `DataQuery`) to `SearchRequest` and `SearchRequestGraph`: a full-text query over the `Data` property of graphs, nodes, and edges (LiteGraph Server 10.3 or later); None means no text filter. `Graph.search`, `Node.search`, and `Edge.search` pass `DataQuery` through in the request body
@@ -40,8 +46,6 @@ v6.0.0
 - Added v6 request/response models for query, transaction, and authorization workflows
 - Updated SDK documentation for LiteGraph v6.0.0
 
-
-## Previous Versions
 
 Notes from previous versions will be shown here.
 

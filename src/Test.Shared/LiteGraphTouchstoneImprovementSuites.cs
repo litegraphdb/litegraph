@@ -3933,6 +3933,7 @@
                 (RequestTypeEnum.EdgeReadMany, "read", AuthorizationPermissionEnum.Read, AuthorizationResourceTypeEnum.Edge),
                 (RequestTypeEnum.EdgeSearch, "read", AuthorizationPermissionEnum.Read, AuthorizationResourceTypeEnum.Edge),
                 (RequestTypeEnum.EdgeBetween, "read", AuthorizationPermissionEnum.Read, AuthorizationResourceTypeEnum.Edge),
+                (RequestTypeEnum.EdgesAmongNodes, "read", AuthorizationPermissionEnum.Read, AuthorizationResourceTypeEnum.Edge),
                 (RequestTypeEnum.EdgeExists, "read", AuthorizationPermissionEnum.Read, AuthorizationResourceTypeEnum.Edge),
                 (RequestTypeEnum.EdgesFromNode, "read", AuthorizationPermissionEnum.Read, AuthorizationResourceTypeEnum.Edge),
                 (RequestTypeEnum.EdgesToNode, "read", AuthorizationPermissionEnum.Read, AuthorizationResourceTypeEnum.Edge),

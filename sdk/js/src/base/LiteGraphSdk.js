@@ -1479,6 +1479,47 @@ export default class LiteGraphSdk extends SdkBase {
   }
 
   /**
+   * Read every edge in a graph whose From and To nodes are both in the supplied set of node GUIDs.
+   * Sends POST v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/among.
+   * @param {string} graphGuid - Graph GUID.
+   * @param {string[]} nodeGuids - Node GUIDs (1 to 1000 distinct values).
+   * @param {number} [maxResults] - Maximum number of edges to return (integer, 1-100000). When omitted, the server default (10000) applies.
+   * @param {AbortController} [cancellationToken] - Optional cancellation token for cancelling the request.
+   * @returns {Promise<Edge[]>} - The edges whose endpoints are both in nodeGuids.
+   * @throws {Error} When graphGuid or nodeGuids is null or empty, nodeGuids has more than 1000 entries or duplicates,
+   *   or maxResults is not an integer between 1 and 100000.
+   */
+  async readEdgesAmongNodes(graphGuid, nodeGuids, maxResults, cancellationToken) {
+    if (!graphGuid) {
+      GenericExceptionHandlers.ArgumentNullException('GraphGuid');
+    }
+    if (!nodeGuids || !Array.isArray(nodeGuids) || nodeGuids.length < 1) {
+      GenericExceptionHandlers.ArgumentNullException('NodeGuids');
+    }
+    if (nodeGuids.length > 1000) {
+      GenericExceptionHandlers.GenericException('NodeGuids must contain between 1 and 1000 entries.');
+    }
+    if (nodeGuids.some((guid) => !guid || typeof guid !== 'string')) {
+      GenericExceptionHandlers.GenericException('NodeGuids must contain only non-empty GUID strings.');
+    }
+    if (new Set(nodeGuids.map((guid) => guid.toLowerCase())).size !== nodeGuids.length) {
+      GenericExceptionHandlers.GenericException('NodeGuids must not contain duplicates.');
+    }
+    if (
+      maxResults !== undefined &&
+      maxResults !== null &&
+      (!Number.isInteger(maxResults) || maxResults < 1 || maxResults > 100000)
+    ) {
+      GenericExceptionHandlers.GenericException('MaxResults must be an integer between 1 and 100000.');
+    }
+
+    const body = { NodeGUIDs: nodeGuids };
+    if (maxResults !== undefined && maxResults !== null) body.MaxResults = maxResults;
+    const url = `${this._endpoint}v1.0/tenants/${this.tenantGuid}/graphs/${graphGuid}/edges/among`;
+    return await this.post(url, JSON.stringify(body), Edge, cancellationToken);
+  }
+
+  /**
    * Get all edges to or from a node as a paginated enumeration result.
    * @param {string} graphGuid - Graph GUID.
    * @param {string} nodeGuid - Node GUID.

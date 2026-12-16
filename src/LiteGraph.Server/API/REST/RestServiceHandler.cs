@@ -101,7 +101,7 @@
             _Webserver.UseOpenApi(openApi =>
             {
                 openApi.Info.Title = "LiteGraph API";
-                openApi.Info.Version = "v10.3.3";
+                openApi.Info.Version = "v10.4.0";
                 openApi.Info.Description = "LiteGraph is a lightweight graph database with vector search, multi-tenancy, and AI agent integration. This API provides full CRUD operations for graphs, nodes, edges, labels, tags, and vectors with built-in HNSW vector indexing.";
                 openApi.Info.Contact = new OpenApiContact
                 {
@@ -480,6 +480,7 @@
             _Webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.PUT, "/v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges", EdgeCreateRoute, ExceptionRoute, openApiMetadata: OpenApiRouteMetadata.Create("Create edge", "Edges"));
             _Webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.PUT, "/v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/bulk", EdgeCreateManyRoute, ExceptionRoute, openApiMetadata: OpenApiRouteMetadata.Create("Create multiple edges", "Edges"));
             _Webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.GET, "/v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/between", EdgesBetweenRoute, ExceptionRoute, openApiMetadata: OpenApiRouteMetadata.Create("Get edges between nodes", "Edges"));
+            _Webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.POST, "/v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/among", EdgesAmongNodesRoute, ExceptionRoute, openApiMetadata: OpenApiRouteMetadata.Create("Get edges among nodes", "Edges"));
             _Webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.POST, "/v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/first", EdgeReadFirstRoute, ExceptionRoute, openApiMetadata: OpenApiRouteMetadata.Create("Read first matching edge", "Edges"));
             _Webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.POST, "/v1.0/tenants/{tenantGuid}/graphs/{graphGuid}/edges/search", EdgeSearchRoute, ExceptionRoute, openApiMetadata: OpenApiRouteMetadata.Create("Search edges", "Edges"));
             _Webserver.Routes.PostAuthentication.Parameter.Add(HttpMethod.GET, "/v1.0/tenants/{tenantGuid}/edges/all", EdgeReadAllInTenantRoute, ExceptionRoute, openApiMetadata: OpenApiRouteMetadata.Create("Read all edges in tenant", "Edges"));
@@ -3376,6 +3377,18 @@
         {
             RequestContext req = (RequestContext)ctx.Metadata;
             await WrappedRequestHandler(ctx, req, _ServiceHandler.EdgesBetween);
+        }
+
+        private async Task EdgesAmongNodesRoute(HttpContextBase ctx)
+        {
+            RequestContext req = (RequestContext)ctx.Metadata;
+            await WrappedRequestHandler(ctx, req, (r, t) =>
+            {
+                if (String.IsNullOrEmpty(ctx.Request.DataAsString))
+                    throw new ArgumentException("A request body containing NodeGUIDs is required.");
+                r.EdgesAmongNodesRequest = _Serializer.DeserializeJson<EdgesAmongNodesRequest>(ctx.Request.DataAsString);
+                return _ServiceHandler.EdgesAmongNodes(r, t);
+            });
         }
 
         private async Task EdgeSearchRoute(HttpContextBase ctx)

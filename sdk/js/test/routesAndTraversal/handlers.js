@@ -32,6 +32,15 @@ export const handlers = [
     }
   ),
 
+  // Read edges among a set of nodes (plain array)
+  http.post(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/${mockGraphGuid}/edges/among`, async ({ request }) => {
+    const body = await request.json();
+    if (!Array.isArray(body.NodeGUIDs) || body.NodeGUIDs.length < 1) {
+      return HttpResponse.json({ Error: 'BadRequest', Message: 'NodeGUIDs is required.' }, { status: 400 });
+    }
+    return HttpResponse.json(edgeMockApiResponse);
+  }),
+
   // Get all edges for a node (enumeration envelope)
   http.get(`${mockEndpoint}v1.0/tenants/${mockTenantId}/graphs/${mockGraphGuid}/nodes/${mockNodeGuid}/edges`, (req, res, ctx) => {
     return HttpResponse.json(toEnumerationEnvelope(edgeMockApiResponse));

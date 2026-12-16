@@ -74,6 +74,7 @@ namespace Test.Shared
             typeof(DatabaseSettings),
             typeof(Edge),
             typeof(EdgeBetween),
+            typeof(EdgesAmongNodesRequest),
             typeof(EnumerationRequest),
             typeof(EnumerationResult<Node>),
             typeof(EnumerationResult<Edge>),

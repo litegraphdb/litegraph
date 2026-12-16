@@ -159,6 +159,7 @@ Edge CRUD plus node-relative edge lookups.
 | `edge_all`, `edge_readallingraph`, `edge_readallintenant`, `edge_enumerate` | List and page edges |
 | `edge_search`, `edge_readfirst`, `edge_exists`, `edge_betweennodes` | Search, existence, and edges between two nodes |
 | `edge_fromnode`, `edge_tonode`, `edge_nodeedges` | Edges by endpoint |
+| `edge_among` | Edges whose two ends are both in a set of nodes (`nodeGuids`, 1-1000; optional `maxResults`, 1-100000, default 10000); returns a JSON array |
 | `edge_deleteallingraph`, `edge_deleteallintenant`, `edge_deletemany`, `edge_deletenodeedges`, `edge_deletenodeedgesmany` | Bulk and node-scoped delete |
 
 ### Searching by text in Data (v10.3)

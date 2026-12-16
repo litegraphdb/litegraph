@@ -750,6 +750,7 @@ namespace LiteGraph.Server.Services
                 case RequestTypeEnum.EdgesToNode:
                 case RequestTypeEnum.AllEdgesToNode:
                 case RequestTypeEnum.EdgeBetween:
+                case RequestTypeEnum.EdgesAmongNodes:
                 case RequestTypeEnum.EdgeUpdate:
                 case RequestTypeEnum.EdgeExists:
                 case RequestTypeEnum.EdgeSearch:

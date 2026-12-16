@@ -2617,6 +2617,9 @@
         <member name="M:LiteGraph.Client.Implementations.EdgeMethods.ReadEdgesBetweenNodes(System.Guid,System.Guid,System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Boolean,System.Boolean,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.Client.Implementations.EdgeMethods.ReadEdgesAmongNodes(System.Guid,System.Guid,System.Collections.Generic.List{System.Guid},System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.Client.Implementations.EdgeMethods.Update(LiteGraph.Edge,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
@@ -4157,6 +4160,22 @@
             <param name="includeSubordinates">Boolean indicating whether the object's subordinate properties (labels, tags, vectors) should be included.</param>
             <param name="token">Cancellation token.</param>
             <returns>Edges.</returns>
+        </member>
+        <member name="M:LiteGraph.Client.Interfaces.IEdgeMethods.ReadEdgesAmongNodes(System.Guid,System.Guid,System.Collections.Generic.List{System.Guid},System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Get the edges whose from and to nodes are both in a set of nodes, for example the edges among the nodes shown on a
+            canvas.  Edges are returned in both directions, self-loops on a node in the set are included, and the order is
+            creation time (ascending) then GUID.  Duplicate GUIDs are removed before the query.  GUIDs of nodes in another
+            tenant or graph never match.  Edges are returned without their data and subordinates (labels, tags, vectors).
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="nodeGuids">Node GUIDs; at least one and at most <see cref="F:LiteGraph.EdgesAmongNodesRequest.MaximumNodeGuids"/> (1,000) distinct GUIDs.</param>
+            <param name="maxResults">Maximum number of edges to return.  Default is 10,000; minimum is 1; maximum is 100,000.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Edges.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when nodeGuids is null or empty, or the tenant or graph does not exist.</exception>
+            <exception cref="T:System.ArgumentOutOfRangeException">Thrown when nodeGuids has more than 1,000 distinct GUIDs or maxResults is outside 1..100,000.</exception>
         </member>
         <member name="M:LiteGraph.Client.Interfaces.IEdgeMethods.Enumerate(LiteGraph.EnumerationRequest,System.Threading.CancellationToken)">
             <summary>
@@ -6700,6 +6719,47 @@
             Instantiate.
             </summary>
         </member>
+        <member name="T:LiteGraph.EdgesAmongNodesRequest">
+            <summary>
+            Request for the edges whose from and to nodes are both in a set of nodes.
+            Used to draw the edges among the nodes already shown on a canvas.
+            This class is not thread-safe.
+            </summary>
+        </member>
+        <member name="F:LiteGraph.EdgesAmongNodesRequest.DefaultMaxResults">
+            <summary>
+            Default maximum number of edges returned: 10,000.
+            </summary>
+        </member>
+        <member name="F:LiteGraph.EdgesAmongNodesRequest.MaximumMaxResults">
+            <summary>
+            Largest permitted value for <see cref="P:LiteGraph.EdgesAmongNodesRequest.MaxResults"/>: 100,000.
+            </summary>
+        </member>
+        <member name="F:LiteGraph.EdgesAmongNodesRequest.MaximumNodeGuids">
+            <summary>
+            Largest permitted number of distinct node GUIDs in one request: 1,000.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.EdgesAmongNodesRequest.NodeGUIDs">
+            <summary>
+            Node GUIDs.  An edge is returned when both its from and to nodes are in this list (self-loops included).
+            At least one and at most <see cref="F:LiteGraph.EdgesAmongNodesRequest.MaximumNodeGuids"/> distinct GUIDs are required; duplicates are removed.
+            Default is an empty list.  Setting null stores an empty list.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.EdgesAmongNodesRequest.MaxResults">
+            <summary>
+            Maximum number of edges to return.
+            Default is 10,000; minimum is 1; maximum is 100,000.
+            </summary>
+            <exception cref="T:System.ArgumentOutOfRangeException">Thrown when the value is less than 1 or greater than 100,000.</exception>
+        </member>
+        <member name="M:LiteGraph.EdgesAmongNodesRequest.#ctor">
+            <summary>
+            Instantiate.
+            </summary>
+        </member>
         <member name="T:LiteGraph.EnumerationOrderEnum">
             <summary>
             Enumeration order.
@@ -9201,6 +9261,20 @@
             <param name="token">Cancellation token.</param>
             <returns>Edges.</returns>
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Interfaces.IEdgeMethods.ReadEdgesAmongNodes(System.Guid,System.Guid,System.Collections.Generic.List{System.Guid},System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Get the edges whose from and to nodes are both in a set of nodes, ordered by creation time (ascending) then GUID.
+            Self-loops on a node in the set are included.
+            Graph repository methods perform no input validation; the client removes duplicate GUIDs and enforces the limits
+            on the number of node GUIDs and results.
+            </summary>
+            <param name="tenantGuid">Tenant GUID.</param>
+            <param name="graphGuid">Graph GUID.</param>
+            <param name="nodeGuids">Node GUIDs.  Null or empty returns no edges.</param>
+            <param name="maxResults">Maximum number of edges to return.  Values less than one return no edges.</param>
+            <param name="token">Cancellation token.</param>
+            <returns>Edges.</returns>
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Interfaces.IEdgeMethods.Enumerate(LiteGraph.EnumerationRequest,System.Threading.CancellationToken)">
             <summary>
             Enumerate objects.
@@ -11641,6 +11715,9 @@
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.EdgeMethods.ReadEdgesBetweenNodes(System.Guid,System.Guid,System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.EdgeMethods.ReadEdgesAmongNodes(System.Guid,System.Guid,System.Collections.Generic.List{System.Guid},System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:LiteGraph.GraphRepositories.Postgresql.Implementations.EdgeMethods.CountDataTextMatches(System.Guid,System.Guid,System.String,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
@@ -12983,6 +13060,9 @@
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.EdgeMethods.ReadEdgesBetweenNodes(System.Guid,System.Guid,System.Guid,System.Guid,System.Collections.Generic.List{System.String},System.Collections.Specialized.NameValueCollection,ExpressionTree.Expr,LiteGraph.EnumerationOrderEnum,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.EdgeMethods.ReadEdgesAmongNodes(System.Guid,System.Guid,System.Collections.Generic.List{System.Guid},System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:LiteGraph.GraphRepositories.Sqlite.Implementations.EdgeMethods.CountDataTextMatches(System.Guid,System.Guid,System.String,System.Threading.CancellationToken)">
@@ -18031,6 +18111,11 @@
             </summary>
         </member>
         <member name="P:LiteGraph.Serialization.LiteGraphJsonContext.EdgeBetween">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:LiteGraph.Serialization.LiteGraphJsonContext.EdgesAmongNodesRequest">
             <summary>
             Defines the source generated JSON serialization contract metadata for a given type.
             </summary>

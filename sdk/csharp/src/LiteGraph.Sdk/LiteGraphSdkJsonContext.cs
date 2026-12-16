@@ -46,6 +46,7 @@ namespace LiteGraph.Sdk
     [JsonSerializable(typeof(Credential))]
     [JsonSerializable(typeof(Edge))]
     [JsonSerializable(typeof(EdgeBetween))]
+    [JsonSerializable(typeof(EdgesAmongNodesRequest))]
     [JsonSerializable(typeof(EnumerationRequest))]
     [JsonSerializable(typeof(ExistenceRequest))]
     [JsonSerializable(typeof(ExistenceResult))]

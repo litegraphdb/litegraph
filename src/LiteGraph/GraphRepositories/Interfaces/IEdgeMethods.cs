@@ -324,6 +324,25 @@
             CancellationToken token = default);
 
         /// <summary>
+        /// Get the edges whose from and to nodes are both in a set of nodes, ordered by creation time (ascending) then GUID.
+        /// Self-loops on a node in the set are included.
+        /// Graph repository methods perform no input validation; the client removes duplicate GUIDs and enforces the limits
+        /// on the number of node GUIDs and results.
+        /// </summary>
+        /// <param name="tenantGuid">Tenant GUID.</param>
+        /// <param name="graphGuid">Graph GUID.</param>
+        /// <param name="nodeGuids">Node GUIDs.  Null or empty returns no edges.</param>
+        /// <param name="maxResults">Maximum number of edges to return.  Values less than one return no edges.</param>
+        /// <param name="token">Cancellation token.</param>
+        /// <returns>Edges.</returns>
+        IAsyncEnumerable<Edge> ReadEdgesAmongNodes(
+            Guid tenantGuid,
+            Guid graphGuid,
+            List<Guid> nodeGuids,
+            int maxResults,
+            CancellationToken token = default);
+
+        /// <summary>
         /// Enumerate objects.
         /// </summary>
         /// <param name="query">Enumeration query.</param>
